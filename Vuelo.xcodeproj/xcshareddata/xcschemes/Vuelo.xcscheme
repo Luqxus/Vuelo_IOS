@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Scheme LastUpgradeVersion="2700" version="1.7">
+  <BuildAction><BuildActionEntries><BuildActionEntry buildForTesting="YES" buildForRunning="YES" buildForArchiving="YES"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AA0000000000000000000008" BuildableName="Vuelo.app" BlueprintName="Vuelo" ReferencedContainer="container:Vuelo.xcodeproj"/></BuildActionEntry></BuildActionEntries></BuildAction>
+  <TestAction buildConfiguration="Debug"><Testables><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AA0000000000000000000009" BuildableName="VueloTests.xctest" BlueprintName="VueloTests" ReferencedContainer="container:Vuelo.xcodeproj"/></TestableReference><TestableReference skipped="NO"><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AA0000000000000000000052" BuildableName="VueloUITests.xctest" BlueprintName="VueloUITests" ReferencedContainer="container:Vuelo.xcodeproj"/></TestableReference></Testables></TestAction>
+  <LaunchAction buildConfiguration="Debug"><BuildableProductRunnable><BuildableReference BuildableIdentifier="primary" BlueprintIdentifier="AA0000000000000000000008" BuildableName="Vuelo.app" BlueprintName="Vuelo" ReferencedContainer="container:Vuelo.xcodeproj"/></BuildableProductRunnable></LaunchAction>
+  <ArchiveAction buildConfiguration="Release"/>
+</Scheme>

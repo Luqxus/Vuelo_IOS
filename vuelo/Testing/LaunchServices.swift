@@ -1,4 +1,5 @@
 import Foundation
+import SwiftData
 
 extension AppServices {
     /// The services this launch runs on: the real ones, unless a UI test asked otherwise.
@@ -23,7 +24,7 @@ private struct ScriptedBiometricsService: BiometricsService {
 extension AppServices {
     /// Services with their own storage, so UI tests never touch the real session or PIN.
     ///
-    /// Launch arguments: `-uiTestSeed fresh|signedOut|locked`, `-uiTestBiometry faceID`,
+    /// Launch arguments: `-uiTestSeed fresh|signedOut|locked|ready`, `-uiTestBiometry faceID`,
     /// `-uiTestBiometrySucceeds YES` and `-uiTestKeepState YES` to relaunch without a reset.
     private static func uiTesting(_ arguments: UserDefaults) -> AppServices {
         let suite = "vuelo.uitests"
@@ -44,7 +45,7 @@ extension AppServices {
         let seed = arguments.string(forKey: "uiTestSeed") ?? "fresh"
         if !keepsState && seed != "fresh" {
             session.finishOnboarding()
-            if seed == "locked" {
+            if seed == "locked" || seed == "ready" {
                 session.completeSignIn()
                 do {
                     try session.savePIN("123456")
@@ -52,10 +53,28 @@ extension AppServices {
                     fatalError("Could not seed the test PIN: \(error)")
                 }
                 session.finishBiometricsOffer(enabled: biometrics.available != nil)
-                session.lock()
+                if seed == "locked" {
+                    session.lock()
+                }
             }
         }
         return AppServices(auth: PlaceholderAuthService(), biometrics: biometrics, session: session)
     }
 }
 #endif
+
+extension ModelContainer {
+    /// Where tickets are kept. A UI test gets made-up ones in memory, so real ones are never touched.
+    static func tickets(arguments: UserDefaults = .standard) -> ModelContainer {
+        #if DEBUG
+        if arguments.bool(forKey: "uiTesting") {
+            return SampleData.container()
+        }
+        #endif
+        do {
+            return try ModelContainer(for: Ticket.self)
+        } catch {
+            fatalError("The ticket store could not be opened: \(error)")
+        }
+    }
+}

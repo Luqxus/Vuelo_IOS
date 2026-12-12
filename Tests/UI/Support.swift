@@ -46,7 +46,8 @@ class VueloUITestCase: XCTestCase {
     /// iOS may offer to save the password after signing in. It covers the next screen.
     func dismissSavePasswordPrompt() {
         let notNow = app.buttons["Not Now"]
-        if notNow.waitForExistence(timeout: 5) {
+        // The sheet can be slow to arrive, and it would swallow the taps meant for the next screen.
+        if notNow.waitForExistence(timeout: 10) {
             notNow.tap()
             XCTAssertTrue(notNow.waitForNonExistence(timeout: 5))
         }

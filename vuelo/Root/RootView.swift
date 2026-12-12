@@ -32,8 +32,7 @@ struct RootView: View {
                         .transition(forward)
                 }
             case .ready:
-                // TODO: Home.
-                ContentView()
+                HomeView()
                     .transition(.opacity)
             }
         }

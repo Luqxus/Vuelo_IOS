@@ -4,3 +4,8 @@ xcuserdata/
 buildServer.json
 .DS_Store
 *.xcresult
+build/
+DerivedData/
+*.xcuserstate
+.idea/
+*.local.xcconfig

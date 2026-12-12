@@ -20,7 +20,7 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("654321")
         expectText("PINs do not match. Try again.")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 
     func testBackStartsThePINOver() {
@@ -32,7 +32,7 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("222222")
         expectText("Confirm your PIN")
         typePIN("222222")
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 
     func testEnablingFaceID() {
@@ -41,7 +41,7 @@ final class PINSetupUITests: VueloUITestCase {
         expectText("Confirm your PIN")
         typePIN("123456")
         app.buttons["Enable Face ID"].tap()
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 }
 
@@ -52,7 +52,7 @@ final class UnlockUITests: VueloUITestCase {
         typePIN("000000")
         expectText("Wrong PIN. 2 attempts left.")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 
     func testThreeWrongPINsLockTheKeypadEvenAfterRelaunch() {
@@ -69,24 +69,24 @@ final class UnlockUITests: VueloUITestCase {
 
     func testFaceIDUnlocksByItself() {
         launch("locked", biometry: true)
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 
     func testFailedFaceIDLeavesThePINAndTheKey() {
         launch("locked", biometry: true, biometrySucceeds: false)
         expect(app.buttons["Unlock with Face ID"])
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
     }
 
     func testGoingToTheBackgroundLocks() {
         launch("locked")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expect(app.navigationBars["Wallet"])
         XCUIDevice.shared.press(.home)
         app.activate()
         expectText("Welcome back")
-        XCTAssertFalse(app.staticTexts["Hello, vuelo!"].exists)
+        XCTAssertFalse(app.navigationBars["Wallet"].exists)
     }
 
     func testForgotPINCanBeCancelled() {

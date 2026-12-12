@@ -1,3 +1,4 @@
+import SwiftData
 import SwiftUI
 
 /// Reports whatever biometry a preview asks for, and never succeeds.
@@ -37,7 +38,11 @@ struct VueloPreview: PreviewModifier {
     }
 
     func body(content: Content, context: Void) -> some View {
-        content.preferredColorScheme(.dark)
+        #if DEBUG
+        content.preferredColorScheme(.dark).modelContainer(SampleData.container())
+        #else
+        content.preferredColorScheme(.dark).modelContainer(for: Ticket.self, inMemory: true)
+        #endif
     }
 }
 

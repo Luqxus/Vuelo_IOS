@@ -1,0 +1,34 @@
+import Foundation
+
+@Observable
+final class ForgotPasswordViewModel {
+    var email: String
+    private(set) var sent: Bool
+    private(set) var errorMessage: String?
+    private var submitted = false
+    private var isWorking = false
+
+    private let auth: any AuthService
+
+    init(email: String = "", sent: Bool = false, auth: any AuthService) {
+        self.email = email
+        self.sent = sent
+        self.auth = auth
+    }
+
+    var emailError: String? { submitted ? Validation.emailError(email) : nil }
+
+    func submit() async {
+        submitted = true
+        errorMessage = nil
+        guard !isWorking, emailError == nil else { return }
+        isWorking = true
+        defer { isWorking = false }
+        do {
+            try await auth.sendPasswordReset(email: Validation.trimmed(email))
+            sent = true
+        } catch {
+            errorMessage = "We couldn't send the link. Try again."
+        }
+    }
+}

@@ -1,0 +1,19 @@
+<svg width="96" height="120" viewBox="0 0 96 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Launch mark" clip-path="url(#clip0_4_4)">
+<g id="Flap">
+<g clip-path="url(#clip1_4_4)">
+<rect width="96" height="120" rx="13" fill="#FFD75E"/>
+<path id="V" d="M36.9504 94L22.8884 31.7H34.9924L47.1854 88.126H48.7874L60.9804 31.7H73.0844L59.0224 94H36.9504Z" fill="#0A0A0A"/>
+<rect id="Hinge" y="59" width="96" height="3" fill="#0A0A0A"/>
+</g>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_4_4">
+<rect width="96" height="120" fill="white"/>
+</clipPath>
+<clipPath id="clip1_4_4">
+<rect width="96" height="120" rx="13" fill="white"/>
+</clipPath>
+</defs>
+</svg>

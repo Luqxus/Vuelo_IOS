@@ -1,0 +1,123 @@
+import SwiftUI
+
+private struct SheetScreen<Content: View>: View {
+    let title: String
+    @ViewBuilder var content: Content
+
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(24)
+            }
+            .background(.midnightBlack)
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title).font(.mono(15, relativeTo: .headline))
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Close", systemImage: "chevron.left") { dismiss() }
+                }
+            }
+            #if os(iOS) || os(visionOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+        }
+        .tint(.pureWhite)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(.midnightBlack)
+    }
+}
+
+struct ForgotPasswordView: View {
+    @State private var viewModel: ForgotPasswordViewModel
+
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: ForgotPasswordViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        SheetScreen(title: viewModel.sent ? "" : "Forgot password") {
+            if viewModel.sent {
+                VStack(spacing: 0) {
+                    Image(.icShieldTick)
+                        .resizable()
+                        .frame(width: 60, height: 60)
+                        .foregroundStyle(.midnightBlack)
+                        .frame(width: 120, height: 120)
+                        .background(Color("Mint"), in: .circle)
+                        .padding(.top, 60)
+                        .accessibilityHidden(true)
+                    Text("Check your email")
+                        .font(.mono(24, relativeTo: .title2))
+                        .foregroundStyle(.pureWhite)
+                        .padding(.top, 32)
+                    Text("If an account exists for that address, a reset link is on its way.")
+                        .font(.inter(14, relativeTo: .subheadline))
+                        .foregroundStyle(.silverMist)
+                        .padding(.top, 8)
+                    Button("Back to sign in") { dismiss() }
+                        .buttonStyle(.primaryAction)
+                        .padding(.top, 46)
+                }
+                .multilineTextAlignment(.center)
+            } else {
+                VStack(alignment: .leading, spacing: 20) {
+                    Text("Enter your email and we will send you a link to set a new password.")
+                        .font(.inter(14, relativeTo: .subheadline))
+                        .foregroundStyle(.silverMist)
+                    InputField(label: "Email", prompt: "you@example.com", text: $viewModel.email,
+                               error: viewModel.emailError)
+                        .emailInput()
+                    FormError(message: viewModel.errorMessage)
+                    Button("Send reset link", action: { Task { await viewModel.submit() } })
+                        .buttonStyle(.primaryAction)
+                }
+            }
+        }
+    }
+}
+
+struct TermsView: View {
+    var body: some View {
+        SheetScreen(title: "Terms and privacy") {
+            VStack(alignment: .leading, spacing: 16) {
+                Text("Placeholder. Replace with your reviewed legal text.")
+                    .font(.inter(12, semibold: true, relativeTo: .caption))
+                    .foregroundStyle(.coral)
+                section("Terms and conditions")
+                section("Privacy policy")
+            }
+        }
+    }
+
+    private func section(_ title: String) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).font(.mono(13, relativeTo: .headline)).foregroundStyle(.pureWhite)
+            ForEach(0..<8, id: \.self) { line in
+                Capsule()
+                    .fill(.slateBlueGray)
+                    .frame(maxWidth: line == 7 ? 210 : .infinity)
+                    .frame(height: 8)
+            }
+        }
+        .padding(.bottom, 24)
+    }
+}
+
+#Preview("Forgot password", traits: .vuelo) {
+    ForgotPasswordView(viewModel: ForgotPasswordViewModel(auth: PlaceholderAuthService()))
+}
+
+#Preview("Check your email", traits: .vuelo) {
+    ForgotPasswordView(viewModel: ForgotPasswordViewModel(email: "you@example.com", sent: true, auth: PlaceholderAuthService()))
+}
+
+#Preview("Terms and privacy", traits: .vuelo) {
+    TermsView()
+}

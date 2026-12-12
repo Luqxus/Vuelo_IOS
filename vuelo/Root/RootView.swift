@@ -1,0 +1,52 @@
+import SwiftUI
+
+struct RootView: View {
+    @State private var viewModel: RootViewModel
+    @Environment(\.scenePhase) private var scenePhase
+
+    init(services: AppServices) {
+        _viewModel = State(initialValue: RootViewModel(services: services))
+    }
+
+    /// The nearest thing to a navigation push for steps you can't go back from.
+    private var forward: AnyTransition { AnyTransition(.push(from: .trailing)) }
+
+    var body: some View {
+        ZStack {
+            switch viewModel.stage {
+            case .onboarding:
+                OnboardingView(viewModel: viewModel.onboarding())
+                    .transition(forward)
+            case .signedOut:
+                AuthFlow(viewModel: viewModel.authFlow())
+                    .transition(forward)
+            case .createPIN:
+                PINSetupView(viewModel: viewModel.pinSetup())
+                    .transition(forward)
+            case .locked:
+                UnlockView(viewModel: viewModel.unlock())
+                    .transition(.opacity)
+            case .offerBiometrics:
+                if let kind = viewModel.biometryKind {
+                    EnableBiometricsView(viewModel: viewModel.enableBiometrics(kind))
+                        .transition(forward)
+                }
+            case .ready:
+                // TODO: Home.
+                ContentView()
+                    .transition(.opacity)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.midnightBlack)
+        .preferredColorScheme(.dark)
+        .animation(viewModel.stage == .locked ? nil : .smooth(duration: 0.35), value: viewModel.stage)
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .background { viewModel.lock() }
+        }
+    }
+}
+
+#Preview("App", traits: .vuelo) {
+    RootView(services: .preview())
+}

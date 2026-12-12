@@ -1,0 +1,162 @@
+import SwiftUI
+
+// MARK: - Buttons
+
+struct ActionButtonStyle: ButtonStyle {
+    var background: Color = .sunshine
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .font(.inter(15, semibold: true))
+            .foregroundStyle(.midnightBlack)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .background(background, in: .rect(cornerRadius: 12))
+            .opacity(configuration.isPressed ? 0.8 : 1)
+    }
+}
+
+extension ButtonStyle where Self == ActionButtonStyle {
+    static var primaryAction: ActionButtonStyle { ActionButtonStyle() }
+}
+
+// MARK: - Input field
+
+struct InputField: View {
+    let label: String
+    let prompt: String
+    @Binding var text: String
+    var isSecure = false
+    var error: String?
+
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(label)
+                    .font(.inter(11, relativeTo: .caption2))
+                    .foregroundStyle(.silverMist)
+                    .accessibilityHidden(true)
+                Group {
+                    if isSecure {
+                        SecureField(label, text: $text, prompt: promptText)
+                    } else {
+                        TextField(label, text: $text, prompt: promptText)
+                    }
+                }
+                .labelsHidden()
+                .accessibilityLabel(label)
+                .textFieldStyle(.plain)
+                .font(.inter(16))
+                .foregroundStyle(.pureWhite)
+                .focused($focused)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .background(.charcoal, in: .rect(cornerRadius: 12))
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(error != nil ? Color.coral : focused ? Color.sunshine : .clear, lineWidth: 1)
+            }
+            .contentShape(.rect)
+            .onTapGesture { focused = true }
+
+            if let error {
+                Text(error)
+                    .font(.inter(12, relativeTo: .caption))
+                    .foregroundStyle(.coral)
+            }
+        }
+    }
+
+    private var promptText: Text {
+        Text(prompt).foregroundStyle(.steelGray)
+    }
+}
+
+// MARK: - Split flap
+
+struct SplitFlap: View {
+    enum Tone {
+        case charcoal, sunshine, ink
+
+        var tile: Color {
+            switch self {
+            case .charcoal: .charcoal
+            case .sunshine: .sunshine
+            case .ink: .midnightBlack
+            }
+        }
+
+        var letter: Color { self == .sunshine ? .midnightBlack : .pureWhite }
+        var hinge: Color { self == .ink ? .charcoal : .midnightBlack }
+    }
+
+    let character: Character
+    var tone: Tone = .charcoal
+    var width: CGFloat = 50
+    var height: CGFloat = 70
+    var fontSize: CGFloat = 40
+
+    var body: some View {
+        ZStack {
+            Text(String(character))
+                .font(.custom("SpaceMono-Bold", fixedSize: fontSize))
+                .foregroundStyle(tone.letter)
+            Rectangle()
+                .fill(tone.hinge)
+                .frame(height: 2)
+        }
+        .frame(maxWidth: width)
+        .frame(height: height)
+        .background(tone.tile, in: .rect(cornerRadius: height > 60 ? 7 : 8))
+    }
+}
+
+struct SplitFlapWord: View {
+    let word: String
+    var tone: SplitFlap.Tone = .charcoal
+
+    var body: some View {
+        HStack(spacing: 4) {
+            ForEach(Array(word.enumerated()), id: \.offset) { _, character in
+                SplitFlap(character: character, tone: tone)
+                    .frame(width: 50)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(word)
+    }
+}
+
+// MARK: - Small pieces
+
+struct OrDivider: View {
+    var body: some View {
+        HStack(spacing: 19) {
+            line
+            Text("or").font(.inter(13, relativeTo: .footnote)).foregroundStyle(.silverMist)
+            line
+        }
+    }
+
+    private var line: some View {
+        Rectangle().fill(.charcoal).frame(height: 1)
+    }
+}
+
+/// The rounded charcoal panel that anchors the bottom of several screens.
+struct BottomPanel<Content: View>: View {
+    var cornerRadius: CGFloat = 44
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        content
+            .frame(maxWidth: .infinity)
+            .background {
+                UnevenRoundedRectangle(topLeadingRadius: cornerRadius, topTrailingRadius: cornerRadius)
+                    .fill(.charcoal)
+                    .ignoresSafeArea(edges: .bottom)
+            }
+    }
+}

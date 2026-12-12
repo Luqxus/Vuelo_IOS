@@ -1,0 +1,6 @@
+# Machine specific
+xcuserdata/
+.nvim/
+buildServer.json
+.DS_Store
+*.xcresult

@@ -38,7 +38,7 @@ struct SignUpView: View {
                     .buttonStyle(.primaryAction)
                     .disabled(viewModel.isWorking)
                 OrDivider()
-                AppleButton(onResult: viewModel.handleAppleSignIn)
+                AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)
                 LegalText()
             }
             .padding(.top, 20)

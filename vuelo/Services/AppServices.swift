@@ -1,3 +1,4 @@
+import Appwrite
 import Foundation
 
 /// Everything the view models depend on, built once and passed down.
@@ -8,10 +9,18 @@ struct AppServices {
 
     static func live() -> AppServices {
         let biometrics = DeviceBiometricsService()
-        return AppServices(
-            auth: PlaceholderAuthService(),
-            biometrics: biometrics,
-            session: SessionService(biometrics: biometrics)
-        )
+        let session = SessionService(biometrics: biometrics)
+        guard AppwriteConfig.isConfigured else {
+            return AppServices(auth: PlaceholderAuthService(), biometrics: biometrics, session: session)
+        }
+        return AppServices(auth: appwriteAuth(), biometrics: biometrics, session: session)
+    }
+
+    /// Sign in against the project in `AppwriteConfig`.
+    static func appwriteAuth() -> AppwriteAuthService {
+        let client = Client()
+            .setEndpoint(AppwriteConfig.endpoint)
+            .setProject(AppwriteConfig.projectID)
+        return AppwriteAuthService(api: AppwriteAccount(client: client), recoveryURL: AppwriteConfig.recoveryURL)
     }
 }

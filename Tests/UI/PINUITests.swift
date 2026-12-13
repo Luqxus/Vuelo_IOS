@@ -20,7 +20,7 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("654321")
         expectText("PINs do not match. Try again.")
         typePIN("123456")
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 
     func testBackStartsThePINOver() {
@@ -28,11 +28,13 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("123456")
         expectText("Confirm your PIN")
         app.navigationBars.buttons.firstMatch.tap()
+        // A key tapped while the old screen is still sliding away can be lost.
+        XCTAssertTrue(app.staticTexts["Confirm your PIN"].waitForNonExistence(timeout: 5))
         expectText("Create your PIN")
         typePIN("222222")
         expectText("Confirm your PIN")
         typePIN("222222")
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 
     func testEnablingFaceID() {
@@ -41,7 +43,7 @@ final class PINSetupUITests: VueloUITestCase {
         expectText("Confirm your PIN")
         typePIN("123456")
         app.buttons["Enable Face ID"].tap()
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 }
 
@@ -52,7 +54,7 @@ final class UnlockUITests: VueloUITestCase {
         typePIN("000000")
         expectText("Wrong PIN. 2 attempts left.")
         typePIN("123456")
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 
     func testThreeWrongPINsLockTheKeypadEvenAfterRelaunch() {
@@ -69,24 +71,24 @@ final class UnlockUITests: VueloUITestCase {
 
     func testFaceIDUnlocksByItself() {
         launch("locked", biometry: true)
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 
     func testFailedFaceIDLeavesThePINAndTheKey() {
         launch("locked", biometry: true, biometrySucceeds: false)
         expect(app.buttons["Unlock with Face ID"])
         typePIN("123456")
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
     }
 
     func testGoingToTheBackgroundLocks() {
         launch("locked")
         typePIN("123456")
-        expect(app.navigationBars["Wallet"])
+        expectText("Hello, vuelo!")
         XCUIDevice.shared.press(.home)
         app.activate()
         expectText("Welcome back")
-        XCTAssertFalse(app.navigationBars["Wallet"].exists)
+        XCTAssertFalse(app.staticTexts["Hello, vuelo!"].exists)
     }
 
     func testForgotPINCanBeCancelled() {

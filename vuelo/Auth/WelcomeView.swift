@@ -35,7 +35,7 @@ struct WelcomeView: View {
             Spacer(minLength: 24)
             VStack(spacing: 12) {
                 FormError(message: viewModel.errorMessage)
-                AppleButton(onResult: viewModel.handleAppleSignIn)
+                AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)
                 Button("Continue with email") { path.show(.signUp) }
                     .buttonStyle(.primaryAction)
             }

@@ -1,9 +1,7 @@
 # Vuelo for iOS
 
-SwiftUI app: onboarding, sign up, PIN unlock and a ticket wallet (stored on the device with SwiftData).
+SwiftUI app: onboarding, sign up and sign in with Appwrite, and PIN unlock. See `docs/appwrite.md`.
 
-Open `vuelo.xcodeproj`. Press Command-U to run the tests. Camera scanning needs a real device.
-Tickets are iOS only for now.
+Open `vuelo.xcodeproj`. Press Command-U to run the tests.
 
-Not built yet: a real sign-in backend and sync, passports, live flight data, map, notifications,
-sharing, the full airport list, translations.
+Not built yet: tickets, sign out.

@@ -40,7 +40,7 @@ struct SignInView: View {
                     .buttonStyle(.primaryAction)
                     .disabled(viewModel.isWorking)
                 OrDivider()
-                AppleButton(onResult: viewModel.handleAppleSignIn)
+                AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)
             }
         } footer: {
             HStack(spacing: 6) {

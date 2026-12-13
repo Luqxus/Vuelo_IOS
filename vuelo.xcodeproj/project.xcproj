@@ -10,10 +10,33 @@
       "Base",
     ],
   },
+  "packages": [
+    {
+      "kind": "remote",
+      "repository": "https://github.com/appwrite/sdk-for-apple",
+      "version": {
+        "up-to-next-major-version": "21.5.0",
+      },
+    },
+  ],
   "files": [
-    { "kind": "folder", "path": "vuelo", "target-membership": [ "vuelo" ] },
+    {
+      "kind": "folder",
+      "path": "vuelo",
+      "target-membership": [
+        "vuelo",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "vuelo",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "Tests/Unit", "target-membership": [ "vueloTests" ] },
-    { "kind": "folder", "path": "Tests/Support", "target-membership": [ "vueloTests", "vueloIntegrationTests" ] },
+    { "kind": "folder", "path": "Tests/Support", "target-membership": [ "vueloIntegrationTests", "vueloTests" ] },
     { "kind": "folder", "path": "Tests/Integration", "target-membership": [ "vueloIntegrationTests" ] },
     { "kind": "folder", "path": "Tests/UI", "target-membership": [ "vueloUITests" ] },
     {
@@ -38,6 +61,13 @@
         "frameworks",
         "resources",
       ],
+      "package-product-members": [
+        {
+          "package": "sdk-for-apple",
+          "product-name": "Appwrite",
+          "build-phase": { "build-phase": "frameworks" },
+        },
+      ],
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_STYLE": "Automatic",
@@ -46,7 +76,9 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SELECTED_FILES": "readonly",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "INFOPLIST_KEY_NSCameraUsageDescription": "Vuelo uses the camera to scan your boarding pass.",
+        "INFOPLIST_FILE": "vuelo/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Vuelo",
+        "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.travel",
         "INFOPLIST_KEY_NSFaceIDUsageDescription": "Vuelo uses Face ID to unlock the app.",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
@@ -61,7 +93,7 @@
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "@executable_path/../Frameworks",
         "MARKETING_VERSION": "1.0",
-        "PRODUCT_BUNDLE_IDENTIFIER": "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).$(PRODUCT_NAME:rfc1034identifier)",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.utopia.vuelo",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "REGISTER_APP_GROUPS": "YES",
         "SDKROOT": "auto",
@@ -74,19 +106,24 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2,7",
       },
-    },
-    {
+    }, {
       "name": "vueloTests",
       "id": "000000000000000200000000",
       "product": "Products/vueloTests.xctest",
       "product-type": "bundle.unit-test",
-      "build-phases": [ "compile-sources", "frameworks", "resources" ],
-      "dependencies": [ "vuelo" ],
+      "dependencies": [
+        "vuelo",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",
         "CODE_SIGN_STYLE": "Automatic",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "PRODUCT_BUNDLE_IDENTIFIER": "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).vueloTests",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.utopia.vuelo.tests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "iphoneos",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
@@ -97,19 +134,24 @@
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/vuelo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/vuelo",
       },
-    },
-    {
+    }, {
       "name": "vueloIntegrationTests",
       "id": "000000000000000300000000",
       "product": "Products/vueloIntegrationTests.xctest",
       "product-type": "bundle.unit-test",
-      "build-phases": [ "compile-sources", "frameworks", "resources" ],
-      "dependencies": [ "vuelo" ],
+      "dependencies": [
+        "vuelo",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
       "build-settings": {
         "BUNDLE_LOADER": "$(TEST_HOST)",
         "CODE_SIGN_STYLE": "Automatic",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "PRODUCT_BUNDLE_IDENTIFIER": "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).vueloIntegrationTests",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.utopia.vuelo.integrationtests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "iphoneos",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",
@@ -120,18 +162,23 @@
         "TARGETED_DEVICE_FAMILY": "1,2",
         "TEST_HOST": "$(BUILT_PRODUCTS_DIR)/vuelo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/vuelo",
       },
-    },
-    {
+    }, {
       "name": "vueloUITests",
       "id": "000000000000000400000000",
       "product": "Products/vueloUITests.xctest",
       "product-type": "bundle.ui-testing",
-      "build-phases": [ "compile-sources", "frameworks", "resources" ],
-      "dependencies": [ "vuelo" ],
+      "dependencies": [
+        "vuelo",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
       "build-settings": {
         "CODE_SIGN_STYLE": "Automatic",
         "GENERATE_INFOPLIST_FILE": "YES",
-        "PRODUCT_BUNDLE_IDENTIFIER": "devplaceholder.$(PROJECT_UNIQUE_VALUE:identifier).vueloUITests",
+        "PRODUCT_BUNDLE_IDENTIFIER": "com.utopia.vuelo.uitests",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "SDKROOT": "iphoneos",
         "SUPPORTED_PLATFORMS": "iphoneos iphonesimulator",

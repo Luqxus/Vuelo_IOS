@@ -2,6 +2,7 @@ import Foundation
 
 @Observable
 final class SignUpViewModel: AppleSignInHandling {
+    var appleNonce = ""
     var name = ""
     var email = ""
     var password = ""
@@ -30,6 +31,8 @@ final class SignUpViewModel: AppleSignInHandling {
         do {
             try await auth.signUp(name: Validation.trimmed(name), email: Validation.trimmed(email), password: password)
             session.completeSignIn()
+        } catch AuthError.emailTaken {
+            errorMessage = "An account with this email already exists. Sign in instead."
         } catch {
             errorMessage = "We couldn't create your account. Try again."
         }

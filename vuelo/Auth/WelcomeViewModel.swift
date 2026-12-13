@@ -2,6 +2,7 @@ import Foundation
 
 @Observable
 final class WelcomeViewModel: AppleSignInHandling {
+    var appleNonce = ""
     var errorMessage: String?
 
     let auth: any AuthService

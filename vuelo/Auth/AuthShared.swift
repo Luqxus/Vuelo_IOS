@@ -34,11 +34,12 @@ extension View {
 }
 
 struct AppleButton: View {
+    let onRequest: (ASAuthorizationAppleIDRequest) -> Void
     let onResult: (Result<ASAuthorization, any Error>) async -> Void
 
     var body: some View {
         SignInWithAppleButton(.continue) { request in
-            request.requestedScopes = [.fullName, .email]
+            onRequest(request)
         } onCompletion: { result in
             Task { await onResult(result) }
         }

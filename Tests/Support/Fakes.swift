@@ -14,6 +14,7 @@ final class FakeAuthService: AuthService {
 
     private(set) var calls: [Call] = []
     var fails = false
+    var failure: any Error = TestFailure()
     var holds = false
     private var held: [CheckedContinuation<Void, Never>] = []
 
@@ -25,7 +26,7 @@ final class FakeAuthService: AuthService {
         try await record(.signIn(email: email, password: password))
     }
 
-    func signInWithApple(identityToken: Data?) async throws {
+    func signInWithApple(identityToken: Data?, nonce: String, name: String?) async throws {
         try await record(.apple)
     }
 
@@ -45,7 +46,7 @@ final class FakeAuthService: AuthService {
         if holds {
             await withCheckedContinuation { held.append($0) }
         }
-        if fails { throw TestFailure() }
+        if fails { throw failure }
     }
 }
 

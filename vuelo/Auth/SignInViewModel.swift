@@ -2,6 +2,7 @@ import Foundation
 
 @Observable
 final class SignInViewModel: AppleSignInHandling {
+    var appleNonce = ""
     var email = ""
     var password = ""
     var errorMessage: String?

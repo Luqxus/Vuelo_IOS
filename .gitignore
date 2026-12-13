@@ -9,3 +9,6 @@ DerivedData/
 *.xcuserstate
 .idea/
 *.local.xcconfig
+
+# The password of the end-to-end test accounts. See docs/appwrite.md.
+Tests/.e2e-password

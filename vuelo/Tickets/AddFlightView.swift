@@ -1,0 +1,209 @@
+import PhotosUI
+import SwiftUI
+import UniformTypeIdentifiers
+
+struct AddFlightView: View {
+    @State private var viewModel: AddFlightViewModel
+    @State private var choosesSource = false
+    @State private var picksPhoto = false
+    @State private var picksFile = false
+    @State private var photo: PhotosPickerItem?
+    @Environment(\.dismiss) private var dismiss
+
+    init(viewModel: AddFlightViewModel) {
+        _viewModel = State(initialValue: viewModel)
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            header
+            switch viewModel.step {
+            case .start: start
+            case .scanning: ScanPassView(found: { viewModel.read(codes: [$0]) }, upload: upload)
+            case .details:
+                CheckDetailsView(viewModel: viewModel) {
+                    if viewModel.save() { dismiss() }
+                }
+            case .noPass: noPass
+            }
+        }
+        .background(.midnightBlack)
+        .presentationDragIndicator(.visible)
+        .overlay { if viewModel.isReading { ProgressView().controlSize(.large) } }
+        .confirmationDialog("Upload pass", isPresented: $choosesSource) {
+            Button("Choose a photo") { picksPhoto = true }
+            Button("Choose a file") { picksFile = true }
+        }
+        .photosPicker(isPresented: $picksPhoto, selection: $photo, matching: .images)
+        .onChange(of: photo) { _, item in
+            guard let item else { return }
+            photo = nil
+            Task { await viewModel.read(file: try? await item.loadTransferable(type: Data.self)) }
+        }
+        .fileImporter(isPresented: $picksFile, allowedContentTypes: [.image, .pdf]) { result in
+            guard case .success(let url) = result else { return }
+            let allowed = url.startAccessingSecurityScopedResource()
+            defer { if allowed { url.stopAccessingSecurityScopedResource() } }
+            let data = try? Data(contentsOf: url)
+            Task { await viewModel.read(file: data) }
+        }
+    }
+
+    private func upload() {
+        if let file = viewModel.presetUpload {
+            Task { await viewModel.read(file: file) }
+        } else {
+            choosesSource = true
+        }
+    }
+
+    private var title: String {
+        switch viewModel.step {
+        case .start, .noPass: "Add flight"
+        case .scanning: "Scan pass"
+        case .details: "Check details"
+        }
+    }
+
+    private var header: some View {
+        ZStack {
+            Text(title)
+                .font(.mono(16))
+                .foregroundStyle(.pureWhite)
+                .accessibilityAddTraits(.isHeader)
+            HStack {
+                Button {
+                    if viewModel.step == .start { dismiss() } else { viewModel.back() }
+                } label: {
+                    Image(.icArrowLeft).renderingMode(.template).foregroundStyle(.pureWhite)
+                        .frame(width: 44, height: 44)
+                }
+                .accessibilityLabel("Back")
+                Spacer()
+                if viewModel.step == .details {
+                    Button(action: viewModel.scan) {
+                        Image(.icScan).renderingMode(.template).foregroundStyle(.sunshine)
+                            .frame(width: 44, height: 44)
+                    }
+                    .accessibilityLabel("Scan again")
+                }
+            }
+            .padding(.horizontal, 12)
+        }
+        .padding(.top, 20)
+    }
+
+    private var start: some View {
+        VStack(spacing: 0) {
+            ScrollView {
+                VStack(spacing: 12) {
+                    blankTicket.padding(.bottom, 20)
+                    Text("Upload your boarding pass")
+                        .font(.mono(18))
+                        .foregroundStyle(.pureWhite)
+                    Text("A screenshot, photo or PDF that shows the barcode")
+                        .font(.inter(16))
+                        .foregroundStyle(.silverMist)
+                    Text("Read on this device.")
+                        .font(.inter(14))
+                        .foregroundStyle(.silverMist)
+                        .padding(.top, 8)
+                }
+                .multilineTextAlignment(.center)
+                .padding(24)
+            }
+            VStack(spacing: 12) {
+                Button("Upload pass", action: upload).buttonStyle(FlightButtonStyle())
+                Button("Scan pass", action: viewModel.scan).buttonStyle(FlightButtonStyle(outlined: true))
+            }
+            .padding(24)
+        }
+    }
+
+    private var blankTicket: some View {
+        VStack(spacing: 0) {
+            AirlineBand(airline: "Vuelo Air", flight: "– – –")
+            HStack {
+                Text("– – –")
+                Spacer()
+                Image(.icPlane).renderingMode(.template)
+                Spacer()
+                Text("– – –")
+            }
+            .font(.mono(36))
+            .foregroundStyle(.midnightBlack)
+            .padding([.horizontal, .top], 20)
+            HStack {
+                Text("From")
+                Spacer()
+                Text("To")
+            }
+            .font(.inter(12))
+            .foregroundStyle(.steelGray)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 6)
+            TearLine()
+            VStack(spacing: 14) {
+                Image(.icScan).renderingMode(.template).foregroundStyle(.midnightBlack)
+                Text("YOUR BARCODE").font(.mono(10)).foregroundStyle(.steelGray)
+            }
+            .frame(maxWidth: .infinity, minHeight: 95)
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(.silverMist, style: StrokeStyle(lineWidth: 1, dash: [11, 11]))
+            }
+            .padding(20)
+        }
+        .background(.pureWhite)
+        .clipShape(.rect(cornerRadius: 20))
+        .accessibilityHidden(true)
+    }
+
+    private var noPass: some View {
+        VStack(spacing: 11) {
+            flaps("NO", tone: .coral).padding(.top, 48)
+            flaps("PASS", tone: .coralInk)
+            Text("We could not read a boarding pass barcode. Make sure the whole barcode is visible and sharp.")
+                .font(.inter(16))
+                .foregroundStyle(.silverMist)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 40)
+                .padding(.top, 34)
+            Spacer()
+            VStack(spacing: 12) {
+                Button("Upload another file", action: upload).buttonStyle(FlightButtonStyle())
+                Button("Rescan pass", action: viewModel.scan).buttonStyle(FlightButtonStyle(outlined: true))
+            }
+            .padding(24)
+        }
+    }
+
+    private func flaps(_ word: String, tone: SplitFlap.Tone) -> some View {
+        HStack(spacing: 6) {
+            ForEach(Array(word.enumerated()), id: \.offset) { _, character in
+                SplitFlap(character: character, tone: tone, width: 62, height: 93, fontSize: 48)
+                    .frame(width: 62)
+            }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(word)
+    }
+}
+
+#if DEBUG
+#Preview("Add flight", traits: .vuelo) {
+    AddFlightView(viewModel: AddFlightViewModel(reader: VisionBarcodeReader()) { _ in })
+}
+
+#Preview("No pass", traits: .vuelo) {
+    let viewModel = AddFlightViewModel(reader: VisionBarcodeReader()) { _ in }
+    viewModel.read(codes: [])
+    return AddFlightView(viewModel: viewModel)
+}
+
+#Preview("Check details", traits: .vuelo) {
+    let viewModel = AddFlightViewModel(reader: VisionBarcodeReader()) { _ in }
+    viewModel.read(codes: [Pass.samples()[0].barcode])
+    return AddFlightView(viewModel: viewModel)
+}
+#endif

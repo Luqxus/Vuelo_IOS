@@ -7,6 +7,11 @@ extension Font {
         .custom("SpaceMono-Bold", size: size, relativeTo: style)
     }
 
+    /// Space Mono Regular: the small labels of the departure board.
+    static func monoRegular(_ size: CGFloat, relativeTo style: TextStyle = .body) -> Font {
+        .custom("SpaceMono-Regular", size: size, relativeTo: style)
+    }
+
     /// Inter: body copy and controls.
     static func inter(_ size: CGFloat, semibold: Bool = false, relativeTo style: TextStyle = .body) -> Font {
         .custom(semibold ? "Inter-SemiBold" : "Inter-Regular", size: size, relativeTo: style)

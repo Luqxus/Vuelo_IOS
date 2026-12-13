@@ -15,9 +15,9 @@ final class AuthE2ETests: VueloUITestCase {
         expectServer("We couldn't sign you in. Check your details and try again.")
     }
 
-    func testAnAccountFromSignUpToForgottenPIN() {
+    func testAnAccountFromSignUpToForgottenPIN() throws {
         let email = newEmail()
-        let password = "E2e-" + UUID().uuidString
+        let password = try endToEndPassword()
         print("E2E account: \(email)")
 
         XCTContext.runActivity(named: "Sign up") { _ in
@@ -83,7 +83,7 @@ final class AuthE2ETests: VueloUITestCase {
         typePIN("123456")
         expectText("Confirm your PIN")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     private func expectServer(_ text: String, file: StaticString = #filePath, line: UInt = #line) {

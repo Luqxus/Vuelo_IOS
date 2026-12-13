@@ -61,7 +61,7 @@ final class SignUpUITests: VueloUITestCase {
         typePIN("123456")
         expectText("Confirm your PIN")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testSwitchingToSignInAndBack() {

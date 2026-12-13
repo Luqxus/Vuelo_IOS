@@ -20,7 +20,7 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("654321")
         expectText("PINs do not match. Try again.")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testBackStartsThePINOver() {
@@ -34,7 +34,7 @@ final class PINSetupUITests: VueloUITestCase {
         typePIN("222222")
         expectText("Confirm your PIN")
         typePIN("222222")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testEnablingFaceID() {
@@ -43,7 +43,7 @@ final class PINSetupUITests: VueloUITestCase {
         expectText("Confirm your PIN")
         typePIN("123456")
         app.buttons["Enable Face ID"].tap()
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 }
 
@@ -54,7 +54,7 @@ final class UnlockUITests: VueloUITestCase {
         typePIN("000000")
         expectText("Wrong PIN. 2 attempts left.")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testThreeWrongPINsLockTheKeypadEvenAfterRelaunch() {
@@ -71,20 +71,20 @@ final class UnlockUITests: VueloUITestCase {
 
     func testFaceIDUnlocksByItself() {
         launch("locked", biometry: true)
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testFailedFaceIDLeavesThePINAndTheKey() {
         launch("locked", biometry: true, biometrySucceeds: false)
         expect(app.buttons["Unlock with Face ID"])
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
     }
 
     func testGoingToTheBackgroundLocks() {
         launch("locked")
         typePIN("123456")
-        expectText("Hello, vuelo!")
+        expectText("YOUR BOARD IS CLEAR")
         XCUIDevice.shared.press(.home)
         app.activate()
         expectText("Welcome back")

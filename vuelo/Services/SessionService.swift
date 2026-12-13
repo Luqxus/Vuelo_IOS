@@ -30,6 +30,9 @@ final class SessionService {
 
     private(set) var stage: SessionStage
 
+    /// Told of every successful sign up or sign in.
+    @ObservationIgnored var onSignIn: () -> Void = {}
+
     /// Never saved, so every launch starts locked.
     @ObservationIgnored private var isUnlocked = false
 
@@ -68,6 +71,7 @@ final class SessionService {
 
     /// Call after a successful sign up or sign in. A PIN is always chosen afresh.
     func completeSignIn() {
+        onSignIn()
         clearPIN()
         clearFailedAttempts()
         defaults.removeObject(forKey: Key.reauthenticating)

@@ -1,6 +1,11 @@
 import XCTest
 
 class VueloUITestCase: XCTestCase {
+    /// An old FlySafair boarding pass, Johannesburg (Lanseria) to Cape Town.
+    static let boardingPass = URL(filePath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appending(path: "Fixtures/flysafair-boarding-pass.png").path
+
     var app: XCUIApplication!
 
     override func setUp() {
@@ -8,8 +13,17 @@ class VueloUITestCase: XCTestCase {
         app = XCUIApplication()
     }
 
+    /// The password of every end-to-end account, from the file `scripts/create-e2e-password.py` writes.
+    func endToEndPassword() throws -> String {
+        let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: ".e2e-password")
+        let password = (try? String(contentsOf: file, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
+        return try XCTUnwrap(password?.isEmpty == false ? password : nil,
+                             "Run python3 scripts/create-e2e-password.py first")
+    }
+
     /// Launches on the test storage, starting from `seed`.
-    func launch(_ seed: String = "fresh", biometry: Bool = false, biometrySucceeds: Bool = true, keepState: Bool = false, backend: String = "placeholder") {
+    func launch(_ seed: String = "fresh", biometry: Bool = false, biometrySucceeds: Bool = true, keepState: Bool = false, backend: String = "placeholder", passes: String = "none", upload: String = "none") {
         app.launchArguments = [
             "-uiTesting", "YES",
             "-uiTestSeed", seed,
@@ -17,6 +31,8 @@ class VueloUITestCase: XCTestCase {
             "-uiTestBiometrySucceeds", biometrySucceeds ? "YES" : "NO",
             "-uiTestKeepState", keepState ? "YES" : "NO",
             "-uiTestBackend", backend,
+            "-uiTestPasses", passes,
+            "-uiTestUpload", upload,
         ]
         app.launch()
     }
@@ -56,6 +72,25 @@ class VueloUITestCase: XCTestCase {
             }
             XCTAssertFalse(notNow.exists)
         }
+    }
+
+    /// From Home: uploads the launch's picture, enters the times and saves.
+    func addSampleFlight() {
+        app.buttons["Add flight"].tap()
+        app.buttons["Upload pass"].tap()
+        expectText("Pass read. Fill in what is marked in coral.")
+        enterTime("0845", into: "Departs")
+        enterTime("1100", into: "Arrives")
+        let save = app.buttons["Save flight"]
+        for _ in 0..<4 where !save.isHittable { app.swipeUp() }
+        save.tap()
+    }
+
+    private func enterTime(_ digits: String, into label: String) {
+        let field = app.textFields[label]
+        expect(field)
+        for _ in 0..<4 where !field.isHittable { app.swipeUp() }
+        type(digits, into: field)
     }
 
     func openSignUp(backend: String = "placeholder") {

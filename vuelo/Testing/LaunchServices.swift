@@ -24,7 +24,8 @@ extension AppServices {
     /// Services with their own storage, so UI tests never touch the real session or PIN.
     ///
     /// Launch arguments: `-uiTestSeed fresh|signedOut|locked`, `-uiTestBiometry faceID`,
-    /// `-uiTestBiometrySucceeds YES`, `-uiTestKeepState YES` to relaunch without a reset and
+    /// `-uiTestBiometrySucceeds YES`, `-uiTestPasses sample|wipe` (wipe forgets the passes on the phone), `-uiTestUpload pass|blank|<path>` to give
+    /// "Upload pass" a picture, `-uiTestKeepState YES` to relaunch without a reset and
     /// `-uiTestBackend appwrite` for end-to-end tests, which sign in against the real project.
     private static func uiTesting(_ arguments: UserDefaults) -> AppServices {
         let suite = "vuelo.uitests"
@@ -56,10 +57,29 @@ extension AppServices {
                 session.lock()
             }
         }
-        let auth: any AuthService = arguments.string(forKey: "uiTestBackend") == "appwrite"
-            ? appwriteAuth()
-            : PlaceholderAuthService()
-        return AppServices(auth: auth, biometrics: biometrics, session: session)
+        let usesAppwrite = arguments.string(forKey: "uiTestBackend") == "appwrite"
+        let client = appwriteClient()
+        let auth: any AuthService = usesAppwrite ? appwriteAuth(client: client) : PlaceholderAuthService()
+
+        let store = FilePassStore(url: URL.temporaryDirectory.appending(path: "uitest-passes.json"))
+        let choice = arguments.string(forKey: "uiTestPasses")
+        if !keepsState || choice == "wipe" {
+            try? FileManager.default.removeItem(at: store.url)
+        }
+        if choice == "sample" {
+            try? store.save(PassArchive(passes: Pass.samples()))
+        }
+        let passes = PassLibrary(store: store, remote: usesAppwrite ? AppwritePassRemote(client: client) : nil)
+        session.onSignIn = { passes.accountMayHaveChanged() }
+
+        let upload: Data? = switch arguments.string(forKey: "uiTestUpload") {
+        case "pass": SamplePicture.png(barcode: Pass.samples()[0].barcode)
+        case "blank": SamplePicture.png(barcode: "")
+        // A file on the Mac, which the Simulator can read.
+        case let path?: FileManager.default.contents(atPath: path)
+        case nil: nil
+        }
+        return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes, presetUpload: upload)
     }
 }
 #endif

@@ -78,18 +78,24 @@ struct InputField: View {
 
 struct SplitFlap: View {
     enum Tone {
-        case charcoal, sunshine, ink
+        case charcoal, sunshine, ink, coral, coralInk
 
         var tile: Color {
             switch self {
             case .charcoal: .charcoal
             case .sunshine: .sunshine
             case .ink: .midnightBlack
+            case .coral, .coralInk: .coral
             }
         }
 
-        var letter: Color { self == .sunshine ? .midnightBlack : .pureWhite }
-        var hinge: Color { self == .ink ? .charcoal : .midnightBlack }
+        var letter: Color { self == .sunshine || self == .coralInk ? .midnightBlack : .pureWhite }
+        var hinge: Color {
+            switch self {
+            case .ink, .coral, .coralInk: .charcoal
+            default: .midnightBlack
+            }
+        }
     }
 
     let character: Character

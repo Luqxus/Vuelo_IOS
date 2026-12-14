@@ -2,17 +2,20 @@ import SwiftUI
 
 struct SettingsView: View {
     @State private var viewModel: SettingsViewModel
-    @State private var path: [Route] = []
+    @State private var shown: Route?
     @Environment(\.dismiss) private var dismiss
 
-    enum Route: Hashable { case language, changePIN, resetPIN, privacy, terms, account }
+    enum Route: Identifiable {
+        case language, changePIN, resetPIN, privacy, terms, account
+        var id: Self { self }
+    }
 
     init(viewModel: SettingsViewModel) {
         _viewModel = State(initialValue: viewModel)
     }
 
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack {
             SettingsScreen(title: "Settings") {
                 preferences
                 security
@@ -21,26 +24,22 @@ struct SettingsView: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "chevron.left") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
-            .navigationDestination(for: Route.self, destination: destination)
         }
         .tint(.pureWhite)
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.midnightBlack)
+        .presentationDetents([.large])
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $viewModel.isConfirmingLogOut) {
-            LogOutConfirmation(isWorking: viewModel.isLoggingOut) {
-                Task { await viewModel.logOut() }
-            }
+        .sheet(item: $shown) { route in
+            ClosableSheet { destination(route) }
         }
     }
 
     /// Appearance and notifications are not built yet, so they say so and can't be tapped.
     private var preferences: some View {
         SettingsSection(title: "Preferences", dot: .coral) {
-            NavigationLink(value: Route.language) {
+            Button { shown = .language } label: {
                 SettingsRow(title: Text("Language"), subtitle: languageName) { Chevron() }
             }
             .buttonStyle(.plain)
@@ -93,11 +92,20 @@ struct SettingsView: View {
                 SettingsRow(title: "Log out")
             }
             .buttonStyle(.plain)
+            .disabled(viewModel.isLoggingOut)
+            // On the row itself, so the dialog opens beside it.
+            .confirmationDialog("Log out of Vuelo?", isPresented: $viewModel.isConfirmingLogOut, titleVisibility: .visible) {
+                Button("Log out", role: .destructive) { Task { await viewModel.logOut() } }
+                    .accessibilityIdentifier("confirmLogOut")
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("You will need to sign in again.")
+            }
         }
     }
 
     private func link(_ route: Route, _ title: LocalizedStringKey, _ subtitle: LocalizedStringKey) -> some View {
-        NavigationLink(value: route) {
+        Button { shown = route } label: {
             SettingsRow(title: title, subtitle: subtitle) { Chevron() }
         }
         .buttonStyle(.plain)

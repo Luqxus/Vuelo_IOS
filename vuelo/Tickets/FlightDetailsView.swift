@@ -99,7 +99,6 @@ struct FlightDetailsView: View {
             notice
             timeline
         }
-        .background(.midnightBlack)
         .task { await viewModel.load() }
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .toolbar {
@@ -176,7 +175,7 @@ struct FlightDetailsView: View {
             }
         }
         .refreshable { await viewModel.load(fresh: true) }
-        .background(.charcoal, in: .rect(topLeadingRadius: 28, topTrailingRadius: 28))
+        .background(.fill.tertiary, in: .rect(topLeadingRadius: 28, topTrailingRadius: 28))
         .ignoresSafeArea(edges: .bottom)
     }
 
@@ -214,10 +213,8 @@ struct FlightDetailsView: View {
         case .hours(let hours): Text("\(hours) H")
         }
         return text
-            .font(.monoRegular(10))
-            .foregroundStyle(color(status))
-            .frame(width: 74, height: 28)
-            .background(.midnightBlack, in: .rect(cornerRadius: 6))
+            .font(.mono(11))
+            .chip(color(status), width: 74)
     }
 
     private func color(_ status: FlightStep.Status) -> Color {
@@ -240,7 +237,7 @@ struct FlightDetailsView: View {
     }
 
     private func fact(_ label: LocalizedStringKey, _ value: String, old: String? = nil) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
+        VStack(spacing: 4) {
             Text(label).font(.monoRegular(10)).foregroundStyle(.silverMist)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(value).font(.mono(32)).foregroundStyle(old == nil ? .sunshine : .coral)
@@ -251,7 +248,7 @@ struct FlightDetailsView: View {
         }
         .lineLimit(1)
         .minimumScaleFactor(0.6)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .accessibilityElement(children: .combine)
     }
 }

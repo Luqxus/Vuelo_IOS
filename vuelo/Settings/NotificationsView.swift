@@ -15,7 +15,6 @@ struct NotificationsView: View {
                     .foregroundStyle(.silverMist)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.midnightBlack)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Notifications")
@@ -24,7 +23,7 @@ struct NotificationsView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "chevron.left") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             #if os(iOS)
@@ -32,8 +31,7 @@ struct NotificationsView: View {
             #endif
         }
         .tint(.pureWhite)
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.midnightBlack)
+        .presentationDetents([.large])
         .preferredColorScheme(.dark)
     }
 }

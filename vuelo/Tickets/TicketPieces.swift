@@ -116,6 +116,8 @@ struct FlightButtonStyle: ButtonStyle {
             .background(outlined ? Color.clear : .sunshine, in: .rect(cornerRadius: 18))
             .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.sunshine, lineWidth: 1) }
             .contentShape(.rect)
+            // Clear glass keeps the colours; an outlined button stays see-through.
+            .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 18))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

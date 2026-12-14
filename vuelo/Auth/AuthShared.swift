@@ -49,6 +49,7 @@ struct AppleButton: View {
         .frame(height: 37)
         .frame(maxWidth: .infinity, minHeight: 52)
         .background(.white, in: .rect(cornerRadius: 12))
+        .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 12))
     }
 }
 

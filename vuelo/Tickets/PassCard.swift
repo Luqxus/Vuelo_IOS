@@ -23,8 +23,12 @@ struct PassCard: View {
                             .buttonStyle(.plain)
                             .font(.inter(12, semibold: true))
                             .foregroundStyle(.coral)
-                            .frame(width: frame.width, height: frame.height)
-                            .contentShape(.rect)
+                            .padding(.horizontal, 24)
+                            .frame(height: frame.height)
+                            .contentShape(.capsule)
+                            .glassEffect(.regular.interactive(), in: .capsule)
+                            // On the white panel the glass is light, whatever the app's dark look.
+                            .environment(\.colorScheme, .light)
                             .position(x: frame.midX, y: frame.midY)
                     }
                     .transition(.opacity)
@@ -46,7 +50,8 @@ struct PassCard: View {
         .frame(maxWidth: .infinity)
         .background(.charcoal)
         .clipShape(shape)
-        .overlay { shape.strokeBorder(isOpen && !isExpired ? Color.sunshine : .slateBlueGray, lineWidth: isOpen ? 2 : 1) }
+        // Clear glass over the card's colour edges it, in place of a border.
+        .glassEffect(.clear, in: shape)
         .shadow(color: .black.opacity(0.35), radius: 5, y: -4)
         .contentShape(shape)
     }

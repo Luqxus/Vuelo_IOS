@@ -70,20 +70,25 @@ struct PassDetailsView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
-        .navigationDestination(item: $viewModel.screen) { screen in
-            switch screen {
-            case .flight: FlightDetailsView(viewModel: viewModel.flight())
-            case .stats: NerdStatsView(viewModel: viewModel.flight())
+        .sheet(item: $viewModel.screen) { screen in
+            ClosableSheet {
+                switch screen {
+                case .flight: FlightDetailsView(viewModel: viewModel.flight())
+                case .stats: NerdStatsView(viewModel: viewModel.flight())
+                }
             }
         }
         .task(id: locale) { picture = render() }
         .fileExporter(isPresented: $viewModel.isSaving, item: picture, contentTypes: [.png],
                       defaultFilename: pass.flightNumber) { _ in }
-        .sheet(isPresented: $viewModel.isConfirmingDelete) {
-            ConfirmationSheet(title: "Delete this pass?", message: "It will be removed from this phone and your account.",
-                              confirm: "Delete pass", confirmIdentifier: "confirmDelete") {
+        .confirmationDialog("Delete this pass?", isPresented: $viewModel.isConfirmingDelete, titleVisibility: .visible) {
+            Button("Delete pass", role: .destructive) {
                 if viewModel.delete() { dismiss() }
             }
+            .accessibilityIdentifier("confirmDelete")
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("It will be removed from this phone and your account.")
         }
         #if os(iOS)
         .sheet(isPresented: $viewModel.isAddingToCalendar) {

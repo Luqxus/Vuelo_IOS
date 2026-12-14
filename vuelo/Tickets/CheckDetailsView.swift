@@ -116,7 +116,7 @@ struct CheckDetailsView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
-        .background(.charcoal, in: .rect(cornerRadius: 16))
+        .background(.fill.tertiary, in: .rect(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
                 .strokeBorder(required ? Color.coral : .slateBlueGray, lineWidth: required ? 2 : 1)
@@ -164,7 +164,7 @@ struct CheckDetailsView: View {
             }
         }
         .padding(14)
-        .background(.charcoal, in: .rect(cornerRadius: 16))
+        .background(.fill.tertiary, in: .rect(cornerRadius: 16))
         .padding(.top, 8)
     }
 

@@ -24,7 +24,10 @@ nonisolated struct FlightEvent: Equatable {
 
 @Observable
 final class PassDetailsViewModel {
-    enum Screen: Hashable { case flight, stats }
+    enum Screen: Identifiable {
+        case flight, stats
+        var id: Self { self }
+    }
 
     let pass: Pass
     /// An expired pass is only there to look at: it has no menu.

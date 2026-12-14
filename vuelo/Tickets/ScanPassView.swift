@@ -8,9 +8,13 @@ import VisionKit
 /// The camera, looking for a boarding pass barcode.
 struct ScanPassView: View {
     let found: (String) -> Void
-    let upload: () -> Void
+    /// A picture taken with the scan button, to be read like an uploaded one.
+    let captured: (Data) -> Void
 
     @State private var allowed: Bool?
+    #if os(iOS)
+    @State private var handle = ScannerHandle()
+    #endif
 
     var body: some View {
         VStack(spacing: 16) {
@@ -19,7 +23,7 @@ struct ScanPassView: View {
                 camera
             }
             .clipShape(.rect(cornerRadius: 24))
-            Button("Upload a file instead", action: upload).buttonStyle(FlightButtonStyle())
+            scanButton
             Text("Works with paper and on-screen passes")
                 .font(.inter(14))
                 .foregroundStyle(.silverMist)
@@ -28,10 +32,48 @@ struct ScanPassView: View {
         .task { allowed = await AVCaptureDevice.requestAccess(for: .video) }
     }
 
+    /// Takes a picture, for a barcode the live view does not pick up by itself.
+    private var scanButton: some View {
+        Button(action: capture) {
+            Image(.icScan)
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 28, height: 28)
+                .foregroundStyle(.midnightBlack)
+                .frame(width: 64, height: 64)
+                .background(.sunshine, in: .circle)
+                .contentShape(.circle)
+                .glassEffect(.clear.interactive(), in: .circle)
+        }
+        .buttonStyle(.plain)
+        .disabled(!hasCamera)
+        .opacity(hasCamera ? 1 : 0.4)
+        .accessibilityLabel("Scan barcode")
+    }
+
+    private var hasCamera: Bool {
+        #if os(iOS)
+        allowed == true && DataScannerViewController.isSupported
+        #else
+        false
+        #endif
+    }
+
+    private func capture() {
+        #if os(iOS)
+        Task {
+            guard let photo = try? await handle.scanner?.capturePhoto(),
+                  let data = photo.jpegData(compressionQuality: 0.9) else { return }
+            captured(data)
+        }
+        #endif
+    }
+
     @ViewBuilder private var camera: some View {
         #if os(iOS)
         if allowed == true, DataScannerViewController.isSupported {
-            DataScanner(found: found)
+            DataScanner(handle: handle, found: found)
             Text("Point at the barcode")
                 .font(.inter(16, semibold: true))
                 .foregroundStyle(.pureWhite)
@@ -49,7 +91,7 @@ struct ScanPassView: View {
     private var unavailable: some View {
         (allowed == false
              ? Text("Vuelo can't use the camera. Allow it in Settings, or upload a file.")
-             : Text("No camera to scan with. Upload a file instead."))
+             : Text("No camera to scan with. Go back to upload a file."))
             .font(.inter(15))
             .foregroundStyle(.silverMist)
             .multilineTextAlignment(.center)
@@ -58,7 +100,13 @@ struct ScanPassView: View {
 }
 
 #if os(iOS)
+/// Lets the scan button reach the running camera.
+private final class ScannerHandle {
+    weak var scanner: DataScannerViewController?
+}
+
 private struct DataScanner: UIViewControllerRepresentable {
+    let handle: ScannerHandle
     let found: (String) -> Void
 
     func makeUIViewController(context: Context) -> DataScannerViewController {
@@ -68,6 +116,7 @@ private struct DataScanner: UIViewControllerRepresentable {
         )
         scanner.delegate = context.coordinator
         try? scanner.startScanning()
+        handle.scanner = scanner
         return scanner
     }
 

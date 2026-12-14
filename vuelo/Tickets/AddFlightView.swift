@@ -4,7 +4,6 @@ import UniformTypeIdentifiers
 
 struct AddFlightView: View {
     @State private var viewModel: AddFlightViewModel
-    @State private var choosesSource = false
     @State private var picksPhoto = false
     @State private var picksFile = false
     @State private var photo: PhotosPickerItem?
@@ -16,11 +15,11 @@ struct AddFlightView: View {
     }
 
     var body: some View {
+        @Bindable var viewModel = viewModel
         NavigationStack {
             Group {
                 switch viewModel.step {
                 case .start: start
-                case .scanning: ScanPassView(found: { viewModel.read(codes: [$0]) }, upload: upload)
                 case .details:
                     CheckDetailsView(viewModel: viewModel) {
                         if viewModel.save() { dismiss() }
@@ -29,6 +28,9 @@ struct AddFlightView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .safeAreaInset(edge: .bottom, alignment: .trailing) {
+                if viewModel.step == .start || viewModel.step == .noPass { passActions }
+            }
             // The same top bar as the settings screens.
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -60,14 +62,11 @@ struct AddFlightView: View {
             #endif
         }
         .tint(.pureWhite)
+        .sheet(isPresented: $viewModel.isScanning) { scanner }
         // Half height would squash the ticket and hide what to do.
         .presentationDetents([.large])
         .preferredColorScheme(.dark)
         .overlay { if viewModel.isReading { ProgressView().controlSize(.large) } }
-        .confirmationDialog("Upload pass", isPresented: $choosesSource) {
-            Button("Choose a photo") { picksPhoto = true }
-            Button("Choose a file") { picksFile = true }
-        }
         .photosPicker(isPresented: $picksPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in
             guard let item else { return }
@@ -83,18 +82,42 @@ struct AddFlightView: View {
         }
     }
 
-    private func upload() {
+    private var scanner: some View {
+        ClosableSheet {
+            ScanPassView(found: { viewModel.read(codes: [$0]) },
+                         captured: { data in Task { await viewModel.read(file: data) } })
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text("Scan pass")
+                            .font(.mono(15, relativeTo: .headline))
+                            .foregroundStyle(.pureWhite)
+                            .accessibilityAddTraits(.isHeader)
+                    }
+                }
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+        }
+    }
+
+    /// Apple's menu of places to upload from, opening from the control. A preset picture skips it.
+    @ViewBuilder private func uploading(@ViewBuilder label: () -> some View) -> some View {
         if let file = viewModel.presetUpload {
-            Task { await viewModel.read(file: file) }
+            Button {
+                Task { await viewModel.read(file: file) }
+            } label: { label() }
         } else {
-            choosesSource = true
+            Menu {
+                Button("Choose a photo", systemImage: "photo") { picksPhoto = true }
+                Button("Choose a file", systemImage: "folder") { picksFile = true }
+            } label: { label() }
+            .menuOrder(.fixed)
         }
     }
 
     private var title: LocalizedStringKey {
         switch viewModel.step {
         case .start, .noPass: "Add flight"
-        case .scanning: "Scan pass"
         case .details: "Check details"
         }
     }
@@ -108,22 +131,37 @@ struct AddFlightView: View {
                         .font(.mono(18))
                         .foregroundStyle(.pureWhite)
                     Text("A screenshot, photo or PDF that shows the barcode")
-                        .font(.inter(16))
-                        .foregroundStyle(.silverMist)
-                    Text("Read on this device.")
                         .font(.inter(14))
                         .foregroundStyle(.silverMist)
-                        .padding(.top, 8)
                 }
                 .multilineTextAlignment(.center)
                 .padding(24)
             }
-            VStack(spacing: 12) {
-                Button("Upload pass", action: upload).buttonStyle(FlightButtonStyle())
-                Button("Scan pass", action: viewModel.scan).buttonStyle(FlightButtonStyle(outlined: true))
-            }
-            .padding(24)
         }
+    }
+
+    /// Upload and scan in one glass capsule. Drawn here because a toolbar keeps its own height.
+    private var passActions: some View {
+        let again = viewModel.step == .noPass
+        return HStack(spacing: 0) {
+            uploading { passIcon(.icUpload) }
+                .accessibilityLabel(again ? "Upload another file" : "Upload pass")
+            Button(action: viewModel.scan) { passIcon(.icScan) }
+                .accessibilityLabel(again ? "Rescan pass" : "Scan pass")
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.pureWhite)
+        .padding(.horizontal, 8)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .padding(.trailing, 24)
+        .padding(.bottom, 8)
+    }
+
+    private func passIcon(_ icon: ImageResource) -> some View {
+        Image(icon).renderingMode(.template).resizable().scaledToFit()
+            .frame(width: 32, height: 32)
+            .frame(width: 72, height: 64)
+            .contentShape(.rect)
     }
 
     private var blankTicket: some View {
@@ -148,9 +186,24 @@ struct AddFlightView: View {
             .foregroundStyle(.steelGray)
             .padding(.horizontal, 20)
             .padding(.vertical, 6)
+            // The fields a pass fills in, still empty.
+            Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 14) {
+                GridRow {
+                    TicketValue("DEPARTS", "--:--")
+                    TicketValue("ARRIVES", "--:--")
+                    TicketValue("DATE", "–")
+                }
+                GridRow {
+                    TicketValue("BOARDS", "--:--")
+                    TicketValue("GATE", "–")
+                    TicketValue("SEAT", "–")
+                }
+            }
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 6)
             TearLine()
             VStack(spacing: 14) {
-                Image(.icScan).renderingMode(.template).foregroundStyle(.midnightBlack)
                 Text("YOUR BARCODE").font(.mono(10)).foregroundStyle(.steelGray)
             }
             .frame(maxWidth: .infinity, minHeight: 95)
@@ -176,11 +229,6 @@ struct AddFlightView: View {
                 .padding(.horizontal, 40)
                 .padding(.top, 34)
             Spacer()
-            VStack(spacing: 12) {
-                Button("Upload another file", action: upload).buttonStyle(FlightButtonStyle())
-                Button("Rescan pass", action: viewModel.scan).buttonStyle(FlightButtonStyle(outlined: true))
-            }
-            .padding(24)
         }
     }
 

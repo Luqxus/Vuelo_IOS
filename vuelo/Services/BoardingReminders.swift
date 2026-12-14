@@ -14,14 +14,15 @@ nonisolated struct Reminder: Equatable, Sendable {
 protocol NotificationScheduling {
     /// Asks the first time. False when the person has said no.
     func allowed() async -> Bool
-    /// Takes the place of every reminder that was waiting.
-    func replace(with reminders: [Reminder]) async
+    /// Takes the place of every reminder that was waiting. Ones already shown stay only if their
+    /// id is in `current`.
+    func replace(with reminders: [Reminder], keeping current: Set<String>) async
 }
 
 /// For previews and tests: asks for nothing and shows nothing.
 struct NoNotifications: NotificationScheduling {
     func allowed() async -> Bool { false }
-    func replace(with reminders: [Reminder]) async {}
+    func replace(with reminders: [Reminder], keeping current: Set<String>) async {}
 }
 
 /// The phone's own notifications, which arrive with or without a connection.
@@ -30,9 +31,11 @@ struct SystemNotifications: NotificationScheduling {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
-    func replace(with reminders: [Reminder]) async {
+    func replace(with reminders: [Reminder], keeping current: Set<String>) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+        let gone = await center.deliveredNotifications().map(\.request.identifier).filter { !current.contains($0) }
+        center.removeDeliveredNotifications(withIdentifiers: gone)
         for reminder in reminders {
             let content = UNMutableNotificationContent()
             content.title = reminder.title
@@ -66,6 +69,7 @@ final class BoardingReminders {
     private let timeZone: (String) async -> TimeZone?
     private let now: () -> Date
     private var latest = 0
+    private var replacing: Task<Void, Never>?
 
     /// `timeZone` is an airport's, by its code.
     init(center: any NotificationScheduling = NoNotifications(),
@@ -83,17 +87,26 @@ final class BoardingReminders {
         for pass in passes where reminders.count < Self.limit {
             // Long gone, whatever the time zone: don't look it up.
             guard pass.departure.timeIntervalSince(now()) > -86_400 else { continue }
-            // Without the airport's zone, assume the phone is there.
-            let zone = await timeZone(pass.fromCode) ?? .current
+            // Better no reminder than one hours off. It is tried again when the app comes back.
+            guard let zone = await timeZone(pass.fromCode) else { continue }
             let reminder = Self.reminder(for: pass, in: zone, locale: locale)
             if reminder.at > now() { reminders.append(reminder) }
         }
         // Don't ask for permission until there is something to send.
         if !reminders.isEmpty, await !center.allowed() { return }
-        // A newer call knows better.
-        guard call == latest else { return }
-        await center.replace(with: reminders)
+        // One at a time, or an older list could be added on top of a newer one.
+        let earlier = replacing
+        let task = Task {
+            await earlier?.value
+            // A newer call knows better.
+            guard call == latest else { return }
+            await center.replace(with: reminders, keeping: Set(passes.map(Self.id)))
+        }
+        replacing = task
+        await task.value
     }
+
+    static func id(of pass: Pass) -> String { "boarding-\(pass.id.uuidString)" }
 
     static func reminder(for pass: Pass, in zone: TimeZone, locale: Locale) -> Reminder {
         // A scanned barcode carries no boarding time; boarding usually starts half an hour before departure.
@@ -113,20 +126,30 @@ final class BoardingReminders {
             let text: LocalizedStringResource = "Gate \(gate)."
             body += " " + text.string(in: locale)
         }
-        return Reminder(id: "boarding-\(pass.id.uuidString)", at: at, title: title.string(in: locale), body: body)
+        return Reminder(id: id(of: pass), at: at, title: title.string(in: locale), body: body)
     }
 }
 
-/// Airports' time zones, asked of Maps once each.
+/// Airports' time zones, asked of Maps once each and then kept, so reminders work offline.
 final class AirportTimeZones {
-    private var known: [String: TimeZone] = [:]
+    private static let key = "airportTimeZones"
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+    }
 
     func zone(of airport: Airport?) async -> TimeZone? {
-        guard let airport, let latitude = airport.latitude, let longitude = airport.longitude else { return nil }
-        if let zone = known[airport.code] { return zone }
+        guard let airport else { return nil }
+        let known = defaults.dictionary(forKey: Self.key) as? [String: String] ?? [:]
+        if let zone = known[airport.code].flatMap(TimeZone.init(identifier:)) { return zone }
+        guard let latitude = airport.latitude, let longitude = airport.longitude else { return nil }
         let request = MKReverseGeocodingRequest(location: CLLocation(latitude: latitude, longitude: longitude))
-        let zone = try? await request?.mapItems.first?.timeZone
-        known[airport.code] = zone
+        guard let zone = try? await request?.mapItems.first?.timeZone else { return nil }
+        // Read again: another airport may have been kept while this one was asked about.
+        var kept = defaults.dictionary(forKey: Self.key) as? [String: String] ?? [:]
+        kept[airport.code] = zone.identifier
+        defaults.set(kept, forKey: Self.key)
         return zone
     }
 }

@@ -134,7 +134,8 @@ struct OpenMeteoWeatherSource: WeatherSource {
         let format = Date.ISO8601FormatStyle().year().month().day()
         // A day with a reading missing is left out.
         return days.time.enumerated().compactMap { index, text in
-            guard let date = try? format.parse(text), let code = days.weather_code[index],
+            guard index < min(days.weather_code.count, days.temperature_2m_max.count, days.temperature_2m_min.count),
+                  let date = try? format.parse(text), let code = days.weather_code[index],
                   let high = days.temperature_2m_max[index], let low = days.temperature_2m_min[index]
             else { return nil }
             return DayForecast(date: date, code: code, high: high, low: low)

@@ -110,7 +110,7 @@ struct CheckDetailsView: View {
 
     private func box(_ label: LocalizedStringKey, required: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.inter(11)).foregroundStyle(required ? Color.alertText : .silverMist)
+            Text(label).font(.inter(11)).foregroundStyle(required ? Color.alertText : .textSecondary)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

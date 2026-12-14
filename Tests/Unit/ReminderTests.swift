@@ -24,4 +24,34 @@ struct ReminderTests {
         #expect(reminder.at == pass.departure.addingTimeInterval(-5_400))
         #expect(reminder.title == "Your flight is coming up")
     }
+
+    @Test func takesBackEverythingOnceThereAreNoPasses() async throws {
+        let center = FakeNotifications()
+        let pass = try #require(Pass.samples().first)
+        let reminders = BoardingReminders(center: center, timeZone: { _ in .gmt }, now: { .distantPast })
+        await reminders.update(passes: [pass], locale: english)
+        #expect(center.waiting.map(\.id) == [BoardingReminders.id(of: pass)])
+        await reminders.update(passes: [], locale: english)
+        #expect(center.waiting.isEmpty && center.current.isEmpty)
+    }
+
+    @Test func sendsNothingForAnAirportWhoseTimeZoneIsUnknown() async throws {
+        let center = FakeNotifications()
+        let pass = try #require(Pass.samples().first)
+        await BoardingReminders(center: center, now: { .distantPast }).update(passes: [pass], locale: english)
+        #expect(center.waiting.isEmpty)
+        #expect(center.current == [BoardingReminders.id(of: pass)])
+    }
+}
+
+private final class FakeNotifications: NotificationScheduling {
+    var waiting: [Reminder] = []
+    var current: Set<String> = []
+
+    func allowed() async -> Bool { true }
+
+    func replace(with reminders: [Reminder], keeping current: Set<String>) async {
+        waiting = reminders
+        self.current = current
+    }
 }

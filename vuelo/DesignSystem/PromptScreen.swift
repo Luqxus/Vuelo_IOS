@@ -2,12 +2,12 @@ import SwiftUI
 
 /// A yellow badge above a panel that asks one question with two answers.
 struct PromptScreen<Icon: View>: View {
-    let title: String
-    let message: String
-    var note: String?
-    let primaryTitle: String
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    var note: LocalizedStringKey?
+    let primaryTitle: LocalizedStringKey
     let primaryAction: () -> Void
-    let secondaryTitle: String
+    let secondaryTitle: LocalizedStringKey
     let secondaryAction: () -> Void
     var isWorking = false
     @ViewBuilder let icon: Icon

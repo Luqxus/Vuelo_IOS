@@ -24,7 +24,10 @@ class VueloUITestCase: XCTestCase {
 
     /// Launches on the test storage, starting from `seed`.
     func launch(_ seed: String = "fresh", biometry: Bool = false, biometrySucceeds: Bool = true, keepState: Bool = false, backend: String = "placeholder", passes: String = "none", upload: String = "none") {
+        // The tests find things by their English text, whatever the Simulator speaks.
         app.launchArguments = [
+            "-AppleLanguages", "(en)",
+            "-AppleLocale", "en_US",
             "-uiTesting", "YES",
             "-uiTestSeed", seed,
             "-uiTestBiometry", biometry ? "faceID" : "none",

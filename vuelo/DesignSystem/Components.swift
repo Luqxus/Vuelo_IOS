@@ -22,11 +22,11 @@ extension ButtonStyle where Self == ActionButtonStyle {
 // MARK: - Input field
 
 struct InputField: View {
-    let label: String
-    let prompt: String
+    let label: LocalizedStringKey
+    let prompt: Text
     @Binding var text: String
     var isSecure = false
-    var error: String?
+    var error: LocalizedStringResource?
 
     @FocusState private var focused: Bool
 
@@ -62,7 +62,7 @@ struct InputField: View {
             .onTapGesture { focused = true }
 
             if let error {
-                Text(error)
+                LocalizedText(error)
                     .font(.inter(12, relativeTo: .caption))
                     .foregroundStyle(.coral)
             }
@@ -70,7 +70,7 @@ struct InputField: View {
     }
 
     private var promptText: Text {
-        Text(prompt).foregroundStyle(.steelGray)
+        prompt.foregroundStyle(.steelGray)
     }
 }
 
@@ -120,14 +120,21 @@ struct SplitFlap: View {
 }
 
 struct SplitFlapWord: View {
-    let word: String
+    let resource: LocalizedStringResource
     var tone: SplitFlap.Tone = .charcoal
+    @Environment(\.locale) private var locale
+
+    init(word: LocalizedStringResource, tone: SplitFlap.Tone = .charcoal) {
+        resource = word
+        self.tone = tone
+    }
 
     var body: some View {
+        let word = resource.string(in: locale)
         HStack(spacing: 4) {
             ForEach(Array(word.enumerated()), id: \.offset) { _, character in
                 SplitFlap(character: character, tone: tone)
-                    .frame(width: 50)
+                    .frame(maxWidth: 50)
             }
         }
         .accessibilityElement(children: .ignore)

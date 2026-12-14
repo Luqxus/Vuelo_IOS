@@ -4,7 +4,7 @@ import Foundation
 final class UnlockViewModel {
     let length = 6
     private(set) var entry: String
-    private(set) var errorMessage: String?
+    private(set) var errorMessage: LocalizedStringResource?
     private(set) var secondsLeft = 0
     var showsForgotPIN: Bool
 
@@ -15,11 +15,12 @@ final class UnlockViewModel {
     private let session: SessionService
     private let biometrics: any BiometricsService
     private let now: () -> Date
+    private let language: LanguageSettings
 
     init(
         services: AppServices,
         entry: String = "",
-        errorMessage: String? = nil,
+        errorMessage: LocalizedStringResource? = nil,
         showsForgotPIN: Bool = false,
         now: @escaping () -> Date = Date.init
     ) {
@@ -30,17 +31,19 @@ final class UnlockViewModel {
         self.errorMessage = errorMessage
         self.showsForgotPIN = showsForgotPIN
         self.now = now
+        language = services.language
         refreshLockout()
     }
 
     var isLockedOut: Bool { secondsLeft > 0 }
-    var title: String { isLockedOut ? "Too many attempts" : "Welcome back" }
+    var title: LocalizedStringResource { isLockedOut ? "Too many attempts" : "Welcome back" }
     var filledDots: Int { isLockedOut ? length : entry.count }
-    var message: String? { isLockedOut ? "Locked for 5 minutes" : errorMessage }
+    var message: LocalizedStringResource? { isLockedOut ? "Locked for 5 minutes" : errorMessage }
 
-    var subtitle: String {
+    var subtitle: LocalizedStringResource {
         guard isLockedOut else { return "Enter your PIN to open Vuelo." }
-        return String(format: "Try again in %02d:%02d.", secondsLeft / 60, secondsLeft % 60)
+        let time = String(format: "%02d:%02d", secondsLeft / 60, secondsLeft % 60)
+        return "Try again in \(time)."
     }
 
     func append(_ digit: Int) {
@@ -55,7 +58,7 @@ final class UnlockViewModel {
         case .correct:
             break
         case .wrong(let attemptsLeft):
-            errorMessage = "Wrong PIN. \(attemptsLeft) \(attemptsLeft == 1 ? "attempt" : "attempts") left."
+            errorMessage = "Wrong PIN. \(attemptsLeft) attempts left."
         case .lockedOut:
             refreshLockout()
         }
@@ -76,7 +79,8 @@ final class UnlockViewModel {
 
     func unlockWithBiometrics() async {
         guard let biometry, !isLockedOut else { return }
-        if await biometrics.authenticate(reason: "Unlock Vuelo with \(biometry.name).") {
+        let reason: LocalizedStringResource = "Unlock Vuelo with \(biometry.name)."
+        if await biometrics.authenticate(reason: reason.string(in: language.locale)) {
             session.unlockWithBiometrics()
         }
     }

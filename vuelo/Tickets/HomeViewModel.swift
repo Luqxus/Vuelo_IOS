@@ -10,18 +10,26 @@ final class HomeViewModel {
 
     private var choice = Choice.first
     var isAddingFlight = false
+    var isShowingSettings = false
+    var isShowingNotifications = false
+    /// The pass whose details screen is open.
+    var detailsPass: Pass?
 
     @ObservationIgnored private let library: PassLibrary
     @ObservationIgnored private let reader: any BarcodeReader
     @ObservationIgnored private let airports: AirportDirectory?
+    @ObservationIgnored private let account: AccountStore?
     @ObservationIgnored private let presetUpload: Data?
     @ObservationIgnored private let now: () -> Date
+    @ObservationIgnored private let flights: FlightTracker
 
-    init(library: PassLibrary, airports: AirportDirectory? = nil,
+    init(library: PassLibrary, airports: AirportDirectory? = nil, account: AccountStore? = nil,
          reader: any BarcodeReader = VisionBarcodeReader(), presetUpload: Data? = nil,
-         now: @escaping () -> Date = Date.init) {
+         flights: FlightTracker = FlightTracker(), now: @escaping () -> Date = Date.init) {
+        self.flights = flights
         self.library = library
         self.airports = airports
+        self.account = account
         self.reader = reader
         self.presetUpload = presetUpload
         self.now = now
@@ -32,7 +40,12 @@ final class HomeViewModel {
         self.init(library: PassLibrary(store: store), now: now)
     }
 
-    var passes: [Pass] { library.passes }
+    /// Flights still to come in departure order, then the expired ones, the latest first.
+    var passes: [Pass] {
+        let all = library.passes
+        return all.filter { !isExpired($0) } + all.filter(isExpired).reversed()
+    }
+    func isExpired(_ pass: Pass) -> Bool { pass.isExpired(today: now()) }
     var loadFailed: Bool { library.loadFailed }
     var isBackedUp: Bool { library.isBackedUp }
     var showsNotBackedUp: Bool { library.syncFailed && library.hasPending }
@@ -40,22 +53,45 @@ final class HomeViewModel {
     var openID: Pass.ID? {
         switch choice {
         case .first: passes.first?.id
-        case .pass(let id): id
+        // A deleted pass hands over to the first one.
+        case .pass(let id): passes.contains { $0.id == id } ? id : passes.first?.id
         case .none: nil
         }
     }
 
     var openIndex: Int? { passes.firstIndex { $0.id == openID } }
-    var countText: String { passes.count == 1 ? "1 pass" : "\(passes.count) passes" }
+    var countText: LocalizedStringResource {
+        showsNotBackedUp ? "\(passes.count) passes · not backed up" : "\(passes.count) passes"
+    }
 
-    func day(of pass: Pass) -> String { PassFormat.day(pass.departure, today: now()) }
+    func day(of pass: Pass, locale: Locale) -> String {
+        PassFormat.day(pass.departure, today: now(), locale: locale)
+    }
 
     /// Opens a closed pass, or closes the open one.
     func tap(_ pass: Pass) {
         choice = openID == pass.id ? .none : .pass(pass.id)
     }
 
+    func showDetails(of pass: Pass) { detailsPass = pass }
+
+    func detailsViewModel(for pass: Pass) -> PassDetailsViewModel {
+        PassDetailsViewModel(pass: pass, flights: flights, now: now(), onDelete: delete)
+    }
+
+    /// Removes a pass here and, when it can be reached, from the account.
+    func delete(_ id: Pass.ID) throws {
+        try library.remove(id)
+        Task { await library.sync() }
+    }
+
+    /// Empty until the account has been read.
+    var initials: String { account?.initials ?? "" }
+
     func addFlight() { isAddingFlight = true }
+    func showSettings() { isShowingSettings = true }
+    func showNotifications() { isShowingNotifications = true }
+    func loadAccount() async { await account?.refresh() }
     func sync() async { await library.sync() }
 
     func addFlightViewModel() -> AddFlightViewModel {

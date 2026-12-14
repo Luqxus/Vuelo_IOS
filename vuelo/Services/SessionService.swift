@@ -92,6 +92,20 @@ final class SessionService {
         stage = storedStage
     }
 
+    /// Log out: the PIN goes with the session.
+    func signOut() {
+        clearPIN()
+        clearFailedAttempts()
+        defaults.removeObject(forKey: Key.reauthenticating)
+        defaults.set(false, forKey: Key.signedIn)
+        stage = storedStage
+    }
+
+    /// Call with true only after Face ID or Touch ID has succeeded.
+    func setBiometricsEnabled(_ enabled: Bool) {
+        defaults.set(enabled, forKey: Key.biometricsEnabled)
+    }
+
     // MARK: - Locking
 
     var biometricsEnabled: Bool { defaults.bool(forKey: Key.biometricsEnabled) }

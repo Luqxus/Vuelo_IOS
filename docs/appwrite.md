@@ -35,6 +35,21 @@ The app downloads the whole list once, then asks at most daily for rows changed 
 set `active` to false: a deleted row is never noticed by phones that already have it. To add one, use its IATA
 code as the row ID.
 
+## Flight tracking
+
+Flight details and Nerd stats come from FlightAware's AeroAPI. The key is billed per lookup, so it is held by the
+`flight-status` function (`functions/flight-status`) and never by the app.
+
+1. Create an AeroAPI key at flightaware.com/aeroapi. The Personal tier is for personal or academic use only;
+   releasing the app needs a paid tier. Lookups beyond the free allowance are billed.
+2. In the Appwrite console, create a function with the ID `flight-status`: Python runtime, entrypoint `main.py`,
+   build command `pip install -r requirements.txt`, execute access `Users`, timeout 30 seconds.
+3. Add the variables `AEROAPI_KEY` (secret) and `ALLOWED_USER_IDS`: the user IDs that may look flights up,
+   separated by commas, or `*` for anyone signed in.
+4. Deploy the `functions/flight-status` folder.
+
+Run its tests with `python3 -m unittest test_main` in that folder.
+
 ## End-to-end tests
 
 `Tests/UI/AuthE2ETests.swift` signs up and signs in against the real project, and `FlightE2ETests.swift` adds a

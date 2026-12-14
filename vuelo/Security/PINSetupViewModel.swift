@@ -4,12 +4,14 @@ import Foundation
 final class PINSetupViewModel {
     let length = 6
     private(set) var entry: String
-    private(set) var errorMessage: String?
+    private(set) var errorMessage: LocalizedStringResource?
     private var firstPIN: String?
+    /// True once the two entries matched and the PIN was stored.
+    private(set) var isSaved = false
 
     private let session: SessionService
 
-    init(firstPIN: String? = nil, entry: String = "", errorMessage: String? = nil, session: SessionService) {
+    init(firstPIN: String? = nil, entry: String = "", errorMessage: LocalizedStringResource? = nil, session: SessionService) {
         self.firstPIN = firstPIN
         self.entry = entry
         self.errorMessage = errorMessage
@@ -36,6 +38,7 @@ final class PINSetupViewModel {
         }
         do {
             try session.savePIN(entry)
+            isSaved = true
         } catch {
             errorMessage = "Couldn't save your PIN. Try again."
         }

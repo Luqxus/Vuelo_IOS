@@ -32,13 +32,14 @@ struct RootView: View {
                         .transition(forward)
                 }
             case .ready:
-                HomeView(viewModel: viewModel.home())
+                HomeView(viewModel: viewModel.home(), settings: viewModel.settings)
                     .transition(.opacity)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.midnightBlack)
         .preferredColorScheme(.dark)
+        .environment(\.locale, viewModel.locale)
         .animation(viewModel.stage == .locked ? nil : .smooth(duration: 0.35), value: viewModel.stage)
         .task { await viewModel.refreshAirports() }
         .onChange(of: scenePhase) { _, phase in

@@ -1,7 +1,7 @@
 import SwiftUI
 
 private struct SheetScreen<Content: View>: View {
-    let title: String
+    let title: LocalizedStringKey?
     @ViewBuilder var content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -16,7 +16,7 @@ private struct SheetScreen<Content: View>: View {
             .background(.midnightBlack)
             .toolbar {
                 ToolbarItem(placement: .principal) {
-                    Text(title).font(.mono(15, relativeTo: .headline))
+                    if let title { Text(title).font(.mono(15, relativeTo: .headline)) }
                 }
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Close", systemImage: "chevron.left") { dismiss() }
@@ -42,7 +42,7 @@ struct ForgotPasswordView: View {
     }
 
     var body: some View {
-        SheetScreen(title: viewModel.sent ? "" : "Forgot password") {
+        SheetScreen(title: viewModel.sent ? nil : "Forgot password") {
             if viewModel.sent {
                 VStack(spacing: 0) {
                     Image(.icShieldTick)
@@ -71,7 +71,7 @@ struct ForgotPasswordView: View {
                     Text("Enter your email and we will send you a link to set a new password.")
                         .font(.inter(14, relativeTo: .subheadline))
                         .foregroundStyle(.silverMist)
-                    InputField(label: "Email", prompt: "you@example.com", text: $viewModel.email,
+                    InputField(label: "Email", prompt: Text(verbatim: "you@example.com"), text: $viewModel.email,
                                error: viewModel.emailError)
                         .emailInput()
                     FormError(message: viewModel.errorMessage)
@@ -96,7 +96,7 @@ struct TermsView: View {
         }
     }
 
-    private func section(_ title: String) -> some View {
+    private func section(_ title: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.mono(13, relativeTo: .headline)).foregroundStyle(.pureWhite)
             ForEach(0..<8, id: \.self) { line in

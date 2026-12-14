@@ -28,6 +28,14 @@ private final class FakeAccountAPI: AccountAPI {
     func createRecovery(email: String, url: String) async throws {
         calls.append("recovery \(url)")
     }
+
+    func currentAccount() async throws -> AccountDetails {
+        AccountDetails(name: "Ada", email: "ada@example.com")
+    }
+
+    func updateName(_ name: String) async throws {
+        calls.append("updateName \(name)")
+    }
 }
 
 struct AppwriteAuthServiceTests {
@@ -86,6 +94,6 @@ struct SignUpErrorTests {
         viewModel.email = "sam@example.com"
         viewModel.password = "longenough"
         await viewModel.submit()
-        #expect(viewModel.errorMessage?.contains("already exists") == true)
+        #expect(viewModel.errorMessage == "An account with this email already exists. Sign in instead.")
     }
 }

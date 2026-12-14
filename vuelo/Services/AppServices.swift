@@ -8,6 +8,10 @@ struct AppServices {
     let session: SessionService
     var passes = PassLibrary(store: InMemoryPassStore())
     var airports = AirportDirectory.inMemory()
+    /// The signed-in person's name and email, kept on the phone.
+    var account = AccountStore()
+    var language = LanguageSettings()
+    var flights = FlightTracker()
     /// Set only by UI tests: the file "Upload pass" reads.
     var presetUpload: Data?
 
@@ -15,15 +19,23 @@ struct AppServices {
         let biometrics = DeviceBiometricsService()
         let session = SessionService(biometrics: biometrics)
         guard AppwriteConfig.isConfigured else {
-            return AppServices(auth: PlaceholderAuthService(), biometrics: biometrics, session: session,
-                               passes: PassLibrary(store: FilePassStore()))
+            let auth = PlaceholderAuthService()
+            return AppServices(auth: auth, biometrics: biometrics, session: session,
+                               passes: PassLibrary(store: FilePassStore()),
+                               account: AccountStore(auth: auth, defaults: .standard))
         }
         let client = appwriteClient()
         let passes = PassLibrary(store: FilePassStore(), remote: AppwritePassRemote(client: client))
-        session.onSignIn = { passes.accountMayHaveChanged() }
+        let auth = appwriteAuth(client: client)
+        let account = AccountStore(auth: auth, defaults: .standard)
+        session.onSignIn = {
+            passes.accountMayHaveChanged()
+            account.forget()
+        }
         let airports = AirportDirectory.onDisk(remote: AppwriteAirportRemote(client: client))
-        return AppServices(auth: appwriteAuth(client: client), biometrics: biometrics, session: session, passes: passes,
-                           airports: airports)
+        return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes,
+                           airports: airports, account: account,
+                           flights: FlightTracker(source: AppwriteFlightStatusSource(client: client)))
     }
 
     static func appwriteClient() -> Client {

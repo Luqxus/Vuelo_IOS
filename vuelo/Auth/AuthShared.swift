@@ -44,8 +44,11 @@ struct AppleButton: View {
             Task { await onResult(result) }
         }
         .signInWithAppleButtonStyle(.white)
-        .frame(height: 52)
-        .clipShape(.rect(cornerRadius: 12))
+        // Apple sizes the title from the button's height. This gives text like the other buttons';
+        // the white around it makes up their height.
+        .frame(height: 37)
+        .frame(maxWidth: .infinity, minHeight: 52)
+        .background(.white, in: .rect(cornerRadius: 12))
     }
 }
 
@@ -63,11 +66,11 @@ struct LegalText: View {
 }
 
 struct FormError: View {
-    let message: String?
+    let message: LocalizedStringResource?
 
     var body: some View {
         if let message {
-            Text(message)
+            LocalizedText(message)
                 .font(.inter(13, relativeTo: .footnote))
                 .foregroundStyle(.coral)
                 .frame(maxWidth: .infinity)

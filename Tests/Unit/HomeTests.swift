@@ -34,6 +34,22 @@ struct HomeViewModelTests {
         #expect(model.openIndex == 0)
     }
 
+    @Test func expiredPassesGoBelowTheUpcomingOnesLatestFirst() {
+        let later = Pass.samples()[0].departure.addingTimeInterval(12 * 86_400)
+        let model = HomeViewModel(store: InMemoryPassStore(Pass.samples()), now: { later })
+        #expect(model.passes.map(\.flightNumber) == ["VL901", "VL902", "VL208", "CZ234", "VL715"])
+        #expect(model.passes.map(model.isExpired) == [false, false, true, true, true])
+        #expect(model.openID == model.passes.first?.id)
+    }
+
+    @Test func aPassExpiresTheDayAfterItLands() {
+        let gmt = TimeZone(identifier: "GMT")!
+        var pass = Pass.samples()[0]
+        pass.arrival = Date(timeIntervalSince1970: 1_797_163_200) // 13 Dec 2026, 12:00 GMT
+        #expect(!pass.isExpired(today: pass.arrival.addingTimeInterval(11 * 3_600), timeZone: gmt))
+        #expect(pass.isExpired(today: pass.arrival.addingTimeInterval(13 * 3_600), timeZone: gmt))
+    }
+
     @Test func tappingOpensAPassAndTappingItAgainClosesIt() {
         let model = HomeViewModel(store: InMemoryPassStore(Pass.samples()))
         model.tap(model.passes[2])

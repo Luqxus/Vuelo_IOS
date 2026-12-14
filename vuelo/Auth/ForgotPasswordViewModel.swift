@@ -4,7 +4,7 @@ import Foundation
 final class ForgotPasswordViewModel {
     var email: String
     private(set) var sent: Bool
-    private(set) var errorMessage: String?
+    private(set) var errorMessage: LocalizedStringResource?
     private var submitted = false
     private var isWorking = false
 
@@ -16,7 +16,7 @@ final class ForgotPasswordViewModel {
         self.auth = auth
     }
 
-    var emailError: String? { submitted ? Validation.emailError(email) : nil }
+    var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
 
     func submit() async {
         submitted = true

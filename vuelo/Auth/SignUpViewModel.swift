@@ -6,7 +6,7 @@ final class SignUpViewModel: AppleSignInHandling {
     var name = ""
     var email = ""
     var password = ""
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
     private(set) var isWorking = false
     private var submitted = false
 
@@ -18,9 +18,9 @@ final class SignUpViewModel: AppleSignInHandling {
         session = services.session
     }
 
-    var nameError: String? { submitted ? Validation.nameError(name) : nil }
-    var emailError: String? { submitted ? Validation.emailError(email) : nil }
-    var passwordError: String? { submitted ? Validation.newPasswordError(password) : nil }
+    var nameError: LocalizedStringResource? { submitted ? Validation.nameError(name) : nil }
+    var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
+    var passwordError: LocalizedStringResource? { submitted ? Validation.newPasswordError(password) : nil }
 
     func submit() async {
         submitted = true

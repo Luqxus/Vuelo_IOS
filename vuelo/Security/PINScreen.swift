@@ -2,15 +2,17 @@ import SwiftUI
 
 /// The layout shared by choosing a PIN and unlocking with it.
 struct PINScreen<PanelContent: View>: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
     let filled: Int
     let length: Int
-    let message: String?
+    let message: LocalizedStringResource?
     /// Off on a pushed screen, where the navigation bar takes the top.
     var showsBrand = true
     /// The keypad and whatever sits under it. Receives the key size that fits the screen.
     @ViewBuilder let panel: (CGFloat) -> PanelContent
+
+    @Environment(\.locale) private var locale
 
     var body: some View {
         GeometryReader { proxy in
@@ -18,10 +20,10 @@ struct PINScreen<PanelContent: View>: View {
             VStack(spacing: 0) {
                 header
                 Spacer(minLength: 8)
-                Text(title)
+                LocalizedText(title)
                     .font(.mono(24, relativeTo: .title2))
                     .foregroundStyle(.pureWhite)
-                Text(subtitle)
+                LocalizedText(subtitle)
                     .font(.inter(14, relativeTo: .subheadline))
                     .foregroundStyle(.silverMist)
                     .monospacedDigit()
@@ -43,7 +45,7 @@ struct PINScreen<PanelContent: View>: View {
         }
         .background(.midnightBlack)
         .onChange(of: message) { _, message in
-            if let message { AccessibilityNotification.Announcement(message).post() }
+            if let message { AccessibilityNotification.Announcement(message.string(in: locale)).post() }
         }
     }
 
@@ -60,7 +62,7 @@ struct PINScreen<PanelContent: View>: View {
 
     @ViewBuilder private var pill: some View {
         if let message {
-            Text(message)
+            LocalizedText(message)
                 .font(.inter(12, semibold: true, relativeTo: .caption))
                 .foregroundStyle(.midnightBlack)
                 .padding(.horizontal, 24)
@@ -90,13 +92,15 @@ struct PINDots: View {
 struct Keypad: View {
     /// The optional key left of zero.
     struct Accessory {
-        let title: String
+        let title: LocalizedStringKey
         let symbol: String
         let action: () -> Void
     }
 
     var keySize: CGFloat = 72
     var accessory: Accessory?
+    /// The keys sit on the charcoal panel, or on the black screen.
+    var keyColor: Color = .midnightBlack
     let onDigit: (Int) -> Void
     let onDelete: () -> Void
 
@@ -111,32 +115,33 @@ struct Keypad: View {
                 if let accessory {
                     Button(accessory.title, systemImage: accessory.symbol, action: accessory.action)
                         .labelStyle(.iconOnly)
-                        .buttonStyle(KeyStyle(size: keySize))
+                        .buttonStyle(KeyStyle(size: keySize, color: keyColor))
                 } else {
                     Color.clear.frame(width: keySize, height: keySize)
                 }
                 digit(0)
                 Button("Delete", systemImage: "delete.left", action: onDelete)
                     .labelStyle(.iconOnly)
-                    .buttonStyle(KeyStyle(size: keySize))
+                    .buttonStyle(KeyStyle(size: keySize, color: keyColor))
             }
         }
     }
 
     private func digit(_ value: Int) -> some View {
         Button("\(value)") { onDigit(value) }
-            .buttonStyle(KeyStyle(size: keySize))
+            .buttonStyle(KeyStyle(size: keySize, color: keyColor))
     }
 
     private struct KeyStyle: ButtonStyle {
         let size: CGFloat
+        let color: Color
 
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .font(.custom("SpaceMono-Bold", fixedSize: 22))
                 .foregroundStyle(.pureWhite)
                 .frame(width: size, height: size)
-                .background(configuration.isPressed ? Color.slateBlueGray : .midnightBlack, in: .circle)
+                .background(configuration.isPressed ? Color.slateBlueGray : color, in: .circle)
                 .contentShape(.circle)
         }
     }

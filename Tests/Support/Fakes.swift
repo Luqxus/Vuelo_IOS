@@ -10,6 +10,8 @@ final class FakeAuthService: AuthService {
         case signIn(email: String, password: String)
         case apple
         case passwordReset(email: String)
+        case updateName(String)
+        case signOut
     }
 
     private(set) var calls: [Call] = []
@@ -32,6 +34,22 @@ final class FakeAuthService: AuthService {
 
     func sendPasswordReset(email: String) async throws {
         try await record(.passwordReset(email: email))
+    }
+
+    var details = AccountDetails(name: "Sample Traveller", email: "traveller@example.com")
+
+    func account() async throws -> AccountDetails {
+        if fails { throw failure }
+        return details
+    }
+
+    func updateName(_ name: String) async throws {
+        try await record(.updateName(name))
+        details.name = name
+    }
+
+    func signOut() async throws {
+        try await record(.signOut)
     }
 
     /// Lets every held request finish.
@@ -100,13 +118,15 @@ final class Fixture {
         biometrics = FakeBiometricsService(available: biometry)
         defaults = UserDefaults(suiteName: suite)!
         session = SessionService(defaults: defaults, pin: pin, biometrics: biometrics, now: { [clock] in clock.date })
-        services = AppServices(auth: auth, biometrics: biometrics, session: session)
+        services = AppServices(auth: auth, biometrics: biometrics, session: session,
+                               account: AccountStore(auth: auth))
     }
 
     /// Throws away everything held in memory, as quitting the app would.
     func relaunch() {
         session = SessionService(defaults: defaults, pin: pin, biometrics: biometrics, now: { [clock] in clock.date })
-        services = AppServices(auth: auth, biometrics: biometrics, session: session)
+        services = AppServices(auth: auth, biometrics: biometrics, session: session,
+                               account: AccountStore(auth: auth))
     }
 
     /// Gets past onboarding, sign in and PIN setup.

@@ -9,6 +9,7 @@ struct AddFlightView: View {
     @State private var picksFile = false
     @State private var photo: PhotosPickerItem?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     init(viewModel: AddFlightViewModel) {
         _viewModel = State(initialValue: viewModel)
@@ -57,7 +58,7 @@ struct AddFlightView: View {
         }
     }
 
-    private var title: String {
+    private var title: LocalizedStringKey {
         switch viewModel.step {
         case .start, .noPass: "Add flight"
         case .scanning: "Scan pass"
@@ -75,9 +76,15 @@ struct AddFlightView: View {
                 Button {
                     if viewModel.step == .start { dismiss() } else { viewModel.back() }
                 } label: {
-                    Image(.icArrowLeft).renderingMode(.template).foregroundStyle(.pureWhite)
+                    // Drawn to match the system's back button on pushed screens, as this sheet has no bar.
+                    Image(systemName: "chevron.backward")
+                        .font(.system(size: 20, weight: .medium))
+                        .foregroundStyle(.pureWhite)
                         .frame(width: 44, height: 44)
+                        .contentShape(.circle)
                 }
+                .buttonStyle(.plain)
+                .glassEffect(.regular.interactive(), in: .circle)
                 .accessibilityLabel("Back")
                 Spacer()
                 if viewModel.step == .details {
@@ -88,7 +95,7 @@ struct AddFlightView: View {
                     .accessibilityLabel("Scan again")
                 }
             }
-            .padding(.horizontal, 12)
+            .padding(.horizontal, 16)
         }
         .padding(.top, 20)
     }
@@ -178,11 +185,12 @@ struct AddFlightView: View {
         }
     }
 
-    private func flaps(_ word: String, tone: SplitFlap.Tone) -> some View {
-        HStack(spacing: 6) {
+    private func flaps(_ resource: LocalizedStringResource, tone: SplitFlap.Tone) -> some View {
+        let word = resource.string(in: locale)
+        return HStack(spacing: 6) {
             ForEach(Array(word.enumerated()), id: \.offset) { _, character in
                 SplitFlap(character: character, tone: tone, width: 62, height: 93, fontSize: 48)
-                    .frame(width: 62)
+                    .frame(maxWidth: 62)
             }
         }
         .accessibilityElement(children: .ignore)

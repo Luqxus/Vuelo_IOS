@@ -7,11 +7,13 @@ protocol PassRemote {
     /// Creates the pass, or replaces the one with the same id.
     func save(_ pass: Pass, ownerID: String) async throws
     func passes() async throws -> [Pass]
+    /// Succeeds when the account no longer has it, whether or not it ever did.
+    func delete(_ id: Pass.ID) async throws
 }
 
 /// The user's passes. They are saved on the phone first, and copied to the account when it can be reached.
 ///
-/// Nothing removes passes yet, so syncing only ever adds and updates.
+/// A pass deleted on another phone stays on this one: syncing only takes away what was deleted here.
 @Observable
 final class PassLibrary {
     private var archive = PassArchive()
@@ -69,6 +71,17 @@ final class PassLibrary {
         return pass.id
     }
 
+    /// Takes the pass off the phone now, and out of the account when it can be reached.
+    func remove(_ id: Pass.ID) throws {
+        guard !loadFailed else { throw CocoaError(.fileReadCorruptFile) }
+        var updated = archive
+        updated.passes.removeAll { $0.id == id }
+        updated.pending.remove(id)
+        if remote != nil { updated.removed = (updated.removed ?? []).union([id]) }
+        try store.save(updated)
+        archive = updated
+    }
+
     /// Call when someone signs in. Passes stay hidden until the account is known.
     func accountMayHaveChanged() {
         guard remote != nil, !loadFailed else { return }
@@ -115,8 +128,15 @@ final class PassLibrary {
             }
         }
 
+        for id in archive.removed ?? [] {
+            try await remote.delete(id)
+            archive.removed?.remove(id)
+            try store.save(archive)
+        }
+
         let fetched = try await remote.passes()
-        for pass in fetched where !archive.pending.contains(pass.id) {
+        // One may have been deleted while these were on their way.
+        for pass in fetched where !archive.pending.contains(pass.id) && !(archive.removed ?? []).contains(pass.id) {
             if let index = archive.passes.firstIndex(where: { $0.id == pass.id }) {
                 archive.passes[index] = pass
             } else {

@@ -45,7 +45,12 @@ struct RootView: View {
         .onChange(of: viewModel.reminded, initial: true) { Task { await viewModel.updateReminders() } }
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { viewModel.lock() }
-            if phase == .active { Task { await viewModel.refreshAirports() } }
+            if phase == .active {
+                Task {
+                    await viewModel.refreshAirports()
+                    await viewModel.updateReminders()
+                }
+            }
         }
     }
 }

@@ -1800,28 +1800,6 @@
         }
       }
     },
-    "Dark only for now" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Solo oscuro por ahora"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mode sombre uniquement"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Só escuro por enquanto"
-          }
-        }
-      }
-    },
     "Delete" : {
       "localizations" : {
         "es" : {

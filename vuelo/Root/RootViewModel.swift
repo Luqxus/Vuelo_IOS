@@ -25,6 +25,9 @@ final class RootViewModel {
     }
 
     func updateReminders() async {
+        // Passes that couldn't be read are not passes that are gone. Signing out still takes reminders back.
+        let signedIn = stage != .signedOut && stage != .onboarding
+        if signedIn, services.passes.loadFailed { return }
         await services.reminders.update(passes: reminded.passes, locale: locale)
     }
 

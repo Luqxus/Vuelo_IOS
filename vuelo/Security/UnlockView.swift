@@ -64,7 +64,8 @@ struct UnlockView: View {
             primaryTitle: "Sign in again",
             primaryAction: viewModel.signInAgain,
             secondaryTitle: "Back to unlock",
-            secondaryAction: { viewModel.showsForgotPIN = false }
+            secondaryAction: { viewModel.showsForgotPIN = false },
+            isPushed: true
         ) {
             Text("?")
                 .font(.custom("SpaceMono-Bold", fixedSize: 74))

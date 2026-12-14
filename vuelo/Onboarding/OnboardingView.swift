@@ -23,7 +23,7 @@ struct OnboardingView: View {
 
     private var header: some View {
         HStack {
-            Text("Vuelo").font(.mono(20, relativeTo: .title3))
+            Wordmark()
             Spacer()
             if page != .nerd {
                 Button("Skip", action: viewModel.finish)
@@ -33,8 +33,9 @@ struct OnboardingView: View {
                     .frame(minWidth: 44, minHeight: 44)
             }
         }
-        .foregroundStyle(.pureWhite)
-        .padding(.horizontal, 30)
+        .frame(minHeight: 60)
+        .padding(.leading, 24)
+        .padding(.trailing, 30)
     }
 
     private var panel: some View {

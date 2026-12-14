@@ -20,6 +20,35 @@ final class HomeUITests: VueloUITestCase {
         XCTAssertEqual(second.frame.minY, closed.minY, accuracy: 2)
     }
 
+    func testAnAirportOnTheMapOpensItsWeather() {
+        launch("locked", passes: "sample", flights: "sample")
+        typePIN("123456")
+        app.buttons["More details"].tap()
+        app.buttons["Nerd stats"].tap()
+        let departure = app.buttons["Weather at LHR"]
+        expect(departure)
+        attach("Map with weather")
+        departure.tap()
+        expectText("TAKE-OFF · LHR")
+        expectText("Light rain")
+        attach("Departure weather")
+        app.swipeDown(velocity: .fast)
+        let arrival = app.buttons["Weather at JFK"]
+        expect(arrival)
+        arrival.tap()
+        expectText("LANDING · JFK")
+        attach("Arrival weather")
+    }
+
+    private func attach(_ name: String) {
+        // Let a sheet finish sliding before the picture is taken.
+        _ = app.otherElements["settling"].waitForExistence(timeout: 1.5)
+        let picture = XCTAttachment(screenshot: app.screenshot())
+        picture.name = name
+        picture.lifetime = .keepAlways
+        add(picture)
+    }
+
     func testAddFlightOpensFromAnEmptyBoard() {
         launch("locked")
         typePIN("123456")

@@ -1,0 +1,54 @@
+import Foundation
+import Testing
+@testable import vuelo
+
+struct WeatherTests {
+    private static func date(_ text: String) -> Date { try! Date(text, strategy: .iso8601) }
+
+    private static let reply = Data("""
+    {"utc_offset_seconds": -18000, "hourly": {
+      "time": ["2026-12-20T11:00", "2026-12-20T12:00"],
+      "temperature_2m": [-2.4, 1], "apparent_temperature": [-6, -3], "weather_code": [0, 61], "is_day": [1, 1],
+      "wind_speed_10m": [9.2, 10], "wind_direction_10m": [310, 300], "visibility": [null, 8000],
+      "cloud_cover": [0, 80], "pressure_msl": [1026.3, 1025]}}
+    """.utf8)
+
+    @Test func readsTheHourNearestTheAirportsClock() throws {
+        let weather = try OpenMeteoWeatherSource.decode(Self.reply, at: Self.date("2026-12-20T11:20:00Z"),
+                                                        now: Self.date("2026-12-14T00:00:00Z"))
+        #expect(weather.temperature == -2.4)
+        #expect(weather.visibility == nil)
+        #expect(weather.icon == "Weather/Sun")
+        #expect(weather.isForecast)
+    }
+
+    @Test func anHourThatHasPassedThereIsNotAForecast() throws {
+        // 11:20 at the airport is 16:20 GMT.
+        let time = Self.date("2026-12-20T11:20:00Z")
+        let before = try OpenMeteoWeatherSource.decode(Self.reply, at: time, now: Self.date("2026-12-20T16:00:00Z"))
+        let after = try OpenMeteoWeatherSource.decode(Self.reply, at: time, now: Self.date("2026-12-20T17:00:00Z"))
+        #expect(before.isForecast)
+        #expect(!after.isForecast)
+    }
+
+    @Test func picturesFollowDayAndNight() {
+        var weather = Weather(temperature: 0, feelsLike: 0, code: 80, isDay: false, windDirection: 0, windSpeed: 0,
+                              cloudCover: 0, pressure: 1_000, isForecast: true)
+        #expect(weather.icon == "Weather/lightRainSunNight")
+        weather.code = 66
+        #expect(weather.icon == "Weather/Sleet")
+        weather.code = 1234
+        #expect(weather.icon == "Weather/NoData")
+    }
+
+    @Test func aFlightFarAheadHasNoForecastYet() async {
+        let tracker = WeatherTracker.sample()
+        let spot = await tracker.weather(at: "LHR", end: .departure, time: .now.addingTimeInterval(20 * 86_400))
+        #expect(spot?.report == .notYet)
+    }
+
+    @Test func anAirportWithNoPositionIsLeftOffTheMap() async {
+        let tracker = WeatherTracker.sample()
+        #expect(await tracker.weather(at: "XXX", end: .arrival, time: .now) == nil)
+    }
+}

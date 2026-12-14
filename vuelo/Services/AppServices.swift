@@ -35,7 +35,9 @@ struct AppServices {
         let airports = AirportDirectory.onDisk(remote: AppwriteAirportRemote(client: client))
         return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes,
                            airports: airports, account: account,
-                           flights: FlightTracker(source: AppwriteFlightStatusSource(client: client)))
+                           flights: FlightTracker(source: AppwriteFlightStatusSource(client: client),
+                                                  weather: WeatherTracker(source: OpenMeteoWeatherSource(),
+                                                                          locate: { airports.airport($0) })))
     }
 
     static func appwriteClient() -> Client {

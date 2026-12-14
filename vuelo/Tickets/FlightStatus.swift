@@ -75,8 +75,13 @@ final class FlightTracker {
     private let now: () -> Date
     private var cache: [Pass.ID: (pass: Pass, result: FlightTracking, at: Date)] = [:]
 
-    init(source: any FlightStatusSource = NoFlightStatusSource(), now: @escaping () -> Date = Date.init) {
+    /// Weather at each end, which needs no flight to be tracked.
+    let weather: WeatherTracker
+
+    init(source: any FlightStatusSource = NoFlightStatusSource(), weather: WeatherTracker = WeatherTracker(),
+         now: @escaping () -> Date = Date.init) {
         self.source = source
+        self.weather = weather
         self.now = now
     }
 
@@ -119,6 +124,8 @@ final class FlightTracker {
 final class FlightViewModel {
     let pass: Pass
     private(set) var tracking = FlightTracking.loading
+    /// The departure and arrival airports, as far as their positions are known.
+    private(set) var airports: [AirportWeather] = []
     @ObservationIgnored private let tracker: FlightTracker
 
     init(pass: Pass, tracker: FlightTracker) {
@@ -141,6 +148,20 @@ final class FlightViewModel {
 
     func load(fresh: Bool = false) async {
         tracking = await tracker.tracking(of: pass, fresh: fresh)
+    }
+
+    /// After `load`, so that a delayed flight gets the weather for its new times.
+    func loadWeather() async {
+        var found: [AirportWeather] = []
+        if let spot = await tracker.weather.weather(at: pass.fromCode, end: .departure,
+                                                    time: status?.departs ?? pass.departure) {
+            found.append(spot)
+        }
+        if let spot = await tracker.weather.weather(at: pass.toCode, end: .arrival,
+                                                    time: status?.arrives ?? pass.arrival) {
+            found.append(spot)
+        }
+        airports = found
     }
 
     /// Why there is nothing live to show.

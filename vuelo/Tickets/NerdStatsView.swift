@@ -4,6 +4,7 @@ import SwiftUI
 /// Where the flight is, with its height and speed.
 struct NerdStatsView: View {
     @State private var viewModel: FlightViewModel
+    @State private var shownWeather: AirportWeather?
     @Environment(\.locale) private var locale
 
     init(viewModel: FlightViewModel) {
@@ -16,6 +17,9 @@ struct NerdStatsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 header
+                if !positions.isEmpty || !viewModel.airports.isEmpty {
+                    map
+                }
                 if let status = viewModel.status {
                     stats(status)
                 } else if let message = viewModel.message {
@@ -31,8 +35,15 @@ struct NerdStatsView: View {
             }
             .padding(24)
         }
-        .refreshable { await viewModel.load(fresh: true) }
-        .task { await viewModel.load() }
+        .refreshable {
+            await viewModel.load(fresh: true)
+            await viewModel.loadWeather()
+        }
+        .task {
+            await viewModel.load()
+            await viewModel.loadWeather()
+        }
+        .sheet(item: $shownWeather) { WeatherSheet(spot: $0) }
         .background(.midnightBlack)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .toolbar {
@@ -66,9 +77,7 @@ struct NerdStatsView: View {
     }
 
     @ViewBuilder private func stats(_ status: FlightStatus) -> some View {
-        if let last = status.positions.last {
-            map(status.positions, last: last)
-        } else {
+        if status.positions.isEmpty {
             Text("Live position appears once the flight takes off.")
                 .font(.inter(14, relativeTo: .subheadline))
                 .foregroundStyle(.silverMist)
@@ -115,22 +124,48 @@ struct NerdStatsView: View {
             .frame(maxWidth: .infinity)
     }
 
-    private func map(_ positions: [FlightStatus.Position], last: FlightStatus.Position) -> some View {
+    private var positions: [FlightStatus.Position] { viewModel.status?.positions ?? [] }
+
+    /// The route flown, if any, and the weather at each end.
+    private var map: some View {
         let route = positions.map { CLLocationCoordinate2D(latitude: $0.latitude, longitude: $0.longitude) }
         return Map(interactionModes: [.pan, .zoom]) {
             MapPolyline(coordinates: route).stroke(.coral, lineWidth: 3)
-            Annotation(pass.flightNumber, coordinate: route[route.count - 1]) {
-                Image(.icPlane)
-                    .renderingMode(.template)
-                    .foregroundStyle(.sunshine)
-                    // The drawing points east; headings count from north.
-                    .rotationEffect(.degrees(Double((last.heading ?? 90) - 90)))
+            ForEach(viewModel.airports) { spot in
+                if let latitude = spot.airport.latitude, let longitude = spot.airport.longitude {
+                    Annotation(spot.airport.code,
+                               coordinate: CLLocationCoordinate2D(latitude: latitude, longitude: longitude)) {
+                        weatherButton(spot)
+                    }
+                }
+            }
+            if let last = positions.last {
+                Annotation(pass.flightNumber, coordinate: route[route.count - 1]) {
+                    Image(.icPlane)
+                        .renderingMode(.template)
+                        .foregroundStyle(.sunshine)
+                        // The drawing points east; headings count from north.
+                        .rotationEffect(.degrees(Double((last.heading ?? 90) - 90)))
+                }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
         .environment(\.colorScheme, .dark)
         .frame(height: 300)
         .clipShape(.rect(cornerRadius: 20))
+    }
+
+    private func weatherButton(_ spot: AirportWeather) -> some View {
+        Button { shownWeather = spot } label: {
+            Image(spot.weather?.icon ?? "Weather/NoData")
+                .resizable()
+                .frame(width: 24, height: 24)
+                .frame(width: 44, height: 44)
+                .background(.midnightBlack, in: .circle)
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("Weather at \(spot.airport.code)")
     }
 
     private func progressBar(_ progress: Int, eta: Date?) -> some View {
@@ -200,7 +235,8 @@ private struct AltitudeProfile: Shape {
 #Preview("Nerd stats", traits: .vuelo) {
     NavigationStack {
         NerdStatsView(viewModel: FlightViewModel(pass: Pass.samples()[0],
-                                                 tracker: FlightTracker(source: SampleFlightStatusSource())))
+                                                 tracker: FlightTracker(source: SampleFlightStatusSource(),
+                                                                        weather: .sample())))
     }
 }
 #endif

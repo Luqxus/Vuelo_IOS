@@ -23,7 +23,7 @@ class VueloUITestCase: XCTestCase {
     }
 
     /// Launches on the test storage, starting from `seed`.
-    func launch(_ seed: String = "fresh", biometry: Bool = false, biometrySucceeds: Bool = true, keepState: Bool = false, backend: String = "placeholder", passes: String = "none", upload: String = "none") {
+    func launch(_ seed: String = "fresh", biometry: Bool = false, biometrySucceeds: Bool = true, keepState: Bool = false, backend: String = "placeholder", passes: String = "none", upload: String = "none", flights: String = "none") {
         // The tests find things by their English text, whatever the Simulator speaks.
         app.launchArguments = [
             "-AppleLanguages", "(en)",
@@ -36,6 +36,7 @@ class VueloUITestCase: XCTestCase {
             "-uiTestBackend", backend,
             "-uiTestPasses", passes,
             "-uiTestUpload", upload,
+            "-uiTestFlights", flights,
         ]
         app.launch()
     }

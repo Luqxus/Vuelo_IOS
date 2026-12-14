@@ -18,10 +18,10 @@ extension AppleSignInHandling {
         request.nonce = SHA256.hash(data: Data(appleNonce.utf8)).map { String(format: "%02x", $0) }.joined()
     }
 
-    func handleAppleSignIn(_ result: Result<ASAuthorization, any Error>) async {
+    func handleAppleSignIn(_ result: Result<ASAuthorizationAppleIDCredential?, any Error>) async {
         errorMessage = nil
         do {
-            let credential = try result.get().credential as? ASAuthorizationAppleIDCredential
+            let credential = try result.get()
             let name = credential?.fullName.map { $0.formatted() }.flatMap { $0.isEmpty ? nil : $0 }
             try await auth.signInWithApple(
                 identityToken: credential?.identityToken, nonce: appleNonce, name: name

@@ -34,8 +34,7 @@ struct SignUpView: View {
             .padding(.top, 24)
             VStack(spacing: 16) {
                 FormError(message: viewModel.errorMessage)
-                Button("Create account", action: { Task { await viewModel.submit() } })
-                    .buttonStyle(.primaryAction)
+                GlassActionButton("Create account") { Task { await viewModel.submit() } }
                     .disabled(viewModel.isWorking)
                 OrDivider()
                 AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)

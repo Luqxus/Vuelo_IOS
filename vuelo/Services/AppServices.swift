@@ -12,6 +12,7 @@ struct AppServices {
     var account = AccountStore()
     var language = LanguageSettings()
     var flights = FlightTracker()
+    var reminders = BoardingReminders()
     /// Set only by UI tests: the file "Upload pass" reads.
     var presetUpload: Data?
 
@@ -33,11 +34,15 @@ struct AppServices {
             account.forget()
         }
         let airports = AirportDirectory.onDisk(remote: AppwriteAirportRemote(client: client))
+        let zones = AirportTimeZones()
+        let reminders = BoardingReminders(center: SystemNotifications(),
+                                          timeZone: { await zones.zone(of: airports.airport($0)) })
         return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes,
                            airports: airports, account: account,
                            flights: FlightTracker(source: AppwriteFlightStatusSource(client: client),
                                                   weather: WeatherTracker(source: OpenMeteoWeatherSource(),
-                                                                          locate: { airports.airport($0) })))
+                                                                          locate: { airports.airport($0) })),
+                           reminders: reminders)
     }
 
     static func appwriteClient() -> Client {

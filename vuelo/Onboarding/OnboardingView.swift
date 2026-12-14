@@ -73,6 +73,11 @@ struct OnboardingView: View {
         .accessibilityLabel("Page \(page.rawValue + 1) of \(OnboardingPage.allCases.count)")
     }
 
+    /// Corners that follow the curve of the screen around them, and are never tighter than 24.
+    private var nextShape: ConcentricRectangle {
+        ConcentricRectangle(corners: .concentric(minimum: .fixed(24)), isUniform: true)
+    }
+
     private var nextButton: some View {
         Button {
             withAnimation(.smooth) { viewModel.advance() }
@@ -87,8 +92,8 @@ struct OnboardingView: View {
                     .frame(width: 28, height: 28)
                     .foregroundStyle(.midnightBlack)
                     .frame(maxWidth: .infinity, minHeight: 64)
-                    .background(.sunshine, in: .rect(cornerRadius: 8))
-                    .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 8))
+                    .background(.sunshine, in: nextShape)
+                    .glassEffect(.clear.interactive(), in: nextShape)
             }
             .contentShape(.rect)
         }

@@ -12,6 +12,21 @@ final class RootViewModel {
     var locale: Locale { services.language.locale }
     var biometryKind: BiometryKind? { services.biometrics.available }
 
+    /// What the reminders are made from. Nothing once signed out, so that they are taken back.
+    var reminded: Reminded {
+        let signedIn = stage != .signedOut && stage != .onboarding
+        return Reminded(passes: signedIn ? services.passes.passes : [], locale: locale)
+    }
+
+    struct Reminded: Equatable {
+        var passes: [Pass]
+        var locale: Locale
+    }
+
+    func updateReminders() async {
+        await services.reminders.update(passes: reminded.passes, locale: locale)
+    }
+
     func lock() { services.session.lock() }
     func refreshAirports() async { await services.airports.refresh() }
 

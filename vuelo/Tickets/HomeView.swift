@@ -18,16 +18,13 @@ struct HomeView: View {
     private let markers: [Color] = [.sunshine, .lavender, .skyBlue, .silverMist, Color("Mint")]
 
     var body: some View {
-        NavigationStack {
-            home
-                #if os(iOS)
-                .toolbarVisibility(.hidden, for: .navigationBar)
-                #endif
-                .navigationDestination(item: $viewModel.detailsPass) { pass in
+        home
+            .sheet(item: $viewModel.detailsPass) { pass in
+                ClosableSheet {
                     PassDetailsView(viewModel: viewModel.detailsViewModel(for: pass))
                 }
-        }
-        .tint(.pureWhite)
+            }
+            .tint(.pureWhite)
     }
 
     private var home: some View {
@@ -177,15 +174,12 @@ struct HomeView: View {
                 Image(.icAdd)
                     .renderingMode(.template)
                     .foregroundStyle(.midnightBlack)
-                    .frame(width: 64, height: 64)
-                    // Clear glass over the solid yellow, as on the number pad.
-                    .background(.sunshine, in: .circle)
-                    .contentShape(.circle)
-                    .glassEffect(.clear.interactive(), in: .circle)
-                    .shadow(color: .black.opacity(0.5), radius: 10, y: 8)
+                    .frame(width: 40, height: 40)
             }
-            // The glass gives its own press response.
-            .buttonStyle(.plain)
+            // Apple's Liquid Glass button, tinted with the app's yellow.
+            .buttonStyle(.glass(.regular.tint(.sunshine)))
+            .buttonBorderShape(.circle)
+            .controlSize(.large)
             .accessibilityLabel("Add flight")
         }
         .padding(.trailing, 24)

@@ -33,23 +33,39 @@ extension View {
     }
 }
 
+/// A solid black button that starts Sign in with Apple.
 struct AppleButton: View {
     let onRequest: (ASAuthorizationAppleIDRequest) -> Void
-    let onResult: (Result<ASAuthorization, any Error>) async -> Void
+    let onResult: (Result<ASAuthorizationAppleIDCredential?, any Error>) async -> Void
+
+    @Environment(\.authorizationController) private var authorizationController
 
     var body: some View {
-        SignInWithAppleButton(.continue) { request in
-            onRequest(request)
-        } onCompletion: { result in
-            Task { await onResult(result) }
+        Button {
+            Task { await signIn() }
+        } label: {
+            // Apple's logo and the system font, as its button guidelines ask.
+            Label("Continue with Apple", systemImage: "apple.logo")
+                .font(.system(.body, weight: .semibold))
+                .foregroundStyle(.white)
+                // The same size and corners as `GlassActionButton`.
+                .frame(maxWidth: .infinity, minHeight: 64)
+                .background(.black, in: .rect(cornerRadius: 24))
+                .contentShape(.rect(cornerRadius: 24))
         }
-        .signInWithAppleButtonStyle(.white)
-        // Apple sizes the title from the button's height. This gives text like the other buttons';
-        // the white around it makes up their height.
-        .frame(height: 37)
-        .frame(maxWidth: .infinity, minHeight: 52)
-        .background(.white, in: .rect(cornerRadius: 12))
-        .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 12))
+        .buttonStyle(.plain)
+    }
+
+    private func signIn() async {
+        let request = ASAuthorizationAppleIDProvider().createRequest()
+        onRequest(request)
+        do {
+            let result = try await authorizationController.performRequest(request)
+            let credential: ASAuthorizationAppleIDCredential? = if case .appleID(let apple) = result { apple } else { nil }
+            await onResult(.success(credential))
+        } catch {
+            await onResult(.failure(error))
+        }
     }
 }
 

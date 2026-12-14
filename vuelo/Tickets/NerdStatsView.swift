@@ -153,8 +153,11 @@ struct NerdStatsView: View {
 
     private func weatherButton(_ spot: AirportWeather) -> some View {
         Button { shownWeather = spot } label: {
-            Image(spot.weather?.icon ?? "Weather/NoData")
+            Image(systemName: spot.weather?.symbol ?? "questionmark")
+                .symbolRenderingMode(.multicolor)
                 .resizable()
+                .scaledToFit()
+                .foregroundStyle(.pureWhite)
                 .frame(width: 24, height: 24)
                 .frame(width: 44, height: 44)
                 .background(.midnightBlack, in: .circle)

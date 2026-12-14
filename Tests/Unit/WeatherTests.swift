@@ -18,7 +18,7 @@ struct WeatherTests {
                                                         now: Self.date("2026-12-14T00:00:00Z"))
         #expect(weather.temperature == -2.4)
         #expect(weather.visibility == nil)
-        #expect(weather.icon == "Weather/Sun")
+        #expect(weather.symbol == "sun.max.fill")
         #expect(weather.isForecast)
     }
 
@@ -34,11 +34,11 @@ struct WeatherTests {
     @Test func picturesFollowDayAndNight() {
         var weather = Weather(temperature: 0, feelsLike: 0, code: 80, isDay: false, windDirection: 0, windSpeed: 0,
                               cloudCover: 0, pressure: 1_000, isForecast: true)
-        #expect(weather.icon == "Weather/lightRainSunNight")
+        #expect(weather.symbol == "cloud.moon.rain.fill")
         weather.code = 66
-        #expect(weather.icon == "Weather/Sleet")
+        #expect(weather.symbol == "cloud.sleet.fill")
         weather.code = 1234
-        #expect(weather.icon == "Weather/NoData")
+        #expect(weather.symbol == "questionmark")
     }
 
     @Test func aFlightFarAheadHasNoForecastYet() async {

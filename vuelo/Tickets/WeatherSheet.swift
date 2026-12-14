@@ -3,19 +3,37 @@ import SwiftUI
 /// The weather at one airport, when you take off from it or land there.
 struct WeatherSheet: View {
     let spot: AirportWeather
+    @Environment(\.dismiss) private var dismiss
 
     private var departing: Bool { spot.end == .departure }
 
     var body: some View {
+        NavigationStack {
+            content
+                .toolbar {
+                    ToolbarItem(placement: .principal) {
+                        Text(departing ? "TAKE-OFF · \(spot.airport.code)" : "LANDING · \(spot.airport.code)")
+                            .font(.mono(15, relativeTo: .headline))
+                    }
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { dismiss() }
+                    }
+                }
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+        }
+        // The system's own sheet: its glass, corners and heights.
+        .presentationDetents([.medium, .large])
+        .preferredColorScheme(.dark)
+    }
+
+    private var content: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Text(departing ? "TAKE-OFF · \(spot.airport.code)" : "LANDING · \(spot.airport.code)")
-                    .font(.monoRegular(10))
-                    .foregroundStyle(.silverMist)
                 Text(verbatim: spot.airport.name)
                     .font(.mono(18, relativeTo: .headline))
                     .foregroundStyle(.pureWhite)
-                    .padding(.top, 6)
                     .accessibilityAddTraits(.isHeader)
                 switch spot.report {
                 case .known(let weather): report(weather)
@@ -29,15 +47,10 @@ struct WeatherSheet: View {
                     .padding(.top, 8)
             }
             .padding(.horizontal, 24)
-            .padding(.top, 36)
+            .padding(.top, 8)
         }
         .scrollBounceBehavior(.basedOnSize)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .presentationDetents([.height(504)])
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.charcoal)
-        .presentationCornerRadius(32)
-        .preferredColorScheme(.dark)
     }
 
     @ViewBuilder private func report(_ weather: Weather) -> some View {
@@ -100,7 +113,7 @@ struct WeatherSheet: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.midnightBlack, in: .rect(cornerRadius: 12))
+        .background(.fill.tertiary, in: .rect(cornerRadius: 12))
         .accessibilityElement(children: .combine)
     }
 

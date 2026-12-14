@@ -26,6 +26,18 @@ nonisolated struct Pass: Identifiable, Codable, Hashable {
     var refundable = false
     /// The text of the pass's barcode.
     var barcode = ""
+
+    /// Over from the day after it lands. Flight times are each airport's own clock, so going by the
+    /// minute could be hours out. `today` is read in the phone's time zone.
+    func isExpired(today: Date, timeZone: TimeZone = .current) -> Bool {
+        var flight = Calendar(identifier: .gregorian)
+        flight.timeZone = TimeZone(identifier: "GMT")!
+        var local = flight
+        local.timeZone = timeZone
+        let landed = flight.dateComponents([.year, .month, .day], from: arrival)
+        let now = local.dateComponents([.year, .month, .day], from: today)
+        return (landed.year!, landed.month!, landed.day!) < (now.year!, now.month!, now.day!)
+    }
 }
 
 nonisolated enum PassFormat {
@@ -36,12 +48,18 @@ nonisolated enum PassFormat {
     }
 
     /// "TODAY", or a date such as "22 DEC". `today` is read in the phone's time zone.
-    static func day(_ date: Date, today: Date, timeZone: TimeZone = .current) -> String {
+    static func day(_ date: Date, today: Date, timeZone: TimeZone = .current,
+                    locale: Locale = Locale(identifier: "en_US_POSIX")) -> String {
         let day = formatter("d MMM")
+        // English keeps the design's "22 DEC" whatever the region.
+        if locale.language.languageCode?.identifier != "en" { day.locale = locale }
         let local = formatter("d MMM yyyy")
         local.timeZone = timeZone
         let flight = formatter("d MMM yyyy")
-        return flight.string(from: date) == local.string(from: today) ? "TODAY" : day.string(from: date).uppercased()
+        guard flight.string(from: date) != local.string(from: today) else {
+            return LocalizedStringResource("TODAY").string(in: locale)
+        }
+        return day.string(from: date).uppercased(with: locale)
     }
 
     private static func formatter(_ format: String) -> DateFormatter {

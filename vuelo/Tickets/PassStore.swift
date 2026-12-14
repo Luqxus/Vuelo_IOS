@@ -9,6 +9,8 @@ nonisolated struct PassArchive: Codable, Equatable {
     var passes: [Pass] = []
     /// Passes not yet uploaded.
     var pending: Set<Pass.ID> = []
+    /// Deleted here and not yet in the account. Optional, so files saved before deleting still open.
+    var removed: Set<Pass.ID>?
 }
 
 /// Where the archive is kept.

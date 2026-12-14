@@ -47,9 +47,9 @@ struct ScanPassView: View {
     }
 
     private var unavailable: some View {
-        Text(allowed == false
-             ? "Vuelo can't use the camera. Allow it in Settings, or upload a file."
-             : "No camera to scan with. Upload a file instead.")
+        (allowed == false
+             ? Text("Vuelo can't use the camera. Allow it in Settings, or upload a file.")
+             : Text("No camera to scan with. Upload a file instead."))
             .font(.inter(15))
             .foregroundStyle(.silverMist)
             .multilineTextAlignment(.center)

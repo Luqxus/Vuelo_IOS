@@ -4,6 +4,7 @@ import SwiftUI
 struct CheckDetailsView: View {
     @Bindable var viewModel: AddFlightViewModel
     let save: () -> Void
+    @Environment(\.locale) private var locale
 
     var body: some View {
         if let pass = Binding($viewModel.draft) {
@@ -17,8 +18,7 @@ struct CheckDetailsView: View {
                         .padding(.vertical, 8)
 
                     if !viewModel.unknownAirports.isEmpty {
-                        message("\(viewModel.unknownAirports.joined(separator: " and ")) isn't in our airport list. "
-                                + "Check your pass.")
+                        message("\(viewModel.unknownAirports.formatted(.list(type: .and).locale(locale))) isn't in our airport list. Check your pass.")
                     }
 
                     section("NEEDED FROM YOU", .coral)
@@ -65,29 +65,22 @@ struct CheckDetailsView: View {
     private func ticket(_ pass: Pass) -> some View {
         VStack(spacing: 0) {
             AirlineBand(airline: pass.airline, flight: pass.flightNumber)
-            HStack(alignment: .top) {
-                end(pass.fromCode, pass.fromCity, .leading)
-                Spacer()
-                Image(.icPlane).renderingMode(.template).foregroundStyle(.midnightBlack).padding(.top, 14)
-                Spacer()
-                end(pass.toCode, pass.toCity, .trailing)
-            }
-            .padding(20)
+            TicketRoute(pass: pass)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 16) {
                 GridRow {
-                    value("DEPARTS", viewModel.departureMinutes == nil ? "--:--" : viewModel.departs, required: true)
-                    value("ARRIVES", viewModel.arrivalMinutes == nil ? "--:--" : viewModel.arrives, required: true)
-                    value("DATE", PassFormat.day(pass.departure, today: .distantPast), required: true)
+                    TicketValue("DEPARTS", viewModel.departureMinutes == nil ? "--:--" : viewModel.departs, required: true)
+                    TicketValue("ARRIVES", viewModel.arrivalMinutes == nil ? "--:--" : viewModel.arrives, required: true)
+                    TicketValue("DATE", PassFormat.day(pass.departure, today: .distantPast, locale: locale), required: true)
                 }
                 GridRow {
-                    value("CLASS", shortClass(pass.seatClass))
-                    value("TERMINAL", pass.terminal ?? "–")
-                    value("GATE", pass.gate ?? "–")
+                    TicketValue("CLASS", SeatClass.short(pass.seatClass).string(in: locale))
+                    TicketValue("TERMINAL", pass.terminal ?? "–")
+                    TicketValue("GATE", pass.gate ?? "–")
                 }
                 GridRow {
-                    value("SEAT", pass.seat.isEmpty ? "–" : pass.seat)
-                    value("BOOKING", pass.bookingReference.isEmpty ? "–" : pass.bookingReference)
-                    value("SEATS", "1")
+                    TicketValue("SEAT", pass.seat.isEmpty ? "–" : pass.seat)
+                    TicketValue("BOOKING", pass.bookingReference.isEmpty ? "–" : pass.bookingReference)
+                    TicketValue("SEATS", "1")
                 }
             }
             .padding(.horizontal, 20)
@@ -106,33 +99,7 @@ struct CheckDetailsView: View {
         .clipShape(.rect(cornerRadius: 20))
     }
 
-    private func end(_ code: String, _ city: String, _ alignment: HorizontalAlignment) -> some View {
-        VStack(alignment: alignment, spacing: 0) {
-            Text(code).font(.mono(40)).foregroundStyle(.midnightBlack)
-            Text(city).font(.inter(11)).foregroundStyle(.steelGray)
-        }
-    }
-
-    private func value(_ label: String, _ value: String, required: Bool = false) -> some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.monoRegular(10)).foregroundStyle(required ? Color.coral : .steelGray)
-            Text(value).font(.mono(22)).foregroundStyle(required ? Color.coral : .midnightBlack)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .lineLimit(1)
-        .minimumScaleFactor(0.6)
-    }
-
-    private func shortClass(_ name: String) -> String {
-        switch name {
-        case SeatClass.business: "BUS"
-        case SeatClass.first: "FIRST"
-        case SeatClass.premiumEconomy: "PREM"
-        default: "ECON"
-        }
-    }
-
-    private func section(_ title: String, _ color: Color) -> some View {
+    private func section(_ title: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 6, height: 6)
             Text(title).font(.monoRegular(11)).foregroundStyle(.silverMist)
@@ -141,7 +108,7 @@ struct CheckDetailsView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
-    private func box(_ label: String, required: Bool = false, @ViewBuilder content: () -> some View) -> some View {
+    private func box(_ label: LocalizedStringKey, required: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.inter(11)).foregroundStyle(required ? Color.coral : .silverMist)
             content()
@@ -156,7 +123,7 @@ struct CheckDetailsView: View {
         }
     }
 
-    private func textField(_ label: String, _ text: Binding<String>) -> some View {
+    private func textField(_ label: LocalizedStringKey, _ text: Binding<String>) -> some View {
         box(label) {
             TextField(label, text: text, prompt: Text("Add").foregroundStyle(.silverMist))
                 .textFieldStyle(.plain)
@@ -167,7 +134,7 @@ struct CheckDetailsView: View {
         }
     }
 
-    private func timeField(_ label: String, _ text: Binding<String>, valid: Bool) -> some View {
+    private func timeField(_ label: LocalizedStringKey, _ text: Binding<String>, valid: Bool) -> some View {
         box(label, required: !valid) {
             TextField(label, text: text, prompt: Text("HH:MM").foregroundStyle(.silverMist))
                 .textFieldStyle(.plain)
@@ -186,7 +153,7 @@ struct CheckDetailsView: View {
                 Text("Seat class").font(.mono(14)).foregroundStyle(.pureWhite)
                 Spacer()
                 Picker("Seat class", selection: pass.seatClass) {
-                    ForEach(SeatClass.all, id: \.self) { Text($0) }
+                    ForEach(SeatClass.all, id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
                 }
                 .labelsHidden()
                 .tint(.silverMist)
@@ -201,7 +168,7 @@ struct CheckDetailsView: View {
         .padding(.top, 8)
     }
 
-    private func message(_ text: String) -> some View {
+    private func message(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.inter(13)).foregroundStyle(.coral)
     }
 

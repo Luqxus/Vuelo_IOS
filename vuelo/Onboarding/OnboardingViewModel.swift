@@ -1,9 +1,9 @@
-import Foundation
+import SwiftUI
 
 enum OnboardingPage: Int, CaseIterable {
     case tickets, gate, nerd
 
-    var title: String {
+    var title: LocalizedStringKey {
         switch self {
         case .tickets: "Every ticket,\none place"
         case .gate: "Never miss\nyour gate"
@@ -11,7 +11,7 @@ enum OnboardingPage: Int, CaseIterable {
         }
     }
 
-    var message: String {
+    var message: LocalizedStringKey {
         switch self {
         case .tickets: "Your flights, gates and boarding passes, ready when you are."
         case .gate: "Live countdowns for check-in, the counter and boarding."
@@ -19,7 +19,7 @@ enum OnboardingPage: Int, CaseIterable {
         }
     }
 
-    var buttonWord: String { self == .nerd ? "START" : "NEXT" }
+    var buttonWord: LocalizedStringResource { self == .nerd ? "START" : "NEXT" }
 }
 
 @Observable

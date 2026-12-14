@@ -9,6 +9,7 @@ final class RootViewModel {
     }
 
     var stage: SessionStage { services.session.stage }
+    var locale: Locale { services.language.locale }
     var biometryKind: BiometryKind? { services.biometrics.available }
 
     func lock() { services.session.lock() }
@@ -19,8 +20,11 @@ final class RootViewModel {
     func pinSetup() -> PINSetupViewModel { PINSetupViewModel(session: services.session) }
 
     func home() -> HomeViewModel {
-        HomeViewModel(library: services.passes, airports: services.airports, presetUpload: services.presetUpload)
+        HomeViewModel(library: services.passes, airports: services.airports, account: services.account,
+                      presetUpload: services.presetUpload, flights: services.flights)
     }
+
+    func settings() -> SettingsViewModel { SettingsViewModel(services: services) }
 
     func unlock() -> UnlockViewModel { UnlockViewModel(services: services) }
 

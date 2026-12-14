@@ -6,20 +6,33 @@ struct HomeView: View {
     @State private var scrollOffset: CGFloat = 0
     @State private var viewport: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.locale) private var locale
 
-    init(viewModel: HomeViewModel) {
+    private let settings: () -> SettingsViewModel
+
+    init(viewModel: HomeViewModel, settings: @escaping () -> SettingsViewModel) {
         _viewModel = State(initialValue: viewModel)
+        self.settings = settings
     }
 
     private let markers: [Color] = [.sunshine, .lavender, .skyBlue, .silverMist, Color("Mint")]
 
     var body: some View {
+        NavigationStack {
+            home
+                #if os(iOS)
+                .toolbarVisibility(.hidden, for: .navigationBar)
+                #endif
+                .navigationDestination(item: $viewModel.detailsPass) { pass in
+                    PassDetailsView(viewModel: viewModel.detailsViewModel(for: pass))
+                }
+        }
+        .tint(.pureWhite)
+    }
+
+    private var home: some View {
         VStack(spacing: 0) {
-            Text("VUELO")
-                .font(.mono(20))
-                .foregroundStyle(.sunshine)
-                .frame(maxWidth: .infinity, minHeight: 50, alignment: .leading)
-                .padding(.horizontal, 24)
+            header
 
             if viewModel.passes.isEmpty {
                 emptyState
@@ -32,9 +45,30 @@ struct HomeView: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .background(.midnightBlack)
         .task { await viewModel.sync() }
+        .task { await viewModel.loadAccount() }
+        .sheet(isPresented: $viewModel.isShowingSettings) {
+            SettingsView(viewModel: settings())
+        }
+        .sheet(isPresented: $viewModel.isShowingNotifications) {
+            NotificationsView()
+        }
         .sheet(isPresented: $viewModel.isAddingFlight) {
             AddFlightView(viewModel: viewModel.addFlightViewModel())
         }
+    }
+
+    private var header: some View {
+        HStack {
+            Text("VUELO")
+                .font(.mono(20))
+                .foregroundStyle(.sunshine)
+            Spacer()
+            TopBarActions(initials: viewModel.initials, onNotifications: viewModel.showNotifications,
+                          onSettings: viewModel.showSettings)
+        }
+        .frame(minHeight: 60)
+        .padding(.leading, 24)
+        .padding(.trailing, 16)
     }
 
     private var board: some View {
@@ -46,11 +80,11 @@ struct HomeView: View {
                     .foregroundStyle(.pureWhite)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
-                Text(viewModel.showsNotBackedUp ? "\(viewModel.countText) · not backed up" : viewModel.countText)
+                LocalizedText(viewModel.countText)
                     .font(.monoRegular(12))
                     .foregroundStyle(.silverMist)
                     .accessibilityIdentifier("passCount")
-                    .accessibilityValue(viewModel.isBackedUp ? "backed up" : "on this phone")
+                    .accessibilityValue(viewModel.isBackedUp ? Text("backed up") : Text("on this phone"))
             }
             .padding(.horizontal, 24)
             .padding(.top, 10)
@@ -76,14 +110,9 @@ struct HomeView: View {
     private var stack: some View {
         ZStack(alignment: .top) {
             ForEach(Array(viewModel.passes.enumerated()), id: \.element.id) { index, pass in
-                Button {
-                    tap(pass)
-                } label: {
-                    PassCard(pass: pass, day: viewModel.day(of: pass), marker: markers[index % markers.count],
-                             isOpen: viewModel.openID == pass.id)
-                }
-                .buttonStyle(.plain)
-                .accessibilityIdentifier("pass-\(pass.flightNumber)")
+                PassCard(pass: pass, day: viewModel.day(of: pass, locale: locale), marker: markers[index % markers.count],
+                         isExpired: viewModel.isExpired(pass), isOpen: viewModel.openID == pass.id, onTap: { tap(pass) },
+                         onDetails: { viewModel.showDetails(of: pass) })
                 .offset(y: StackLayout.offset(of: index, open: viewModel.openIndex))
                 .zIndex(Double(index))
             }
@@ -124,9 +153,9 @@ struct HomeView: View {
             Text("YOUR BOARD IS CLEAR")
                 .font(.mono(22))
                 .foregroundStyle(.pureWhite)
-            Text(viewModel.loadFailed
-                 ? "We couldn't read your saved passes."
-                 : "Add a boarding pass before your next trip\nand it will be ready at the gate.")
+            (viewModel.loadFailed
+                 ? Text("We couldn't read your saved passes.")
+                 : Text("Add a boarding pass before your next trip\nand it will be ready at the gate."))
                 .font(.inter(15))
                 .foregroundStyle(.silverMist)
                 .multilineTextAlignment(.center)
@@ -174,14 +203,17 @@ private struct RouteArc: Shape {
 
 #if DEBUG
 #Preview("Passes", traits: .vuelo) {
-    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore(Pass.samples())))
+    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore(Pass.samples())),
+             settings: { SettingsViewModel(services: .preview()) })
 }
 
 #Preview("Two passes", traits: .vuelo) {
-    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore(Array(Pass.samples().prefix(2)))))
+    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore(Array(Pass.samples().prefix(2)))),
+             settings: { SettingsViewModel(services: .preview()) })
 }
 
 #Preview("No passes", traits: .vuelo) {
-    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore()))
+    HomeView(viewModel: HomeViewModel(store: InMemoryPassStore()),
+             settings: { SettingsViewModel(services: .preview()) })
 }
 #endif

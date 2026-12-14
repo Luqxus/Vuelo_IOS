@@ -85,7 +85,7 @@ struct UnlockView: View {
 }
 
 #Preview("Wrong PIN", traits: .vuelo) {
-    UnlockView(viewModel: UnlockViewModel(services: .preview(biometry: .faceID), entry: "000000", errorMessage: "Wrong PIN. 2 attempts left."))
+    UnlockView(viewModel: UnlockViewModel(services: .preview(biometry: .faceID), entry: "000000", errorMessage: "Wrong PIN. \(2) attempts left."))
 }
 
 #Preview("Locked out", traits: .vuelo) {

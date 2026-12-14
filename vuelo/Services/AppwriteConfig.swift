@@ -11,6 +11,8 @@ enum AppwriteConfig {
     static let ticketsTableID = "6b1e6b30001aaa906630"
     /// The airport list the app keeps a copy of.
     static let airportsTableID = "airports"
+    /// The function that looks flights up. See `functions/flight-status`.
+    static let flightStatusFunctionID = "flight-status"
     /// The web page where a password reset finishes. Reset emails can't be sent without one.
     static let recoveryURL = ""
 

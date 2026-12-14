@@ -21,10 +21,10 @@ struct SignInView: View {
                 .foregroundStyle(.silverMist)
                 .padding(.top, 20)
             VStack(spacing: 12) {
-                InputField(label: "Email", prompt: "you@example.com", text: $viewModel.email,
+                InputField(label: "Email", prompt: Text(verbatim: "you@example.com"), text: $viewModel.email,
                            error: viewModel.emailError)
                     .emailInput()
-                InputField(label: "Password", prompt: "Your password", text: $viewModel.password, isSecure: true,
+                InputField(label: "Password", prompt: Text("Your password"), text: $viewModel.password, isSecure: true,
                            error: viewModel.passwordError)
                     .passwordInput()
             }

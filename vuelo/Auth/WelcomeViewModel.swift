@@ -3,7 +3,7 @@ import Foundation
 @Observable
 final class WelcomeViewModel: AppleSignInHandling {
     var appleNonce = ""
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
 
     let auth: any AuthService
     let session: SessionService

@@ -45,6 +45,65 @@ struct TearLine: View {
     }
 }
 
+/// Both airports, large, with the plane between them.
+struct TicketRoute: View {
+    let pass: Pass
+
+    var body: some View {
+        HStack(alignment: .top) {
+            end(pass.fromCode, pass.fromCity, .leading)
+            Spacer()
+            Image(.icPlane).renderingMode(.template).foregroundStyle(.midnightBlack).padding(.top, 14)
+            Spacer()
+            end(pass.toCode, pass.toCity, .trailing)
+        }
+        .padding(20)
+    }
+
+    private func end(_ code: String, _ city: String, _ alignment: HorizontalAlignment) -> some View {
+        VStack(alignment: alignment, spacing: 0) {
+            Text(code).font(.mono(40)).foregroundStyle(.midnightBlack)
+            Text(city).font(.inter(11)).foregroundStyle(.steelGray)
+        }
+    }
+}
+
+/// A small label over a large value, on the white part of a ticket.
+struct TicketValue: View {
+    let label: LocalizedStringKey
+    let value: String
+    var required = false
+
+    init(_ label: LocalizedStringKey, _ value: String, required: Bool = false) {
+        self.label = label
+        self.value = value
+        self.required = required
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label).font(.monoRegular(10)).foregroundStyle(required ? Color.coral : .steelGray)
+            Text(value).font(.mono(22)).foregroundStyle(required ? Color.coral : .midnightBlack)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .lineLimit(1)
+        .minimumScaleFactor(0.6)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension SeatClass {
+    /// Short enough for a ticket's column.
+    static func short(_ name: String) -> LocalizedStringResource {
+        switch name {
+        case business: "BUS"
+        case first: "FIRST"
+        case premiumEconomy: "PREM"
+        default: "ECON"
+        }
+    }
+}
+
 /// The full-width buttons of the Add flight screens.
 struct FlightButtonStyle: ButtonStyle {
     var outlined = false

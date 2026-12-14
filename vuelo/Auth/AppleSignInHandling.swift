@@ -5,7 +5,7 @@ import CryptoKit
 protocol AppleSignInHandling: AnyObject {
     var auth: any AuthService { get }
     var session: SessionService { get }
-    var errorMessage: String? { get set }
+    var errorMessage: LocalizedStringResource? { get set }
     var appleNonce: String { get set }
 }
 

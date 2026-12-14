@@ -41,4 +41,15 @@ struct AppwritePassRemote: PassRemote {
         } while cursor != nil
         return passes
     }
+
+    func delete(_ id: Pass.ID) async throws {
+        do {
+            _ = try await tables.deleteRow(
+                databaseId: AppwriteConfig.databaseID, tableId: AppwriteConfig.ticketsTableID,
+                rowId: id.uuidString.lowercased()
+            )
+        } catch let error as AppwriteError where error.code == 404 {
+            // Never uploaded, or already gone.
+        }
+    }
 }

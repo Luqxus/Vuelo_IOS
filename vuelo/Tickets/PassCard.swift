@@ -5,14 +5,40 @@ struct PassCard: View {
     let pass: Pass
     let day: String
     let marker: Color
+    var isExpired = false
     let isOpen: Bool
+    let onTap: () -> Void
+    let onDetails: () -> Void
 
     var body: some View {
+        Button(action: onTap) { card }
+            .buttonStyle(.plain)
+            .accessibilityIdentifier("pass-\(pass.flightNumber)")
+            // A button inside a button can't be tapped, so this one sits on top, where the card left room.
+            .overlayPreferenceValue(DetailsSlot.self) { slot in
+                if isOpen, let slot {
+                    GeometryReader { proxy in
+                        let frame = proxy[slot]
+                        Button("More details", action: onDetails)
+                            .buttonStyle(.plain)
+                            .font(.inter(12, semibold: true))
+                            .foregroundStyle(.coral)
+                            .frame(width: frame.width, height: frame.height)
+                            .contentShape(.rect)
+                            .position(x: frame.midX, y: frame.midY)
+                    }
+                    .transition(.opacity)
+                }
+            }
+    }
+
+    private var card: some View {
         let shape = RoundedRectangle(cornerRadius: isOpen ? 20 : 14)
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             row
             if isOpen {
                 details
+                    .opacity(dimming)
                     .transition(.opacity)
             }
         }
@@ -20,10 +46,13 @@ struct PassCard: View {
         .frame(maxWidth: .infinity)
         .background(.charcoal)
         .clipShape(shape)
-        .overlay { shape.strokeBorder(isOpen ? Color.sunshine : .slateBlueGray, lineWidth: isOpen ? 2 : 1) }
+        .overlay { shape.strokeBorder(isOpen && !isExpired ? Color.sunshine : .slateBlueGray, lineWidth: isOpen ? 2 : 1) }
         .shadow(color: .black.opacity(0.35), radius: 5, y: -4)
         .contentShape(shape)
     }
+
+    /// Fades an expired pass. The card's background stays solid, as cards lie over one another.
+    private var dimming: Double { isExpired ? 0.45 : 1 }
 
     private var row: some View {
         HStack(spacing: 0) {
@@ -31,14 +60,23 @@ struct PassCard: View {
                 .fill(marker)
                 .frame(width: 4, height: 18)
                 .padding(.trailing, 10)
+                .opacity(dimming)
             Text(PassFormat.time(pass.departure))
                 .font(.mono(14))
                 .foregroundStyle(.sunshine)
                 .frame(width: 68, alignment: .leading)
+                .opacity(dimming)
             Text("\(pass.fromCode) → \(pass.toCode)")
                 .font(.mono(14))
                 .foregroundStyle(.pureWhite)
+                .opacity(dimming)
             Spacer()
+            if isExpired {
+                Text("EXPIRED")
+                    .font(.monoRegular(11))
+                    .foregroundStyle(.coral)
+                    .padding(.trailing, 8)
+            }
             Text(day)
                 .font(.monoRegular(11))
                 .foregroundStyle(.silverMist)
@@ -100,7 +138,7 @@ struct PassCard: View {
         .accessibilityLabel(code)
     }
 
-    private func fact(_ label: String, _ value: String) -> some View {
+    private func fact(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
                 .font(.monoRegular(10))
@@ -122,13 +160,27 @@ struct PassCard: View {
                 .padding(.horizontal, 16)
                 .padding(.top, 28)
             Spacer(minLength: 0)
-            Text(pass.barcode.isEmpty ? "No barcode on this pass" : "Scan at the gate")
-                .font(.inter(12, semibold: true))
-                .foregroundStyle(.steelGray)
-                .padding(.bottom, 26)
+            if pass.barcode.isEmpty {
+                Text("No barcode on this pass")
+                    .font(.inter(12, semibold: true))
+                    .foregroundStyle(.steelGray)
+            }
+            Color.clear
+                .frame(height: 44)
+                .anchorPreference(key: DetailsSlot.self, value: .bounds) { $0 }
+                .padding(.bottom, 12)
         }
         .frame(height: 184)
         .background(.pureWhite, in: .rect(cornerRadius: 12))
+    }
+}
+
+/// Where the card leaves room for "More details".
+private struct DetailsSlot: PreferenceKey {
+    static let defaultValue: Anchor<CGRect>? = nil
+
+    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
+        value = value ?? nextValue()
     }
 }
 
@@ -136,8 +188,9 @@ struct PassCard: View {
 #Preview("Open and closed", traits: .vuelo) {
     let pass = Pass.samples()[0]
     VStack {
-        PassCard(pass: pass, day: "TODAY", marker: .sunshine, isOpen: true)
-        PassCard(pass: pass, day: "22 DEC", marker: .skyBlue, isOpen: false)
+        PassCard(pass: pass, day: "TODAY", marker: .sunshine, isOpen: true, onTap: {}, onDetails: {})
+        PassCard(pass: pass, day: "22 DEC", marker: .skyBlue, isOpen: false, onTap: {}, onDetails: {})
+        PassCard(pass: pass, day: "13 DEC", marker: .lavender, isExpired: true, isOpen: false, onTap: {}, onDetails: {})
     }
     .padding(16)
 }

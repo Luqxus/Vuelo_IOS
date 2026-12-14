@@ -7,6 +7,8 @@ struct OnboardingView: View {
         _viewModel = State(initialValue: viewModel)
     }
 
+    @Environment(\.locale) private var locale
+
     private var page: OnboardingPage { viewModel.page }
 
     var body: some View {
@@ -75,9 +77,9 @@ struct OnboardingView: View {
             withAnimation(.smooth) { viewModel.advance() }
         } label: {
             HStack(spacing: 6) {
-                ForEach(Array(page.buttonWord.enumerated()), id: \.offset) { _, letter in
+                ForEach(Array(page.buttonWord.string(in: locale).enumerated()), id: \.offset) { _, letter in
                     SplitFlap(character: letter, tone: .ink, width: 52, height: 64, fontSize: 28)
-                        .frame(width: 52)
+                        .frame(maxWidth: 52)
                 }
                 Image(.icArrowRight)
                     .resizable()
@@ -88,7 +90,7 @@ struct OnboardingView: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(page == .nerd ? "Start" : "Next")
+        .accessibilityLabel(page == .nerd ? Text("Start") : Text("Next"))
     }
 
     private var illustration: some View {
@@ -206,10 +208,13 @@ private struct GateArt: View {
         }
     }
 
-    private func pill(_ text: String, color: Color) -> some View {
+    private func pill(_ text: LocalizedStringKey, color: Color) -> some View {
         Text(text)
             .font(.custom("Inter-SemiBold", fixedSize: 13))
             .foregroundStyle(.midnightBlack)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 8)
             .frame(width: 200, height: 46)
             .background(color, in: .capsule)
     }
@@ -246,7 +251,7 @@ private struct NerdArt: View {
             .offset(x: x, y: y)
     }
 
-    private func chip(_ label: String, _ value: String) -> some View {
+    private func chip(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.custom("Inter-SemiBold", fixedSize: 11)).foregroundStyle(.silverMist)
             Text(value).font(.custom("SpaceMono-Bold", fixedSize: 18)).foregroundStyle(.pureWhite)

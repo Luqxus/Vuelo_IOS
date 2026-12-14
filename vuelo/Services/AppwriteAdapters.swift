@@ -32,6 +32,15 @@ struct AppwriteAccount: AccountAPI {
         try await translating { _ = try await account.createRecovery(email: email, url: url) }
     }
 
+    func currentAccount() async throws -> AccountDetails {
+        let user = try await account.get()
+        return AccountDetails(name: user.name, email: user.email)
+    }
+
+    func updateName(_ name: String) async throws {
+        try await translating { _ = try await account.updateName(name: name) }
+    }
+
     private func translating<Value>(_ work: () async throws -> Value) async throws -> Value {
         do {
             return try await work()

@@ -26,7 +26,8 @@ extension AppServices {
                 _ = session.submitPIN("000000")
             }
         }
-        return AppServices(auth: PlaceholderAuthService(), biometrics: biometrics, session: session)
+        return AppServices(auth: PlaceholderAuthService(), biometrics: biometrics, session: session,
+                           language: LanguageSettings(defaults: defaults, domain: "vuelo.preview"))
     }
 }
 

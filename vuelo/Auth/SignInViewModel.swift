@@ -5,7 +5,7 @@ final class SignInViewModel: AppleSignInHandling {
     var appleNonce = ""
     var email = ""
     var password = ""
-    var errorMessage: String?
+    var errorMessage: LocalizedStringResource?
     var showsReset = false
     private(set) var isWorking = false
     private var submitted = false
@@ -18,8 +18,8 @@ final class SignInViewModel: AppleSignInHandling {
         session = services.session
     }
 
-    var emailError: String? { submitted ? Validation.emailError(email) : nil }
-    var passwordError: String? { submitted && password.isEmpty ? "Enter your password." : nil }
+    var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
+    var passwordError: LocalizedStringResource? { submitted && password.isEmpty ? "Enter your password." : nil }
 
     func forgotPassword() -> ForgotPasswordViewModel {
         ForgotPasswordViewModel(email: email, auth: auth)

@@ -25,7 +25,7 @@ extension AppServices {
     ///
     /// Launch arguments: `-uiTestSeed fresh|signedOut|locked`, `-uiTestBiometry faceID`,
     /// `-uiTestBiometrySucceeds YES`, `-uiTestPasses sample|wipe` (wipe forgets the passes on the phone), `-uiTestUpload pass|blank|<path>` to give
-    /// "Upload pass" a picture, `-uiTestKeepState YES` to relaunch without a reset and
+    /// "Upload pass" a picture, `-uiTestFlights sample` for a made-up live flight, `-uiTestKeepState YES` to relaunch without a reset and
     /// `-uiTestBackend appwrite` for end-to-end tests, which sign in against the real project.
     private static func uiTesting(_ arguments: UserDefaults) -> AppServices {
         let suite = "vuelo.uitests"
@@ -70,7 +70,11 @@ extension AppServices {
             try? store.save(PassArchive(passes: Pass.samples()))
         }
         let passes = PassLibrary(store: store, remote: usesAppwrite ? AppwritePassRemote(client: client) : nil)
-        session.onSignIn = { passes.accountMayHaveChanged() }
+        let account = AccountStore(auth: auth, defaults: defaults)
+        session.onSignIn = {
+            passes.accountMayHaveChanged()
+            account.forget()
+        }
 
         let upload: Data? = switch arguments.string(forKey: "uiTestUpload") {
         case "pass": SamplePicture.png(barcode: Pass.samples()[0].barcode)
@@ -79,7 +83,12 @@ extension AppServices {
         case let path?: FileManager.default.contents(atPath: path)
         case nil: nil
         }
-        return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes, presetUpload: upload)
+        let flights = arguments.string(forKey: "uiTestFlights") == "sample"
+            ? FlightTracker(source: SampleFlightStatusSource()) : FlightTracker()
+        return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes,
+                           account: account,
+                           language: LanguageSettings(defaults: defaults, domain: suite), flights: flights,
+                           presetUpload: upload)
     }
 }
 #endif

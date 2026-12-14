@@ -18,9 +18,9 @@ struct UnlockViewModelTests {
     @Test func wrongPINCountsDown() {
         let viewModel = fixture.unlockViewModel()
         viewModel.type("000000")
-        #expect(viewModel.errorMessage == "Wrong PIN. 2 attempts left.")
+        #expect(english(viewModel.errorMessage) == "Wrong PIN. 2 attempts left.")
         viewModel.type("000000")
-        #expect(viewModel.errorMessage == "Wrong PIN. 1 attempt left.")
+        #expect(english(viewModel.errorMessage) == "Wrong PIN. 1 attempt left.")
         #expect(fixture.session.stage == .locked)
     }
 
@@ -28,7 +28,7 @@ struct UnlockViewModelTests {
         let viewModel = fixture.unlockViewModel()
         for _ in 0..<3 { viewModel.type("000000") }
         #expect(viewModel.isLockedOut && viewModel.title == "Too many attempts")
-        #expect(viewModel.subtitle == "Try again in 05:00." && viewModel.filledDots == 6)
+        #expect(english(viewModel.subtitle) == "Try again in 05:00." && viewModel.filledDots == 6)
 
         viewModel.type("123456")
         viewModel.deleteLast()
@@ -41,7 +41,7 @@ struct UnlockViewModelTests {
         for _ in 0..<3 { viewModel.type("000000") }
         fixture.clock.advance(299)
         viewModel.refreshLockout()
-        #expect(viewModel.subtitle == "Try again in 00:01.")
+        #expect(english(viewModel.subtitle) == "Try again in 00:01.")
         fixture.clock.advance(1)
         viewModel.refreshLockout()
         #expect(!viewModel.isLockedOut && viewModel.entry.isEmpty && viewModel.message == nil)
@@ -63,4 +63,9 @@ struct UnlockViewModelTests {
         fixture.biometrics.available = nil
         #expect(fixture.unlockViewModel().biometry == nil)
     }
+}
+
+/// The finished sentence, with its values filled in.
+private func english(_ resource: LocalizedStringResource?) -> String? {
+    resource?.string(in: LanguageSettings.locale(for: .english))
 }

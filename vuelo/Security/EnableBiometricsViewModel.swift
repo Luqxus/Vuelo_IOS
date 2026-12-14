@@ -7,18 +7,21 @@ final class EnableBiometricsViewModel {
 
     private let biometrics: any BiometricsService
     private let session: SessionService
+    private let language: LanguageSettings
 
     init(kind: BiometryKind, services: AppServices) {
         self.kind = kind
         biometrics = services.biometrics
         session = services.session
+        language = services.language
     }
 
     func enable() async {
         guard !isWorking else { return }
         isWorking = true
         defer { isWorking = false }
-        if await biometrics.authenticate(reason: "Unlock Vuelo with \(kind.name).") {
+        let reason: LocalizedStringResource = "Unlock Vuelo with \(kind.name)."
+        if await biometrics.authenticate(reason: reason.string(in: language.locale)) {
             session.finishBiometricsOffer(enabled: true)
         }
     }

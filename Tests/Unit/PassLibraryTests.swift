@@ -15,6 +15,10 @@ private final class FakeRemote: PassRemote {
 
     func save(_ pass: Pass, ownerID: String) async throws { rows[ownerID, default: [:]][pass.id] = pass }
     func passes() async throws -> [Pass] { Array(rows[owner, default: [:]].values) }
+    func delete(_ id: Pass.ID) async throws {
+        if isOffline { throw URLError(.notConnectedToInternet) }
+        rows[owner]?[id] = nil
+    }
 }
 
 struct PassLibraryTests {
@@ -29,6 +33,25 @@ struct PassLibraryTests {
         await library.sync()
         #expect(remote.rows["ada"]?[pass.id] == pass)
         #expect(library.isBackedUp)
+    }
+
+    @Test func aDeletedPassLeavesTheAccountAndStaysGone() async throws {
+        let remote = FakeRemote()
+        let store = InMemoryPassStore()
+        let library = PassLibrary(store: store, remote: remote)
+        try library.add(pass)
+        await library.sync()
+
+        remote.isOffline = true
+        try library.remove(pass.id)
+        await library.sync()
+        #expect(library.passes.isEmpty && remote.rows["ada"]?.count == 1)
+
+        remote.isOffline = false
+        // A later launch.
+        let later = PassLibrary(store: store, remote: remote)
+        await later.sync()
+        #expect(later.passes.isEmpty && remote.rows["ada"]?.isEmpty == true)
     }
 
     @Test func offlineItWaitsAndIsUploadedLater() async throws {

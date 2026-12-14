@@ -14,16 +14,16 @@ struct LegalPage: View {
         SettingsScreen(title: title) {
             Text("Placeholder. Replace with your reviewed legal text.")
                 .font(.inter(12, semibold: true, relativeTo: .caption))
-                .foregroundStyle(.coral)
+                .foregroundStyle(.alertText)
             ForEach(headings.indices, id: \.self) { index in
                 VStack(alignment: .leading, spacing: 10) {
                     Text(headings[index])
                         .font(.mono(13, relativeTo: .footnote))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .padding(.bottom, 8)
                     ForEach(0..<5, id: \.self) { line in
                         Capsule()
-                            .fill(.slateBlueGray)
+                            .fill(.hairline)
                             .frame(height: 8)
                             .frame(maxWidth: line == 4 ? 210 : .infinity, alignment: .leading)
                             .accessibilityHidden(true)

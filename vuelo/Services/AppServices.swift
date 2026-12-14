@@ -11,6 +11,7 @@ struct AppServices {
     /// The signed-in person's name and email, kept on the phone.
     var account = AccountStore()
     var language = LanguageSettings()
+    var appearance = AppearanceSettings()
     var flights = FlightTracker()
     var reminders = BoardingReminders()
     /// Set only by UI tests: the file "Upload pass" reads.

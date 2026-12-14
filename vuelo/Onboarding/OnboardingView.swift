@@ -18,7 +18,7 @@ struct OnboardingView: View {
                 .overlay(alignment: .top) { header }
             panel
         }
-        .background(.midnightBlack)
+        .background(.screenBackground)
     }
 
     private var header: some View {
@@ -29,7 +29,7 @@ struct OnboardingView: View {
                 Button("Skip", action: viewModel.finish)
                     .buttonStyle(.plain)
                     .font(.inter(14, semibold: true))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .frame(minWidth: 44, minHeight: 44)
             }
         }
@@ -43,10 +43,10 @@ struct OnboardingView: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(page.title)
                     .font(.mono(25, relativeTo: .title))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                 Text(page.message)
                     .font(.inter(15, relativeTo: .subheadline))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .frame(minHeight: 44, alignment: .top)
                     .padding(.top, 14)
                 dots.padding(.top, 20)
@@ -64,7 +64,7 @@ struct OnboardingView: View {
         HStack(spacing: 6) {
             ForEach(OnboardingPage.allCases, id: \.self) { item in
                 Capsule()
-                    .fill(item == page ? Color.sunshine : .slateBlueGray)
+                    .fill(item == page ? Color.accentText : .hairline)
                     .frame(width: item == page ? 26 : 8, height: 8)
             }
         }
@@ -162,16 +162,16 @@ private struct TicketsArt: View {
     private func board(_ flight: String, _ time: String, _ from: String, _ to: String) -> some View {
         VStack(spacing: 16) {
             HStack {
-                Text(flight).foregroundStyle(.silverMist)
+                Text(flight).foregroundStyle(.textSecondary)
                 Spacer()
-                Text(time).foregroundStyle(.sunshine)
+                Text(time).foregroundStyle(.accentText)
             }
             .font(.custom("SpaceMono-Bold", fixedSize: 12))
             HStack(spacing: 3) {
                 flaps(from)
                 Text("→")
                     .font(.custom("SpaceMono-Bold", fixedSize: 24))
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
                     .frame(maxWidth: .infinity)
                 flaps(to)
             }
@@ -179,7 +179,7 @@ private struct TicketsArt: View {
         .padding(.horizontal, 16)
         .padding(.vertical, 14)
         .frame(width: 342, height: 128)
-        .background(.charcoal, in: .rect(cornerRadius: 16))
+        .background(.surface, in: .rect(cornerRadius: 16))
     }
 
     private func flaps(_ code: String) -> some View {
@@ -194,13 +194,13 @@ private struct GateArt: View {
     var body: some View {
         ArtCanvas {
             VStack(alignment: .leading, spacing: 2) {
-                Text("Gate").font(.custom("Inter-SemiBold", fixedSize: 14)).foregroundStyle(.silverMist)
-                Text("B47").font(.custom("SpaceMono-Bold", fixedSize: 60)).foregroundStyle(.pureWhite)
-                Text("Boarding in 24 M").font(.custom("Inter-SemiBold", fixedSize: 14)).foregroundStyle(.coral)
+                Text("Gate").font(.custom("Inter-SemiBold", fixedSize: 14)).foregroundStyle(.textSecondary)
+                Text("B47").font(.custom("SpaceMono-Bold", fixedSize: 60)).foregroundStyle(.textPrimary)
+                Text("Boarding in 24 M").font(.custom("Inter-SemiBold", fixedSize: 14)).foregroundStyle(.alertText)
             }
             .padding(.leading, 24)
             .frame(width: 200, height: 170, alignment: .leading)
-            .background(.charcoal, in: .rect(cornerRadius: 32))
+            .background(.surface, in: .rect(cornerRadius: 32))
             .offset(x: 40, y: 40)
 
             Image(.icShieldTick)
@@ -242,7 +242,7 @@ private struct NerdArt: View {
                     Image(.icPlane)
                         .resizable()
                         .frame(width: 72, height: 72)
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                 }
                 .offset(x: 50, y: 55)
 
@@ -254,19 +254,19 @@ private struct NerdArt: View {
     private func backdrop(_ text: String, x: CGFloat, y: CGFloat) -> some View {
         Text(text)
             .font(.custom("SpaceMono-Bold", fixedSize: 143))
-            .foregroundStyle(.pureWhite.opacity(0.07))
+            .foregroundStyle(.textPrimary.opacity(0.07))
             .fixedSize()
             .offset(x: x, y: y)
     }
 
     private func chip(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.custom("Inter-SemiBold", fixedSize: 11)).foregroundStyle(.silverMist)
-            Text(value).font(.custom("SpaceMono-Bold", fixedSize: 18)).foregroundStyle(.pureWhite)
+            Text(label).font(.custom("Inter-SemiBold", fixedSize: 11)).foregroundStyle(.textSecondary)
+            Text(value).font(.custom("SpaceMono-Bold", fixedSize: 18)).foregroundStyle(.textPrimary)
         }
         .padding(.leading, 16)
         .frame(width: 140, height: 70, alignment: .leading)
-        .background(.charcoal, in: .rect(cornerRadius: 20))
+        .background(.surface, in: .rect(cornerRadius: 20))
     }
 }
 

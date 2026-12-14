@@ -23,7 +23,7 @@ final class HomeUITests: VueloUITestCase {
     func testAnAirportOnTheMapOpensItsWeather() {
         launch("locked", passes: "sample", flights: "sample")
         typePIN("123456")
-        app.buttons["More details"].tap()
+        app.buttons["pass-VL715"].tap()
         app.buttons["Nerd stats"].tap()
         let departure = app.buttons["Weather at LHR"]
         expect(departure)

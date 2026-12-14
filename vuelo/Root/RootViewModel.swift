@@ -10,6 +10,7 @@ final class RootViewModel {
 
     var stage: SessionStage { services.session.stage }
     var locale: Locale { services.language.locale }
+    var appearance: AppAppearance { services.appearance.chosen }
     var biometryKind: BiometryKind? { services.biometrics.available }
 
     /// What the reminders are made from. Nothing once signed out, so that they are taken back.

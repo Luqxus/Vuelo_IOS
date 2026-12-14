@@ -37,9 +37,9 @@ struct RootView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.midnightBlack)
-        .preferredColorScheme(.dark)
+        .background(.screenBackground)
         .environment(\.locale, viewModel.locale)
+        .onChange(of: viewModel.appearance, initial: true) { AppearanceSettings.apply(viewModel.appearance) }
         .animation(viewModel.stage == .locked ? nil : .smooth(duration: 0.35), value: viewModel.stage)
         .task { await viewModel.refreshAirports() }
         .onChange(of: viewModel.reminded, initial: true) { Task { await viewModel.updateReminders() } }

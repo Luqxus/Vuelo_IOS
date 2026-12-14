@@ -22,10 +22,10 @@ struct PINScreen<PanelContent: View>: View {
                 Spacer(minLength: 8)
                 LocalizedText(title)
                     .font(.mono(24, relativeTo: .title2))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                 LocalizedText(subtitle)
                     .font(.inter(14, relativeTo: .subheadline))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .monospacedDigit()
                     .padding(.top, 4)
                 PINDots(filled: filled, length: length)
@@ -43,7 +43,7 @@ struct PINScreen<PanelContent: View>: View {
             // Without the wordmark's row nothing else is full width, and the column would sit at the left.
             .frame(maxWidth: .infinity)
         }
-        .background(.midnightBlack)
+        .background(.screenBackground)
         .wordmarkBesideBack(!showsBrand)
         .onChange(of: message) { _, message in
             if let message { AccessibilityNotification.Announcement(message.string(in: locale)).post() }
@@ -85,7 +85,7 @@ struct PINDots: View {
             HStack(spacing: 16) {
                 ForEach(0..<length, id: \.self) { index in
                     Circle()
-                        .fill(index < filled ? Color.sunshine : .slateBlueGray)
+                        .fill(index < filled ? Color.accentText : .hairline)
                         .frame(width: 16, height: 16)
                         .glassEffect(.clear, in: .circle)
                 }
@@ -145,10 +145,10 @@ struct Keypad: View {
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .font(.custom("SpaceMono-Bold", fixedSize: 22))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .frame(width: size, height: size)
                 // Clear glass over a solid fill: tinted glass darkens the colour.
-                .background(configuration.isPressed ? Color.slateBlueGray : .charcoal, in: .circle)
+                .background(configuration.isPressed ? Color.hairline : .surface, in: .circle)
                 .contentShape(.circle)
                 .glassEffect(.clear.interactive(), in: .circle)
         }

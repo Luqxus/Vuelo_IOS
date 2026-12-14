@@ -5,7 +5,7 @@ struct Wordmark: View {
     var body: some View {
         Text("VUELO")
             .font(.mono(20))
-            .foregroundStyle(.sunshine)
+            .foregroundStyle(.accentText)
     }
 }
 

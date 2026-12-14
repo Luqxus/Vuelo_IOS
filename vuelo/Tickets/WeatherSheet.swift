@@ -26,7 +26,6 @@ struct WeatherSheet: View {
         }
         // The system's own sheet: its glass, corners and heights.
         .presentationDetents([.medium, .large])
-        .preferredColorScheme(.dark)
     }
 
     private var content: some View {
@@ -34,7 +33,7 @@ struct WeatherSheet: View {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: spot.airport.name)
                     .font(.mono(18, relativeTo: .headline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 switch spot.report {
                 case .known(let weather): report(weather)
@@ -44,7 +43,7 @@ struct WeatherSheet: View {
                 if !spot.week.isEmpty { outlook }
                 Link("Weather data by Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
                     .font(.inter(12))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 44)
                     .padding(.top, 8)
             }
@@ -59,23 +58,19 @@ struct WeatherSheet: View {
         HStack {
             Text(verbatim: degrees(weather.temperature))
                 .font(.mono(48, relativeTo: .largeTitle))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
             Spacer()
-            Image(systemName: weather.symbol)
-                .symbolRenderingMode(.multicolor)
-                .resizable()
+            WeatherIcon(symbol: weather.symbol) { $0.resizable() }
                 .scaledToFit()
-                .foregroundStyle(.pureWhite)
                 .frame(width: 40, height: 40)
-                .accessibilityHidden(true)
         }
         .padding(.top, 20)
         Text(weather.summary)
             .font(.inter(15, relativeTo: .subheadline))
-            .foregroundStyle(.pureWhite)
+            .foregroundStyle(.textPrimary)
         Text("Feels like \(degrees(weather.feelsLike))")
             .font(.inter(12, relativeTo: .caption))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .padding(.top, 6)
         LazyVGrid(columns: [GridItem(spacing: 12), GridItem(spacing: 12)], spacing: 12) {
             tile("WIND", weather.windSpeed.rounded() == 0 ? Text("Calm")
@@ -87,7 +82,7 @@ struct WeatherSheet: View {
         .padding(.top, 20)
         Text(caption(weather))
             .font(.monoRegular(11))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .padding(.top, 20)
     }
 
@@ -95,24 +90,21 @@ struct WeatherSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("NEXT 7 DAYS")
                 .font(.monoRegular(10))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, 4)
             ForEach(spot.week) { day in
                 HStack {
                     Text(verbatim: weekday(day.date))
                         .font(.inter(15, relativeTo: .subheadline))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: day.symbol)
-                        .symbolRenderingMode(.multicolor)
+                    WeatherIcon(symbol: day.symbol)
                         .font(.title3)
-                        .foregroundStyle(.pureWhite)
                         .frame(width: 44)
-                        .accessibilityHidden(true)
                     Text(verbatim: "\(degrees(day.low))  /  \(degrees(day.high))")
                         .font(.mono(14))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
                 .frame(minHeight: 40)
@@ -147,10 +139,10 @@ struct WeatherSheet: View {
 
     private func tile(_ label: LocalizedStringKey, _ value: Text) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.monoRegular(10)).foregroundStyle(.silverMist)
+            Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)
             value
                 .font(.mono(18))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -163,8 +155,48 @@ struct WeatherSheet: View {
     private func message(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.inter(14, relativeTo: .subheadline))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .padding(.top, 24)
+    }
+}
+
+/// A weather symbol in colour. The system's own colours draw clouds white, which a light
+/// sheet swallows, so light mode colours the parts itself.
+private struct WeatherIcon: View {
+    let symbol: String
+    var shaped: (Image) -> Image = { $0 }
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        let image = shaped(Image(systemName: symbol))
+        Group {
+            if colorScheme == .dark {
+                image.symbolRenderingMode(.multicolor).foregroundStyle(.textPrimary)
+            } else {
+                let parts = colors
+                image.symbolRenderingMode(.palette).foregroundStyle(parts.0, parts.1, parts.2)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    /// In the order the symbol layers them.
+    private var colors: (Color, Color, Color) {
+        let cloud = Color(red: 0.56, green: 0.60, blue: 0.66)
+        let sun = Color(red: 0.95, green: 0.65, blue: 0)
+        let moon = Color(red: 0.36, green: 0.42, blue: 0.75)
+        let rain = Color(red: 0.18, green: 0.49, blue: 0.88)
+        return switch symbol {
+        case "sun.max.fill": (sun, sun, sun)
+        case "moon.stars.fill": (moon, sun, sun)
+        case "cloud.sun.fill": (cloud, sun, sun)
+        case "cloud.moon.fill": (cloud, moon, moon)
+        case "cloud.sun.rain.fill": (cloud, sun, rain)
+        case "cloud.moon.rain.fill": (cloud, moon, rain)
+        case "cloud.fill", "cloud.fog.fill": (cloud, cloud, cloud)
+        case "questionmark": (cloud, cloud, cloud)
+        default: (cloud, rain, rain)
+        }
     }
 }
 

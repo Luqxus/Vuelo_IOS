@@ -22,6 +22,7 @@ final class SettingsViewModel {
     /// Nil when this device has neither Face ID nor Touch ID set up.
     var biometryKind: BiometryKind? { services.biometrics.available }
     var language: LanguageSettings { services.language }
+    var appearance: AppearanceSettings { services.appearance }
     var email: String { services.account.details?.email ?? "" }
     var initials: String { services.account.initials }
 

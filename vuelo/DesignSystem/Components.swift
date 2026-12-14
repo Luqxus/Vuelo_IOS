@@ -64,7 +64,7 @@ struct InputField: View {
             VStack(alignment: .leading, spacing: 4) {
                 Text(label)
                     .font(.inter(11, relativeTo: .caption2))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .accessibilityHidden(true)
                 Group {
                     if isSecure {
@@ -77,15 +77,15 @@ struct InputField: View {
                 .accessibilityLabel(label)
                 .textFieldStyle(.plain)
                 .font(.inter(16))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .focused($focused)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(.charcoal, in: .rect(cornerRadius: 12))
+            .background(.surface, in: .rect(cornerRadius: 12))
             .overlay {
                 RoundedRectangle(cornerRadius: 12)
-                    .strokeBorder(error != nil ? Color.coral : focused ? Color.sunshine : .clear, lineWidth: 1)
+                    .strokeBorder(error != nil ? Color.coral : focused ? Color.accentText : .clear, lineWidth: 1)
             }
             .contentShape(.rect)
             .onTapGesture { focused = true }
@@ -93,7 +93,7 @@ struct InputField: View {
             if let error {
                 LocalizedText(error)
                     .font(.inter(12, relativeTo: .caption))
-                    .foregroundStyle(.coral)
+                    .foregroundStyle(.alertText)
             }
         }
     }
@@ -177,13 +177,13 @@ struct OrDivider: View {
     var body: some View {
         HStack(spacing: 19) {
             line
-            Text("or").font(.inter(13, relativeTo: .footnote)).foregroundStyle(.silverMist)
+            Text("or").font(.inter(13, relativeTo: .footnote)).foregroundStyle(.textSecondary)
             line
         }
     }
 
     private var line: some View {
-        Rectangle().fill(.charcoal).frame(height: 1)
+        Rectangle().fill(.hairline).frame(height: 1)
     }
 }
 
@@ -197,7 +197,7 @@ struct BottomPanel<Content: View>: View {
             .frame(maxWidth: .infinity)
             .background {
                 UnevenRoundedRectangle(topLeadingRadius: cornerRadius, topTrailingRadius: cornerRadius)
-                    .fill(.charcoal)
+                    .fill(.surface)
                     .ignoresSafeArea(edges: .bottom)
             }
     }

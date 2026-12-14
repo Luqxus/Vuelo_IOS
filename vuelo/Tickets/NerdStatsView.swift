@@ -25,12 +25,12 @@ struct NerdStatsView: View {
                 } else if let message = viewModel.message {
                     Text(message)
                         .font(.inter(14, relativeTo: .subheadline))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
                         .padding(.top, 120)
                 } else {
-                    ProgressView().tint(.pureWhite).frame(maxWidth: .infinity).padding(.top, 120)
+                    ProgressView().tint(.textPrimary).frame(maxWidth: .infinity).padding(.top, 120)
                 }
             }
             .padding(24)
@@ -49,7 +49,7 @@ struct NerdStatsView: View {
             ToolbarItem(placement: .principal) {
                 Text("NERD STATS")
                     .font(.mono(15, relativeTo: .headline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
         }
@@ -62,7 +62,7 @@ struct NerdStatsView: View {
         HStack {
             Text(verbatim: "\(pass.fromCode) → \(pass.toCode)")
                 .font(.mono(24, relativeTo: .title2))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
             Spacer()
             if let status = viewModel.status {
                 Text(name(status.state))
@@ -76,7 +76,7 @@ struct NerdStatsView: View {
         if status.positions.isEmpty {
             Text("Live position appears once the flight takes off.")
                 .font(.inter(14, relativeTo: .subheadline))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
         }
         if status.state == .enroute, let progress = status.progress {
             progressBar(progress, eta: status.eta)
@@ -98,25 +98,25 @@ struct NerdStatsView: View {
         if status.positions.count > 1 {
             card("ALTITUDE PROFILE") {
                 AltitudeProfile(heights: status.positions.map(\.altitude))
-                    .stroke(.sunshine, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
+                    .stroke(.accentText, style: StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .frame(height: 64)
                     .accessibilityHidden(true)
             }
         }
         if status.aircraft != nil || status.tail != nil {
             card("AIRCRAFT") {
-                Text(verbatim: status.aircraft ?? "–").font(.mono(18)).foregroundStyle(.pureWhite)
+                Text(verbatim: status.aircraft ?? "–").font(.mono(18)).foregroundStyle(.textPrimary)
                 HStack(spacing: 12) {
                     if let tail = status.tail { Text("Tail \(tail)") }
                     if !pass.seat.isEmpty { Text("Seat \(pass.seat)") }
                 }
                 .font(.inter(13))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
             }
         }
         Text("Flight data from FlightAware")
             .font(.inter(12))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .frame(maxWidth: .infinity)
     }
 
@@ -139,14 +139,13 @@ struct NerdStatsView: View {
                 Annotation(pass.flightNumber, coordinate: route[route.count - 1]) {
                     Image(.icPlane)
                         .renderingMode(.template)
-                        .foregroundStyle(.sunshine)
+                        .foregroundStyle(.accentText)
                         // The drawing points east; headings count from north.
                         .rotationEffect(.degrees(Double((last.heading ?? 90) - 90)))
                 }
             }
         }
         .mapStyle(.standard(elevation: .flat, pointsOfInterest: .excludingAll))
-        .environment(\.colorScheme, .dark)
         .frame(height: 300)
         .clipShape(.rect(cornerRadius: 20))
     }
@@ -169,7 +168,7 @@ struct NerdStatsView: View {
 
     private func progressBar(_ progress: Int, eta: Date?) -> some View {
         VStack(spacing: 8) {
-            ProgressView(value: Double(min(max(progress, 0), 100)), total: 100).tint(.sunshine)
+            ProgressView(value: Double(min(max(progress, 0), 100)), total: 100).tint(.accentText)
             HStack {
                 Text("\(progress)% flown")
                 Spacer()
@@ -179,7 +178,7 @@ struct NerdStatsView: View {
                 }
             }
             .font(.monoRegular(11))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
         }
     }
 
@@ -187,7 +186,7 @@ struct NerdStatsView: View {
         card(label) {
             Text(verbatim: value)
                 .font(.mono(20))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -196,7 +195,7 @@ struct NerdStatsView: View {
 
     private func card(_ label: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(label).font(.monoRegular(10)).foregroundStyle(.silverMist)
+            Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)

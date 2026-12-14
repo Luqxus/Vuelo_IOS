@@ -15,10 +15,10 @@ struct ChangePINView: View {
             VStack(spacing: 0) {
                 (viewModel.confirming ? Text("Confirm your new PIN") : Text("Enter your new PIN"))
                     .font(.mono(20, relativeTo: .title3))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                 LocalizedText(viewModel.errorMessage ?? "6 digits")
                     .font(.inter(14, relativeTo: .subheadline))
-                    .foregroundStyle(viewModel.errorMessage == nil ? .silverMist : .coral)
+                    .foregroundStyle(viewModel.errorMessage == nil ? .textSecondary : .alertText)
                     .padding(.top, 12)
                 PINDots(filled: viewModel.entry.count, length: viewModel.length)
                     .padding(.top, 28)

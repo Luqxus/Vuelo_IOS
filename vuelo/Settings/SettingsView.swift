@@ -6,7 +6,7 @@ struct SettingsView: View {
     @Environment(\.dismiss) private var dismiss
 
     enum Route: Identifiable {
-        case language, changePIN, resetPIN, privacy, terms, account
+        case language, appearance, changePIN, resetPIN, privacy, terms, account
         var id: Self { self }
     }
 
@@ -22,28 +22,31 @@ struct SettingsView: View {
                 legal
                 account
             }
+            .boardSheetBackground()
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                 }
             }
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
         .presentationDetents([.large])
-        .preferredColorScheme(.dark)
         .sheet(item: $shown) { route in
             ClosableSheet { destination(route) }
         }
     }
 
-    /// Appearance and notifications are not built yet, so they say so and can't be tapped.
+    /// Notifications are not built yet, so they say so and can't be tapped.
     private var preferences: some View {
         SettingsSection(title: "Preferences", dot: .coral) {
             Button { shown = .language } label: {
                 SettingsRow(title: Text("Language"), subtitle: languageName) { Chevron() }
             }
             .buttonStyle(.plain)
-            SettingsRow(title: "Appearance", subtitle: "Dark only for now")
+            Button { shown = .appearance } label: {
+                SettingsRow(title: Text("Appearance"), subtitle: Text(viewModel.appearance.chosen.name)) { Chevron() }
+            }
+            .buttonStyle(.plain)
             SettingsRow(title: "Notifications", subtitle: "Flight alerts are coming soon")
         }
     }
@@ -62,10 +65,10 @@ struct SettingsView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text("\(kind.name) unlock")
                             .font(.mono(14, relativeTo: .subheadline))
-                            .foregroundStyle(.pureWhite)
+                            .foregroundStyle(.textPrimary)
                         Text("Unlock the app with \(kind.name).")
                             .font(.inter(11, relativeTo: .caption2))
-                            .foregroundStyle(.silverMist)
+                            .foregroundStyle(.textSecondary)
                     }
                     Spacer(minLength: 0)
                 }
@@ -88,8 +91,8 @@ struct SettingsView: View {
     private var account: some View {
         SettingsSection(title: "Account") {
             link(.account, "Account", "Your details.")
-            Button { viewModel.isConfirmingLogOut = true } label: {
-                SettingsRow(title: "Log out")
+            Button(role: .destructive) { viewModel.isConfirmingLogOut = true } label: {
+                SettingsRow(title: "Log out").destructive()
             }
             .buttonStyle(.plain)
             .disabled(viewModel.isLoggingOut)
@@ -114,6 +117,7 @@ struct SettingsView: View {
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .language: LanguageView(settings: viewModel.language)
+        case .appearance: AppearanceView(settings: viewModel.appearance)
         case .changePIN: ChangePINView(viewModel: viewModel.changePIN())
         case .resetPIN: ResetPINView(onContinue: viewModel.resetPIN)
         case .privacy: LegalPage.privacy

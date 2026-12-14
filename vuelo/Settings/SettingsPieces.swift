@@ -5,6 +5,7 @@ struct SettingsSection<Rows: View>: View {
     let title: LocalizedStringKey?
     var dot: Color = .sunshine
     @ViewBuilder let rows: Rows
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -14,7 +15,7 @@ struct SettingsSection<Rows: View>: View {
                     Text(title)
                         .textCase(.uppercase)
                         .font(.monoRegular(10, relativeTo: .caption2))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .accessibilityAddTraits(.isHeader)
                 }
                 .padding(.leading, 22)
@@ -23,13 +24,14 @@ struct SettingsSection<Rows: View>: View {
                 Group(subviews: rows) { subviews in
                     ForEach(subviews) { row in
                         if row.id != subviews.first?.id {
-                            Rectangle().fill(.slateBlueGray).frame(height: 1).padding(.horizontal, 18)
+                            Divider().padding(.horizontal, 18)
                         }
                         row
                     }
                 }
             }
-            .background(.fill.tertiary, in: .rect(cornerRadius: 22))
+            .background(colorScheme == .light ? AnyShapeStyle(.surface) : AnyShapeStyle(.fill.tertiary),
+                        in: .rect(cornerRadius: 22))
         }
     }
 }
@@ -39,6 +41,7 @@ struct SettingsRow<Trailing: View>: View {
     let title: Text
     var subtitle: Text?
     @ViewBuilder var trailing: Trailing
+    private var titleColor = Color.textPrimary
 
     init(title: Text, subtitle: Text? = nil, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
@@ -50,16 +53,23 @@ struct SettingsRow<Trailing: View>: View {
         self.init(title: Text(title), subtitle: subtitle.map { Text($0) }, trailing: trailing)
     }
 
+    /// Titled in the system's red, for a row that ends or removes something.
+    func destructive() -> Self {
+        var row = self
+        row.titleColor = .red
+        return row
+    }
+
     var body: some View {
         HStack(spacing: 12) {
             VStack(alignment: .leading, spacing: 4) {
                 title
                     .font(.mono(14, relativeTo: .subheadline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(titleColor)
                 if let subtitle {
                     subtitle
                         .font(.inter(11, relativeTo: .caption2))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                 }
             }
             Spacer(minLength: 0)
@@ -82,7 +92,7 @@ struct Chevron: View {
     var body: some View {
         Image(systemName: "chevron.right")
             .font(.system(size: 13, weight: .semibold))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .accessibilityHidden(true)
     }
 }
@@ -96,7 +106,7 @@ struct BoardToggleStyle: ToggleStyle {
             HStack {
                 configuration.label
                 Capsule()
-                    .fill(configuration.isOn ? Color.sunshine : .slateBlueGray)
+                    .fill(configuration.isOn ? Color.sunshine : .hairline)
                     .frame(width: 51, height: 31)
                     .overlay(alignment: configuration.isOn ? .trailing : .leading) {
                         Circle()
@@ -132,7 +142,7 @@ struct SettingsScreen<Content: View>: View {
             ToolbarItem(placement: .principal) {
                 Text(title)
                     .font(.mono(15, relativeTo: .headline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
         }

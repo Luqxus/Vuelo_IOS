@@ -18,19 +18,26 @@ struct HomeView: View {
     private let markers: [Color] = [.sunshine, .lavender, .skyBlue, .silverMist, Color("Mint")]
 
     var body: some View {
-        home
-            .sheet(item: $viewModel.detailsPass) { pass in
-                ClosableSheet {
-                    PassDetailsView(viewModel: viewModel.detailsViewModel(for: pass))
+        NavigationStack {
+            home
+                .toolbar {
+                    TopBarActions(initials: viewModel.initials, onNotifications: viewModel.showNotifications,
+                                  onSettings: viewModel.showSettings)
                 }
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                #endif
+        }
+        .sheet(item: $viewModel.detailsPass) { pass in
+            ClosableSheet {
+                PassDetailsView(viewModel: viewModel.detailsViewModel(for: pass))
             }
-            .tint(.pureWhite)
+        }
+        .tint(.textPrimary)
     }
 
     private var home: some View {
         VStack(spacing: 0) {
-            header
-
             if viewModel.passes.isEmpty {
                 emptyState
             } else {
@@ -40,7 +47,7 @@ struct HomeView: View {
         .overlay(alignment: .bottomTrailing) { bottomBar.ignoresSafeArea(edges: .bottom) }
         // The cards have fixed heights, so larger text would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
-        .background(.midnightBlack)
+        .background(.screenBackground)
         .task { await viewModel.sync() }
         .task { await viewModel.loadAccount() }
         .sheet(isPresented: $viewModel.isShowingSettings) {
@@ -54,30 +61,18 @@ struct HomeView: View {
         }
     }
 
-    private var header: some View {
-        HStack {
-            Wordmark()
-            Spacer()
-            TopBarActions(initials: viewModel.initials, onNotifications: viewModel.showNotifications,
-                          onSettings: viewModel.showSettings)
-        }
-        .frame(minHeight: 60)
-        .padding(.leading, 24)
-        .padding(.trailing, 16)
-    }
-
     private var board: some View {
         VStack(spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
                 Text("DEPARTURES")
                     .font(.mono(22))
                     .tracking(0.88)
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer()
                 LocalizedText(viewModel.countText)
                     .font(.monoRegular(12))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .accessibilityIdentifier("passCount")
                     .accessibilityValue(viewModel.isBackedUp ? Text("backed up") : Text("on this phone"))
             }
@@ -138,7 +133,7 @@ struct HomeView: View {
                     .renderingMode(.template)
                     .resizable()
                     .frame(width: 88, height: 88)
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .rotationEffect(.degrees(-20))
                     .offset(x: -44, y: -53)
             }
@@ -147,12 +142,12 @@ struct HomeView: View {
 
             Text("YOUR BOARD IS CLEAR")
                 .font(.mono(22))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
             (viewModel.loadFailed
                  ? Text("We couldn't read your saved passes.")
                  : Text("Add a boarding pass before your next trip\nand it will be ready at the gate."))
                 .font(.inter(15))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 54)
@@ -167,7 +162,7 @@ struct HomeView: View {
                         Text("Add your first pass").font(.inter(14, semibold: true))
                         Image(.icArrowRight).renderingMode(.template)
                     }
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
                 }
             }
             Button(action: viewModel.addFlight) {

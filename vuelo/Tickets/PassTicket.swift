@@ -65,12 +65,12 @@ struct PassTicket: View {
 #Preview("Ticket", traits: .vuelo) {
     PassTicket(pass: Pass.samples()[0])
         .padding(24)
-        .background(.midnightBlack)
+        .background(.screenBackground)
 }
 
 #Preview("Expired ticket", traits: .vuelo) {
     PassTicket(pass: Pass.samples()[0], isExpired: true)
         .padding(24)
-        .background(.midnightBlack)
+        .background(.screenBackground)
 }
 #endif

@@ -18,7 +18,7 @@ struct SignUpView: View {
             .padding(.top, 8)
             Text("Your tickets will be waiting.")
                 .font(.inter(15, relativeTo: .subheadline))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .padding(.top, 20)
             VStack(spacing: 12) {
                 InputField(label: "Full name", prompt: Text("Your name"), text: $viewModel.name,
@@ -45,11 +45,11 @@ struct SignUpView: View {
             HStack(spacing: 6) {
                 Text("Already have an account?")
                     .font(.inter(13, relativeTo: .footnote))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                 Button("Sign in") { path.show(.signIn) }
                     .buttonStyle(.plain)
                     .font(.inter(13, semibold: true, relativeTo: .footnote))
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
             }
         }
     }

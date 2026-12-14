@@ -28,15 +28,15 @@ struct PromptScreen<Icon: View>: View {
                 VStack(spacing: 0) {
                     Text(title)
                         .font(.mono(24, relativeTo: .title2))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                     Text(message)
                         .font(.inter(15, relativeTo: .subheadline))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .padding(.top, 20)
                     if let note {
                         Text(note)
                             .font(.inter(12, relativeTo: .caption))
-                            .foregroundStyle(.silverMist)
+                            .foregroundStyle(.textSecondary)
                             .padding(.top, 20)
                     }
                     Button(primaryTitle, action: primaryAction)
@@ -46,7 +46,7 @@ struct PromptScreen<Icon: View>: View {
                     Button(secondaryTitle, action: secondaryAction)
                         .buttonStyle(.plain)
                         .font(.inter(15, semibold: true))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .frame(minHeight: 44)
                         .padding(.top, 10)
                 }
@@ -57,7 +57,7 @@ struct PromptScreen<Icon: View>: View {
                 .padding(.bottom, 12)
             }
         }
-        .background(.midnightBlack)
+        .background(.screenBackground)
         .wordmarkBesideBack(isPushed)
     }
 }

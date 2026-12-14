@@ -35,30 +35,13 @@ struct PassDetailsView: View {
                 if viewModel.deleteFailed {
                     Text("Couldn't delete this pass. Try again.")
                         .font(.inter(13))
-                        .foregroundStyle(.coral)
+                        .foregroundStyle(.alertText)
                 }
             }
             .padding(.horizontal, 24)
             .padding(.vertical, 12)
         }
-        .safeAreaInset(edge: .bottom) {
-            Button { viewModel.isSaving = true } label: {
-                HStack(spacing: 8) {
-                    Image(.icDownload).renderingMode(.template).resizable().frame(width: 18, height: 18)
-                    Text("Download")
-                }
-                .font(.mono(15, relativeTo: .headline))
-                .foregroundStyle(.sunshine)
-                .frame(maxWidth: .infinity)
-            }
-            // Apple's Liquid Glass button.
-            .buttonStyle(.glass)
-            .controlSize(.large)
-            .disabled(picture == nil)
-            .padding(.horizontal, 24)
-            .padding(.bottom, 8)
-        }
-        .background(.midnightBlack)
+        .background(.screenBackground)
         // The ticket has fixed columns, so larger text would be cut off.
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .toolbar {
@@ -67,7 +50,7 @@ struct PassDetailsView: View {
                     .font(.mono(15, relativeTo: .headline))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
             actions
@@ -102,16 +85,28 @@ struct PassDetailsView: View {
         #endif
     }
 
-    /// The system puts the two screens in one glass pill, and the menu on its own.
+    #if os(iOS)
+    private static let bottom = ToolbarItemPlacement.bottomBar
+    #else
+    private static let bottom = ToolbarItemPlacement.primaryAction
+    #endif
+
+    /// The system draws the glass: Download alone on the left, the two screens in one pill on
+    /// the right, and the menu up top.
     @ToolbarContentBuilder private var actions: some ToolbarContent {
-        ToolbarItemGroup(placement: .primaryAction) {
+        ToolbarItem(placement: Self.bottom) {
+            Button { viewModel.isSaving = true } label: { icon(.icDownload) }
+                .disabled(picture == nil)
+                .accessibilityLabel("Download")
+        }
+        ToolbarSpacer(.flexible, placement: Self.bottom)
+        ToolbarItemGroup(placement: Self.bottom) {
             Button { viewModel.screen = .flight } label: { icon(.icPlane) }
                 .accessibilityLabel("Flight details")
             Button { viewModel.screen = .stats } label: { icon(.icNerd) }
                 .accessibilityLabel("Nerd stats")
         }
         if !viewModel.isExpired {
-            ToolbarSpacer(.fixed, placement: .primaryAction)
             ToolbarItem(placement: .primaryAction) {
                 Menu {
                     if let picture {
@@ -140,8 +135,9 @@ struct PassDetailsView: View {
         let renderer = ImageRenderer(content: PassTicket(pass: pass, isExpired: viewModel.isExpired)
             .frame(width: 342)
             .padding(16)
-            .background(.midnightBlack)
-            .environment(\.locale, locale))
+            .background(.screenBackground)
+            .environment(\.locale, locale)
+            .environment(\.colorScheme, .dark))
         renderer.scale = 3
         #if os(iOS)
         return renderer.uiImage?.pngData().map(PassPicture.init)

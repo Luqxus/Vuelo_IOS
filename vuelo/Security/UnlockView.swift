@@ -16,7 +16,7 @@ struct UnlockView: View {
                     forgotPIN
                 }
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
         .task { await viewModel.runCountdown() }
         .task(id: scenePhase) {
             if scenePhase == .active { await viewModel.promptOnce() }
@@ -43,7 +43,7 @@ struct UnlockView: View {
             Button("Forgot PIN?") { viewModel.showsForgotPIN = true }
                 .buttonStyle(.plain)
                 .font(.inter(14, semibold: true, relativeTo: .subheadline))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .frame(minHeight: 44)
                 .padding(.top, 12)
         }

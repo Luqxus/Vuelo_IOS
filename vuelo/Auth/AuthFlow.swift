@@ -17,7 +17,7 @@ struct AuthFlow: View {
                     }
                 }
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
     }
 }
 

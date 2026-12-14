@@ -32,7 +32,7 @@ struct TearLine: View {
                 Spacer()
                 Circle().frame(width: 24, height: 24).offset(x: 12)
             }
-            .foregroundStyle(.midnightBlack)
+            .foregroundStyle(.screenBackground)
         }
         .frame(height: 24)
         .accessibilityHidden(true)
@@ -111,10 +111,10 @@ struct FlightButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.mono(14))
-            .foregroundStyle(outlined ? Color.sunshine : .midnightBlack)
+            .foregroundStyle(outlined ? Color.accentText : .midnightBlack)
             .frame(maxWidth: .infinity, minHeight: 54)
             .background(outlined ? Color.clear : .sunshine, in: .rect(cornerRadius: 18))
-            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.sunshine, lineWidth: 1) }
+            .overlay { RoundedRectangle(cornerRadius: 18).strokeBorder(.accentText, lineWidth: 1) }
             .contentShape(.rect)
             // Clear glass keeps the colours; an outlined button stays see-through.
             .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 18))

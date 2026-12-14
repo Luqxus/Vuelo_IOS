@@ -55,6 +55,6 @@ final class HomeUITests: VueloUITestCase {
         app.buttons["Add your first pass"].tap()
         expectText("Upload your boarding pass")
         app.buttons["Scan pass"].tap()
-        XCTAssertTrue(app.buttons["Upload a file instead"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["Scan barcode"].waitForExistence(timeout: 5))
     }
 }

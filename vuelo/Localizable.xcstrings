@@ -3345,24 +3345,24 @@
         }
       }
     },
-    "No camera to scan with. Upload a file instead." : {
+    "No camera to scan with. Go back to upload a file." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "No hay cámara para escanear. Sube un archivo."
+            "value" : "No hay cámara para escanear. Vuelve para subir un archivo."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Aucun appareil photo disponible. Importez un fichier."
+            "value" : "Aucun appareil photo disponible. Revenez en arrière pour importer un fichier."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Não há câmera para escanear. Envie um arquivo."
+            "value" : "Não há câmera para escanear. Volte para enviar um arquivo."
           }
         }
       }
@@ -3852,28 +3852,6 @@
         }
       }
     },
-    "Read on this device." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Se lee en este dispositivo."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lu sur cet appareil."
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Lido neste aparelho."
-          }
-        }
-      }
-    },
     "Refundable" : {
       "localizations" : {
         "es" : {
@@ -3958,6 +3936,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ESCANEIE NO PORTÃO"
+          }
+        }
+      }
+    },
+    "Scan barcode" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear código de barras"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Scanner le code-barres"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Escanear código de barras"
           }
         }
       }
@@ -5058,28 +5058,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Desbloquear com %@"
-          }
-        }
-      }
-    },
-    "Upload a file instead" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mejor subir un archivo"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Importer un fichier"
-          }
-        },
-        "pt-BR" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Enviar um arquivo"
           }
         }
       }

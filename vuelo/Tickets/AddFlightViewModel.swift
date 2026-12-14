@@ -4,10 +4,12 @@ import Observation
 @Observable
 final class AddFlightViewModel {
     enum Step: Equatable {
-        case start, scanning, details, noPass
+        case start, details, noPass
     }
 
     private(set) var step = Step.start
+    /// The camera is up, in its own sheet.
+    var isScanning = false
     private(set) var isReading = false
     /// The pass being checked; times are filled in from the fields below when saved.
     var draft: Pass?
@@ -43,10 +45,12 @@ final class AddFlightViewModel {
         self.onSave = onSave
     }
 
-    func scan() { step = .scanning }
+    func scan() { isScanning = true }
     func back() { step = .start }
 
     func read(file: Data?) async {
+        // The progress spinner is under the camera sheet.
+        isScanning = false
         isReading = true
         let found = if let file { await reader.barcodes(in: file) } else { [String]() }
         isReading = false
@@ -55,6 +59,7 @@ final class AddFlightViewModel {
 
     /// Uses the first code that is a boarding pass.
     func read(codes: [String]) {
+        isScanning = false
         guard let (code, pass) = codes.lazy.compactMap({ code in Bcbp(code).map { (code, $0) } }).first else {
             step = .noPass
             return

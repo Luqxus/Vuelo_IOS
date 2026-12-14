@@ -13,7 +13,7 @@ struct WelcomeView: View {
         VStack(spacing: 0) {
             Text("VUELO")
                 .font(.mono(20, relativeTo: .title3))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
             Spacer(minLength: 24)
             Image(.globe)
                 .resizable()
@@ -24,10 +24,10 @@ struct WelcomeView: View {
             Group {
                 Text("Your gate, your seat,\nyour flight.")
                     .font(.mono(24, relativeTo: .title))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                 Text("Sign in or create an account to begin.")
                     .font(.inter(14, relativeTo: .subheadline))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                     .padding(.top, 6)
             }
             .multilineTextAlignment(.center)
@@ -44,7 +44,7 @@ struct WelcomeView: View {
         .padding(.top, 8)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.midnightBlack)
+        .background(.screenBackground)
     }
 }
 

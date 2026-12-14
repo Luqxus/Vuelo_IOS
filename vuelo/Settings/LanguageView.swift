@@ -21,7 +21,7 @@ struct LanguageView: View {
                 if selected {
                     Image(systemName: "checkmark")
                         .font(.system(size: 15, weight: .semibold))
-                        .foregroundStyle(.coral)
+                        .foregroundStyle(.alertText)
                         .accessibilityHidden(true)
                 }
             }

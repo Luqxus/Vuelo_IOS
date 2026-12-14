@@ -1,40 +1,40 @@
 import SwiftUI
 
-/// The glass capsule at the top of Home: notifications and the person's initials.
-struct TopBarActions: View {
+/// Home's top bar. The system draws the two actions in one Liquid Glass pill.
+struct TopBarActions: ToolbarContent {
     let initials: String
     /// Shows the coral dot.
     var hasUnread = false
     let onNotifications: () -> Void
     let onSettings: () -> Void
 
-    var body: some View {
-        HStack(spacing: 0) {
+    var body: some ToolbarContent {
+        ToolbarItem(placement: .navigation) {
+            Wordmark()
+                .fixedSize()
+                .padding(.leading, 8)
+        }
+        // The name is not a button, so it gets no glass.
+        .sharedBackgroundVisibility(.hidden)
+
+        ToolbarItemGroup(placement: .primaryAction) {
             Button(action: onNotifications) {
                 Circle()
-                    .strokeBorder(.pureWhite, lineWidth: 2)
+                    .strokeBorder(.textPrimary, lineWidth: 2)
                     .frame(width: 22, height: 22)
                     .overlay(alignment: .topTrailing) {
                         if hasUnread {
                             Circle().fill(.coral).frame(width: 8, height: 8).offset(x: 3, y: -3)
                         }
                     }
-                    .frame(width: 46, height: 44)
-                    .contentShape(.rect)
             }
             .accessibilityLabel("Notifications")
 
             Button(action: onSettings) {
-                Avatar(initials: initials, size: 34, font: .inter(12, semibold: true))
-                    .frame(width: 42, height: 44)
-                    .contentShape(.rect)
+                Avatar(initials: initials, size: 30, font: .inter(12, semibold: true))
             }
             .accessibilityLabel("Settings")
         }
-        .buttonStyle(.plain)
-        .padding(.leading, 2)
-        .padding(.trailing, 2)
-        .glassEffect(.regular.tint(.charcoal.opacity(0.48)).interactive(), in: .capsule)
     }
 }
 
@@ -61,10 +61,9 @@ struct Avatar: View {
 }
 
 #Preview("Top bar", traits: .vuelo) {
-    VStack(spacing: 20) {
-        TopBarActions(initials: "ST", onNotifications: {}, onSettings: {})
-        TopBarActions(initials: "", hasUnread: true, onNotifications: {}, onSettings: {})
+    NavigationStack {
+        Color.screenBackground
+            .ignoresSafeArea()
+            .toolbar { TopBarActions(initials: "ST", hasUnread: true, onNotifications: {}, onSettings: {}) }
     }
-    .padding()
-    .background(.midnightBlack)
 }

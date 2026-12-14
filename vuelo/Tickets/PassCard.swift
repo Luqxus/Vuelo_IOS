@@ -2,6 +2,7 @@ import SwiftUI
 
 /// One card of the stack. Closed it is a row of the departure board; open it shows the pass.
 struct PassCard: View {
+    @Environment(\.colorScheme) private var colorScheme
     let pass: Pass
     let day: String
     let marker: Color
@@ -10,28 +11,18 @@ struct PassCard: View {
     let onTap: () -> Void
     let onDetails: () -> Void
 
+    /// A closed card opens. An open one leads to its details, and its top row closes it.
     var body: some View {
-        Button(action: onTap) { card }
+        Button(action: isOpen ? onDetails : onTap) { card }
             .buttonStyle(.plain)
             .accessibilityIdentifier("pass-\(pass.flightNumber)")
-            // A button inside a button can't be tapped, so this one sits on top, where the card left room.
-            .overlayPreferenceValue(DetailsSlot.self) { slot in
-                if isOpen, let slot {
-                    GeometryReader { proxy in
-                        let frame = proxy[slot]
-                        Button("More details", action: onDetails)
-                            .buttonStyle(.plain)
-                            .font(.inter(12, semibold: true))
-                            .foregroundStyle(.coral)
-                            .padding(.horizontal, 24)
-                            .frame(height: frame.height)
-                            .contentShape(.capsule)
-                            .glassEffect(.regular.interactive(), in: .capsule)
-                            // On the white panel the glass is light, whatever the app's dark look.
-                            .environment(\.colorScheme, .light)
-                            .position(x: frame.midX, y: frame.midY)
-                    }
-                    .transition(.opacity)
+            .accessibilityHint(isOpen ? Text("More details") : Text(verbatim: ""))
+            // A button inside a button can't be tapped, so this one sits on top of the row.
+            .overlay(alignment: .top) {
+                if isOpen {
+                    Button(action: onTap) { Color.clear.frame(height: 60).contentShape(.rect) }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel("Close pass")
                 }
             }
     }
@@ -48,11 +39,11 @@ struct PassCard: View {
         }
         .frame(height: isOpen ? StackLayout.openHeight : StackLayout.closedHeight, alignment: .top)
         .frame(maxWidth: .infinity)
-        .background(.charcoal)
+        .background(.surface)
         .clipShape(shape)
         // Clear glass over the card's colour edges it, in place of a border.
         .glassEffect(.clear, in: shape)
-        .shadow(color: .black.opacity(0.35), radius: 5, y: -4)
+        .shadow(color: .black.opacity(colorScheme == .dark ? 0.35 : 0.1), radius: 5, y: -4)
         .contentShape(shape)
     }
 
@@ -68,23 +59,27 @@ struct PassCard: View {
                 .opacity(dimming)
             Text(PassFormat.time(pass.departure))
                 .font(.mono(14))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
                 .frame(width: 68, alignment: .leading)
                 .opacity(dimming)
             Text("\(pass.fromCode) → \(pass.toCode)")
                 .font(.mono(14))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .opacity(dimming)
             Spacer()
             if isExpired {
                 Text("EXPIRED")
                     .font(.monoRegular(11))
-                    .foregroundStyle(.coral)
+                    .foregroundStyle(.alertText)
                     .padding(.trailing, 8)
             }
             Text(day)
                 .font(.monoRegular(11))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
+            if isOpen {
+                Chevron()
+                    .padding(.leading, 8)
+            }
         }
         .padding(.leading, 14)
         .padding(.trailing, 16)
@@ -100,7 +95,7 @@ struct PassCard: View {
                     .renderingMode(.template)
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
                     .accessibilityHidden(true)
                 Spacer()
                 flaps(pass.toCode)
@@ -113,7 +108,7 @@ struct PassCard: View {
                 Text(pass.toCity)
             }
             .font(.inter(12))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .lineLimit(1)
             .padding(.top, 8)
 
@@ -148,10 +143,10 @@ struct PassCard: View {
             Text(label)
                 .font(.monoRegular(10))
                 .tracking(0.8)
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
             Text(value)
                 .font(.mono(18))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)
@@ -161,31 +156,16 @@ struct PassCard: View {
         VStack(spacing: 0) {
             PassBarcodeImage(message: pass.barcode)
                 .frame(maxWidth: .infinity)
-                .frame(height: 78)
+                .frame(height: 112)
                 .padding(.horizontal, 16)
-                .padding(.top, 28)
-            Spacer(minLength: 0)
             if pass.barcode.isEmpty {
                 Text("No barcode on this pass")
                     .font(.inter(12, semibold: true))
                     .foregroundStyle(.steelGray)
             }
-            Color.clear
-                .frame(height: 44)
-                .anchorPreference(key: DetailsSlot.self, value: .bounds) { $0 }
-                .padding(.bottom, 12)
         }
         .frame(height: 184)
         .background(.pureWhite, in: .rect(cornerRadius: 12))
-    }
-}
-
-/// Where the card leaves room for "More details".
-private struct DetailsSlot: PreferenceKey {
-    static let defaultValue: Anchor<CGRect>? = nil
-
-    static func reduce(value: inout Anchor<CGRect>?, nextValue: () -> Anchor<CGRect>?) {
-        value = value ?? nextValue()
     }
 }
 

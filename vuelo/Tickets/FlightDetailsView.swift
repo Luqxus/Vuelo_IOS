@@ -71,7 +71,7 @@ struct FlightDetailsView: View {
                     .renderingMode(.template)
                     .resizable()
                     .frame(width: 24, height: 24)
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
                     .accessibilityHidden(true)
                 Spacer()
                 flaps(pass.toCode)
@@ -84,7 +84,7 @@ struct FlightDetailsView: View {
                 Text(pass.toCity)
             }
             .font(.inter(13))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .lineLimit(1)
             .padding(.horizontal, 24)
             .padding(.top, 10)
@@ -105,7 +105,7 @@ struct FlightDetailsView: View {
             ToolbarItem(placement: .principal) {
                 Text(verbatim: pass.flightNumber)
                     .font(.mono(15, relativeTo: .headline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
             }
         }
@@ -150,13 +150,13 @@ struct FlightDetailsView: View {
                     Text("STATUS")
                 }
                 .font(.monoRegular(10))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 20)
                 TimelineView(.periodic(from: .now, by: 30)) { context in
                     VStack(spacing: 0) {
                         ForEach(FlightStep.steps(for: pass, live: viewModel.status, now: context.date)) { step in
-                            Rectangle().fill(.slateBlueGray).frame(height: 1)
+                            Rectangle().fill(.hairline).frame(height: 1)
                             row(step)
                         }
                     }
@@ -169,7 +169,7 @@ struct FlightDetailsView: View {
                     }
                 }
                 .font(.inter(12))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(24)
             }
@@ -183,11 +183,11 @@ struct FlightDetailsView: View {
         HStack {
             Text(PassFormat.time(step.time))
                 .font(.mono(14))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
                 .frame(width: 72, alignment: .leading)
             Text(name(step.kind))
                 .font(.inter(14, semibold: true))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
             Spacer()
             if let status = step.status { chip(status) }
         }
@@ -238,11 +238,11 @@ struct FlightDetailsView: View {
 
     private func fact(_ label: LocalizedStringKey, _ value: String, old: String? = nil) -> some View {
         VStack(spacing: 4) {
-            Text(label).font(.monoRegular(10)).foregroundStyle(.silverMist)
+            Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(value).font(.mono(32)).foregroundStyle(old == nil ? .sunshine : .coral)
+                Text(value).font(.mono(32)).foregroundStyle(old == nil ? .accentText : .alertText)
                 if let old {
-                    Text(old).font(.mono(13)).foregroundStyle(.silverMist).strikethrough()
+                    Text(old).font(.mono(13)).foregroundStyle(.textSecondary).strikethrough()
                 }
             }
         }

@@ -19,14 +19,14 @@ struct ScanPassView: View {
     var body: some View {
         VStack(spacing: 16) {
             ZStack {
-                RoundedRectangle(cornerRadius: 24).fill(.charcoal)
+                RoundedRectangle(cornerRadius: 24).fill(.surface)
                 camera
             }
             .clipShape(.rect(cornerRadius: 24))
             scanButton
             Text("Works with paper and on-screen passes")
                 .font(.inter(14))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
         }
         .padding(24)
         .task { allowed = await AVCaptureDevice.requestAccess(for: .video) }
@@ -76,7 +76,7 @@ struct ScanPassView: View {
             DataScanner(handle: handle, found: found)
             Text("Point at the barcode")
                 .font(.inter(16, semibold: true))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .shadow(radius: 4)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .padding(.bottom, 40)
@@ -93,7 +93,7 @@ struct ScanPassView: View {
              ? Text("Vuelo can't use the camera. Allow it in Settings, or upload a file.")
              : Text("No camera to scan with. Go back to upload a file."))
             .font(.inter(15))
-            .foregroundStyle(.silverMist)
+            .foregroundStyle(.textSecondary)
             .multilineTextAlignment(.center)
             .padding(32)
     }

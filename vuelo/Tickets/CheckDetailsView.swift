@@ -12,7 +12,7 @@ struct CheckDetailsView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("Pass read. Fill in what is marked in coral.")
                         .font(.inter(14))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .frame(maxWidth: .infinity)
                     ticket(pass.wrappedValue)
                         .padding(.vertical, 8)
@@ -102,7 +102,7 @@ struct CheckDetailsView: View {
     private func section(_ title: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 6, height: 6)
-            Text(title).font(.monoRegular(11)).foregroundStyle(.silverMist)
+            Text(title).font(.monoRegular(11)).foregroundStyle(.textSecondary)
         }
         .padding(.top, 10)
         .accessibilityAddTraits(.isHeader)
@@ -110,7 +110,7 @@ struct CheckDetailsView: View {
 
     private func box(_ label: LocalizedStringKey, required: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(label).font(.inter(11)).foregroundStyle(required ? Color.coral : .silverMist)
+            Text(label).font(.inter(11)).foregroundStyle(required ? Color.alertText : .silverMist)
             content()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -119,16 +119,16 @@ struct CheckDetailsView: View {
         .background(.fill.tertiary, in: .rect(cornerRadius: 16))
         .overlay {
             RoundedRectangle(cornerRadius: 16)
-                .strokeBorder(required ? Color.coral : .slateBlueGray, lineWidth: required ? 2 : 1)
+                .strokeBorder(required ? Color.coral : .hairline, lineWidth: required ? 2 : 1)
         }
     }
 
     private func textField(_ label: LocalizedStringKey, _ text: Binding<String>) -> some View {
         box(label) {
-            TextField(label, text: text, prompt: Text("Add").foregroundStyle(.silverMist))
+            TextField(label, text: text, prompt: Text("Add").foregroundStyle(.textSecondary))
                 .textFieldStyle(.plain)
                 .font(.inter(16))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .autocorrectionDisabled()
                 .accessibilityLabel(label)
         }
@@ -136,10 +136,10 @@ struct CheckDetailsView: View {
 
     private func timeField(_ label: LocalizedStringKey, _ text: Binding<String>, valid: Bool) -> some View {
         box(label, required: !valid) {
-            TextField(label, text: text, prompt: Text("HH:MM").foregroundStyle(.silverMist))
+            TextField(label, text: text, prompt: Text("HH:MM").foregroundStyle(.textSecondary))
                 .textFieldStyle(.plain)
                 .font(.inter(16))
-                .foregroundStyle(.pureWhite)
+                .foregroundStyle(.textPrimary)
                 .accessibilityLabel(label)
                 #if os(iOS)
                 .keyboardType(.numberPad)
@@ -150,17 +150,17 @@ struct CheckDetailsView: View {
     private func options(_ pass: Binding<Pass>) -> some View {
         VStack(spacing: 18) {
             HStack {
-                Text("Seat class").font(.mono(14)).foregroundStyle(.pureWhite)
+                Text("Seat class").font(.mono(14)).foregroundStyle(.textPrimary)
                 Spacer()
                 Picker("Seat class", selection: pass.seatClass) {
                     ForEach(SeatClass.all, id: \.self) { Text(LocalizedStringKey($0)).tag($0) }
                 }
                 .labelsHidden()
-                .tint(.silverMist)
+                .tint(.textSecondary)
             }
             Toggle(isOn: pass.refundable) {
-                Text("Refundable").font(.mono(14)).foregroundStyle(.pureWhite)
-                Text("Not shown on your pass").font(.inter(12)).foregroundStyle(.silverMist)
+                Text("Refundable").font(.mono(14)).foregroundStyle(.textPrimary)
+                Text("Not shown on your pass").font(.inter(12)).foregroundStyle(.textSecondary)
             }
         }
         .padding(14)
@@ -169,7 +169,7 @@ struct CheckDetailsView: View {
     }
 
     private func message(_ text: LocalizedStringKey) -> some View {
-        Text(text).font(.inter(13)).foregroundStyle(.coral)
+        Text(text).font(.inter(13)).foregroundStyle(.alertText)
     }
 
     /// An empty field means "not known".

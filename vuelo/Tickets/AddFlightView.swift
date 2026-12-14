@@ -31,12 +31,13 @@ struct AddFlightView: View {
             .safeAreaInset(edge: .bottom, alignment: .trailing) {
                 if viewModel.step == .start || viewModel.step == .noPass { passActions }
             }
+            .boardSheetBackground()
             // The same top bar as the settings screens.
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(title)
                         .font(.mono(15, relativeTo: .headline))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .cancellationAction) {
@@ -51,7 +52,7 @@ struct AddFlightView: View {
                         Button(action: viewModel.scan) {
                             Image(.icScan).renderingMode(.template).resizable().scaledToFit()
                                 .frame(width: 22, height: 22)
-                                .foregroundStyle(.sunshine)
+                                .foregroundStyle(.accentText)
                         }
                         .accessibilityLabel("Scan again")
                     }
@@ -61,11 +62,10 @@ struct AddFlightView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
         .sheet(isPresented: $viewModel.isScanning) { scanner }
         // Half height would squash the ticket and hide what to do.
         .presentationDetents([.large])
-        .preferredColorScheme(.dark)
         .overlay { if viewModel.isReading { ProgressView().controlSize(.large) } }
         .photosPicker(isPresented: $picksPhoto, selection: $photo, matching: .images)
         .onChange(of: photo) { _, item in
@@ -90,7 +90,7 @@ struct AddFlightView: View {
                     ToolbarItem(placement: .principal) {
                         Text("Scan pass")
                             .font(.mono(15, relativeTo: .headline))
-                            .foregroundStyle(.pureWhite)
+                            .foregroundStyle(.textPrimary)
                             .accessibilityAddTraits(.isHeader)
                     }
                 }
@@ -129,10 +129,10 @@ struct AddFlightView: View {
                     blankTicket.padding(.bottom, 20)
                     Text("Upload your boarding pass")
                         .font(.mono(18))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                     Text("A screenshot, photo or PDF that shows the barcode")
                         .font(.inter(14))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                 }
                 .multilineTextAlignment(.center)
                 .padding(24)
@@ -150,7 +150,7 @@ struct AddFlightView: View {
                 .accessibilityLabel(again ? "Rescan pass" : "Scan pass")
         }
         .buttonStyle(.plain)
-        .foregroundStyle(.pureWhite)
+        .foregroundStyle(.textPrimary)
         .padding(.horizontal, 8)
         .glassEffect(.regular.interactive(), in: .capsule)
         .padding(.trailing, 24)
@@ -224,7 +224,7 @@ struct AddFlightView: View {
             flaps("PASS", tone: .coralInk)
             Text("We could not read a boarding pass barcode. Make sure the whole barcode is visible and sharp.")
                 .font(.inter(16))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 40)
                 .padding(.top, 34)

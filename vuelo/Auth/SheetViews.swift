@@ -26,7 +26,7 @@ private struct SheetScreen<Content: View>: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
         .presentationDetents(detents)
     }
 }
@@ -55,11 +55,11 @@ struct ForgotPasswordView: View {
                         .accessibilityHidden(true)
                     Text("Check your email")
                         .font(.mono(24, relativeTo: .title2))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .padding(.top, 32)
                     Text("If an account exists for that address, a reset link is on its way.")
                         .font(.inter(14, relativeTo: .subheadline))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                         .padding(.top, 8)
                     Button("Back to sign in") { dismiss() }
                         .buttonStyle(.primaryAction)
@@ -70,7 +70,7 @@ struct ForgotPasswordView: View {
                 VStack(alignment: .leading, spacing: 20) {
                     Text("Enter your email and we will send you a link to set a new password.")
                         .font(.inter(14, relativeTo: .subheadline))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                     InputField(label: "Email", prompt: Text(verbatim: "you@example.com"), text: $viewModel.email,
                                error: viewModel.emailError)
                         .emailInput()
@@ -98,10 +98,10 @@ struct TermsView: View {
 
     private func section(_ title: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text(title).font(.mono(13, relativeTo: .headline)).foregroundStyle(.pureWhite)
+            Text(title).font(.mono(13, relativeTo: .headline)).foregroundStyle(.textPrimary)
             ForEach(0..<8, id: \.self) { line in
                 Capsule()
-                    .fill(.slateBlueGray)
+                    .fill(.hairline)
                     .frame(maxWidth: line == 7 ? 210 : .infinity)
                     .frame(height: 8)
             }

@@ -15,7 +15,7 @@ struct PINSetupView: View {
                     step(confirming: true)
                 }
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
     }
 
     /// Going back from the second screen starts over.
@@ -39,7 +39,7 @@ struct PINSetupView: View {
             Keypad(keySize: keySize, onDigit: viewModel.append, onDelete: viewModel.deleteLast)
             Text("Choose 6 digits. This step is required.")
                 .font(.inter(13, relativeTo: .footnote))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .padding(.top, 24)
                 .opacity(confirming ? 0 : 1)
         }

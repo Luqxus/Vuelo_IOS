@@ -18,7 +18,7 @@ struct SignInView: View {
             .padding(.top, 8)
             Text("Sign in to see your next flight.")
                 .font(.inter(15, relativeTo: .subheadline))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
                 .padding(.top, 20)
             VStack(spacing: 12) {
                 InputField(label: "Email", prompt: Text(verbatim: "you@example.com"), text: $viewModel.email,
@@ -32,7 +32,7 @@ struct SignInView: View {
             Button("Forgot password?") { viewModel.showsReset = true }
                 .buttonStyle(.plain)
                 .font(.inter(13, semibold: true, relativeTo: .footnote))
-                .foregroundStyle(.sunshine)
+                .foregroundStyle(.accentText)
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .trailing)
             VStack(spacing: 16) {
                 FormError(message: viewModel.errorMessage)
@@ -45,11 +45,11 @@ struct SignInView: View {
             HStack(spacing: 6) {
                 Text("New here?")
                     .font(.inter(13, relativeTo: .footnote))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
                 Button("Create an account") { path.show(.signUp) }
                     .buttonStyle(.plain)
                     .font(.inter(13, semibold: true, relativeTo: .footnote))
-                    .foregroundStyle(.sunshine)
+                    .foregroundStyle(.accentText)
             }
         }
         .sheet(isPresented: $viewModel.showsReset) {

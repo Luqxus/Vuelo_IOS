@@ -21,7 +21,7 @@ struct AccountView: View {
                 if let message = viewModel.saveMessage {
                     LocalizedText(message)
                         .font(.inter(12, relativeTo: .caption))
-                        .foregroundStyle(.silverMist)
+                        .foregroundStyle(.textSecondary)
                 }
             }
 

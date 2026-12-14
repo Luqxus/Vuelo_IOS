@@ -8,7 +8,7 @@ struct ResetPINView: View {
         SettingsScreen(title: "Reset PIN") {
             Text("Sign in again to confirm it is you. Then you can set a new PIN.")
                 .font(.inter(14, relativeTo: .subheadline))
-                .foregroundStyle(.silverMist)
+                .foregroundStyle(.textSecondary)
             Button("Sign in and continue", action: onContinue)
                 .buttonStyle(.primaryAction)
         }

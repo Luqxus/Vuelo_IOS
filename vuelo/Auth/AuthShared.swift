@@ -89,7 +89,7 @@ struct FormError: View {
         if let message {
             LocalizedText(message)
                 .font(.inter(13, relativeTo: .footnote))
-                .foregroundStyle(.coral)
+                .foregroundStyle(.alertText)
                 .frame(maxWidth: .infinity)
         }
     }
@@ -115,6 +115,6 @@ struct AuthScreen<Content: View, Footer: View>: View {
             .scrollBounceBehavior(.basedOnSize)
             .scrollDismissesKeyboard(.interactively)
         }
-        .background(.midnightBlack)
+        .background(.screenBackground)
     }
 }

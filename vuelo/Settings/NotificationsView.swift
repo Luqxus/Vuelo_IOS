@@ -9,17 +9,17 @@ struct NotificationsView: View {
             VStack(spacing: 8) {
                 Text("No notifications yet")
                     .font(.mono(18, relativeTo: .headline))
-                    .foregroundStyle(.pureWhite)
+                    .foregroundStyle(.textPrimary)
                 Text("Flight alerts are coming soon.")
                     .font(.inter(14, relativeTo: .subheadline))
-                    .foregroundStyle(.silverMist)
+                    .foregroundStyle(.textSecondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text("Notifications")
                         .font(.mono(15, relativeTo: .headline))
-                        .foregroundStyle(.pureWhite)
+                        .foregroundStyle(.textPrimary)
                         .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .cancellationAction) {
@@ -30,9 +30,8 @@ struct NotificationsView: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
         }
-        .tint(.pureWhite)
+        .tint(.textPrimary)
         .presentationDetents([.large])
-        .preferredColorScheme(.dark)
     }
 }
 

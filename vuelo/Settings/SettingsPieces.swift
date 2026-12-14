@@ -29,7 +29,7 @@ struct SettingsSection<Rows: View>: View {
                     }
                 }
             }
-            .background(.charcoal, in: .rect(cornerRadius: 22))
+            .background(.fill.tertiary, in: .rect(cornerRadius: 22))
         }
     }
 }
@@ -128,7 +128,6 @@ struct SettingsScreen<Content: View>: View {
             .padding(.bottom, 24)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(.midnightBlack)
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Text(title)

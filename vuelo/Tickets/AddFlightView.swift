@@ -29,7 +29,6 @@ struct AddFlightView: View {
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.midnightBlack)
             // The same top bar as the settings screens.
             .toolbar {
                 ToolbarItem(placement: .principal) {
@@ -39,8 +38,10 @@ struct AddFlightView: View {
                         .accessibilityAddTraits(.isHeader)
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Back", systemImage: "chevron.left") {
-                        if viewModel.step == .start { dismiss() } else { viewModel.back() }
+                    if viewModel.step == .start {
+                        Button(role: .close) { dismiss() }
+                    } else {
+                        Button("Back", systemImage: "chevron.left") { viewModel.back() }
                     }
                 }
                 if viewModel.step == .details {
@@ -59,8 +60,8 @@ struct AddFlightView: View {
             #endif
         }
         .tint(.pureWhite)
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.midnightBlack)
+        // Half height would squash the ticket and hide what to do.
+        .presentationDetents([.large])
         .preferredColorScheme(.dark)
         .overlay { if viewModel.isReading { ProgressView().controlSize(.large) } }
         .confirmationDialog("Upload pass", isPresented: $choosesSource) {

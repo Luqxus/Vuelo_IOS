@@ -178,9 +178,14 @@ struct HomeView: View {
                     .renderingMode(.template)
                     .foregroundStyle(.midnightBlack)
                     .frame(width: 64, height: 64)
+                    // Clear glass over the solid yellow, as on the number pad.
                     .background(.sunshine, in: .circle)
+                    .contentShape(.circle)
+                    .glassEffect(.clear.interactive(), in: .circle)
                     .shadow(color: .black.opacity(0.5), radius: 10, y: 8)
             }
+            // The glass gives its own press response.
+            .buttonStyle(.plain)
             .accessibilityLabel("Add flight")
         }
         .padding(.trailing, 24)

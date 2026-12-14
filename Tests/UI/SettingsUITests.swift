@@ -17,11 +17,13 @@ final class SettingsUITests: VueloUITestCase {
 
         app.buttons.containing(.staticText, identifier: "Account").firstMatch.tap()
         expect(app.textFields["Full name"])
-        app.navigationBars.buttons.firstMatch.tap()
+        // Settings' own close button is behind this one.
+        app.buttons.matching(identifier: "Close").allElementsBoundByIndex.last?.tap()
 
         app.buttons["Log out"].firstMatch.tap()
         expect(app.staticTexts["Log out of Vuelo?"])
-        app.buttons["confirmLogOut"].tap()
+        // The system dialog lists its button twice.
+        app.buttons["confirmLogOut"].firstMatch.tap()
         expect(app.buttons["Continue with email"])
     }
 
@@ -30,7 +32,7 @@ final class SettingsUITests: VueloUITestCase {
         app.buttons.containing(.staticText, identifier: "Language").firstMatch.tap()
         app.buttons["Español"].tap()
         expect(app.staticTexts["Idioma del sistema"])
-        app.navigationBars.buttons.firstMatch.tap()
+        app.swipeDown(velocity: .fast)
         expect(app.staticTexts["Ajustes"])
 
         app.terminate()

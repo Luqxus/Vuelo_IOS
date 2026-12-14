@@ -10,7 +10,10 @@ struct ActionButtonStyle: ButtonStyle {
             .font(.inter(15, semibold: true))
             .foregroundStyle(.midnightBlack)
             .frame(maxWidth: .infinity, minHeight: 52)
+            // Clear glass over a solid fill: tinted glass dulls the colour.
             .background(background, in: .rect(cornerRadius: 12))
+            .contentShape(.rect(cornerRadius: 12))
+            .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 12))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
 }

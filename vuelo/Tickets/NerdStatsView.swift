@@ -44,7 +44,6 @@ struct NerdStatsView: View {
             await viewModel.loadWeather()
         }
         .sheet(item: $shownWeather) { WeatherSheet(spot: $0) }
-        .background(.midnightBlack)
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
         .toolbar {
             ToolbarItem(placement: .principal) {
@@ -67,11 +66,8 @@ struct NerdStatsView: View {
             Spacer()
             if let status = viewModel.status {
                 Text(name(status.state))
-                    .font(.monoRegular(10))
-                    .foregroundStyle(status.state == .cancelled ? .coral : Color("Mint"))
-                    .padding(.horizontal, 16)
-                    .frame(height: 28)
-                    .overlay(Capsule().strokeBorder(status.state == .cancelled ? .coral : Color("Mint")))
+                    .font(.mono(11))
+                    .chip(status.state == .cancelled ? .coral : Color("Mint"))
             }
         }
     }
@@ -202,7 +198,7 @@ struct NerdStatsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.charcoal, in: .rect(cornerRadius: 12))
+        .background(.fill.tertiary, in: .rect(cornerRadius: 12))
     }
 
     private func name(_ state: FlightStatus.State) -> LocalizedStringKey {

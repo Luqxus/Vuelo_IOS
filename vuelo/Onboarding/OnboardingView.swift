@@ -88,7 +88,9 @@ struct OnboardingView: View {
                     .foregroundStyle(.midnightBlack)
                     .frame(maxWidth: .infinity, minHeight: 64)
                     .background(.sunshine, in: .rect(cornerRadius: 8))
+                    .glassEffect(.clear.interactive(), in: .rect(cornerRadius: 8))
             }
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         .accessibilityLabel(page == .nerd ? Text("Start") : Text("Next"))

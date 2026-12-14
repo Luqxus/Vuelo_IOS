@@ -2,6 +2,7 @@ import SwiftUI
 
 private struct SheetScreen<Content: View>: View {
     let title: LocalizedStringKey?
+    var detents: Set<PresentationDetent> = [.medium, .large]
     @ViewBuilder var content: Content
 
     @Environment(\.dismiss) private var dismiss
@@ -13,13 +14,12 @@ private struct SheetScreen<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(24)
             }
-            .background(.midnightBlack)
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     if let title { Text(title).font(.mono(15, relativeTo: .headline)) }
                 }
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close", systemImage: "chevron.left") { dismiss() }
+                    Button(role: .close) { dismiss() }
                 }
             }
             #if os(iOS) || os(visionOS)
@@ -27,8 +27,7 @@ private struct SheetScreen<Content: View>: View {
             #endif
         }
         .tint(.pureWhite)
-        .presentationDragIndicator(.visible)
-        .presentationBackground(.midnightBlack)
+        .presentationDetents(detents)
     }
 }
 
@@ -42,7 +41,8 @@ struct ForgotPasswordView: View {
     }
 
     var body: some View {
-        SheetScreen(title: viewModel.sent ? nil : "Forgot password") {
+        // Full height, so the keyboard doesn't move the button as it is tapped.
+        SheetScreen(title: viewModel.sent ? nil : "Forgot password", detents: [.large]) {
             if viewModel.sent {
                 VStack(spacing: 0) {
                     Image(.icShieldTick)

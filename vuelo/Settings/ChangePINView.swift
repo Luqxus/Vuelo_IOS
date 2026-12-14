@@ -22,7 +22,7 @@ struct ChangePINView: View {
                     .padding(.top, 12)
                 PINDots(filled: viewModel.entry.count, length: viewModel.length)
                     .padding(.top, 28)
-                Keypad(keyColor: .charcoal, onDigit: viewModel.append, onDelete: viewModel.deleteLast)
+                Keypad(onDigit: viewModel.append, onDelete: viewModel.deleteLast)
                     .padding(.top, 70)
             }
             .frame(maxWidth: .infinity)

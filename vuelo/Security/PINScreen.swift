@@ -34,14 +34,14 @@ struct PINScreen<PanelContent: View>: View {
                     .frame(height: 30)
                     .padding(.vertical, 12)
                 Spacer(minLength: 0)
-                BottomPanel {
-                    VStack(spacing: 0) {
-                        panel(compact ? 60 : 72)
-                    }
-                    .padding(.top, compact ? 20 : 32)
-                    .padding(.bottom, 12)
+                VStack(spacing: 0) {
+                    panel(compact ? 60 : 72)
                 }
+                .padding(.top, compact ? 20 : 32)
+                .padding(.bottom, 12)
             }
+            // Without the wordmark's row nothing else is full width, and the column would sit at the left.
+            .frame(maxWidth: .infinity)
         }
         .background(.midnightBlack)
         .wordmarkBesideBack(!showsBrand)
@@ -55,6 +55,10 @@ struct PINScreen<PanelContent: View>: View {
             Wordmark()
                 .wordmarkHeader()
                 .padding(.bottom, 44)
+        } else {
+            // The wordmark's row is taller than the navigation bar that replaces it here.
+            // Keeping the difference puts the title and dots where they are on the screen before.
+            Color.clear.frame(height: 50)
         }
     }
 
@@ -66,6 +70,7 @@ struct PINScreen<PanelContent: View>: View {
                 .padding(.horizontal, 24)
                 .frame(minHeight: 30)
                 .background(.coral, in: .capsule)
+                .glassEffect(.clear, in: .capsule)
         }
     }
 }
@@ -75,11 +80,15 @@ struct PINDots: View {
     let length: Int
 
     var body: some View {
-        HStack(spacing: 16) {
-            ForEach(0..<length, id: \.self) { index in
-                Circle()
-                    .fill(index < filled ? Color.sunshine : .slateBlueGray)
-                    .frame(width: 16, height: 16)
+        // No blending between neighbours: each dot stays its own drop of glass.
+        GlassEffectContainer(spacing: 0) {
+            HStack(spacing: 16) {
+                ForEach(0..<length, id: \.self) { index in
+                    Circle()
+                        .fill(index < filled ? Color.sunshine : .slateBlueGray)
+                        .frame(width: 16, height: 16)
+                        .glassEffect(.clear, in: .circle)
+                }
             }
         }
         .accessibilityElement()
@@ -97,50 +106,51 @@ struct Keypad: View {
 
     var keySize: CGFloat = 72
     var accessory: Accessory?
-    /// The keys sit on the charcoal panel, or on the black screen.
-    var keyColor: Color = .midnightBlack
     let onDigit: (Int) -> Void
     let onDelete: () -> Void
 
     var body: some View {
-        Grid(horizontalSpacing: 30, verticalSpacing: 14) {
-            ForEach([[1, 2, 3], [4, 5, 6], [7, 8, 9]], id: \.self) { row in
+        GlassEffectContainer(spacing: 0) {
+            Grid(horizontalSpacing: 30, verticalSpacing: 14) {
+                ForEach([[1, 2, 3], [4, 5, 6], [7, 8, 9]], id: \.self) { row in
+                    GridRow {
+                        ForEach(row, id: \.self, content: digit)
+                    }
+                }
                 GridRow {
-                    ForEach(row, id: \.self, content: digit)
-                }
-            }
-            GridRow {
-                if let accessory {
-                    Button(accessory.title, systemImage: accessory.symbol, action: accessory.action)
+                    if let accessory {
+                        Button(accessory.title, systemImage: accessory.symbol, action: accessory.action)
+                            .labelStyle(.iconOnly)
+                            .buttonStyle(KeyStyle(size: keySize))
+                    } else {
+                        Color.clear.frame(width: keySize, height: keySize)
+                    }
+                    digit(0)
+                    Button("Delete", systemImage: "delete.left", action: onDelete)
                         .labelStyle(.iconOnly)
-                        .buttonStyle(KeyStyle(size: keySize, color: keyColor))
-                } else {
-                    Color.clear.frame(width: keySize, height: keySize)
+                        .buttonStyle(KeyStyle(size: keySize))
                 }
-                digit(0)
-                Button("Delete", systemImage: "delete.left", action: onDelete)
-                    .labelStyle(.iconOnly)
-                    .buttonStyle(KeyStyle(size: keySize, color: keyColor))
             }
         }
     }
 
     private func digit(_ value: Int) -> some View {
         Button("\(value)") { onDigit(value) }
-            .buttonStyle(KeyStyle(size: keySize, color: keyColor))
+            .buttonStyle(KeyStyle(size: keySize))
     }
 
     private struct KeyStyle: ButtonStyle {
         let size: CGFloat
-        let color: Color
 
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .font(.custom("SpaceMono-Bold", fixedSize: 22))
                 .foregroundStyle(.pureWhite)
                 .frame(width: size, height: size)
-                .background(configuration.isPressed ? Color.slateBlueGray : color, in: .circle)
+                // Clear glass over a solid fill: tinted glass darkens the colour.
+                .background(configuration.isPressed ? Color.slateBlueGray : .charcoal, in: .circle)
                 .contentShape(.circle)
+                .glassEffect(.clear.interactive(), in: .circle)
         }
     }
 }

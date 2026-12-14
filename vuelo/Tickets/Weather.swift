@@ -21,26 +21,22 @@ nonisolated struct Weather: Equatable, Sendable {
     /// True while the hour asked about is still to come.
     var isForecast: Bool
 
-    /// The picture in the asset catalogue's Weather folder.
-    var icon: String {
-        let night = isDay ? "" : "Night"
-        let name = switch code {
-        case 0: "Sun"
-        case 1: "LightCloud"
-        case 2: "PartlyCloud"
-        case 3: "Cloud"
-        case 45, 48: "Fog"
-        case 51, 53, 55, 61: "LightRain"
-        case 63, 65, 81, 82: "Rain"
-        case 80: isDay ? "LightRainSun" : "lightRainSun"
-        case 56, 57, 66, 67: "Sleet"
-        case 71, 73, 75, 77: "Snow"
-        case 85, 86: "SnowSun"
-        case 95, 96, 99: "RainThunder"
-        default: "NoData"
+    /// The SF Symbol for the weather, the set Apple's Weather app draws from.
+    var symbol: String {
+        switch code {
+        case 0: isDay ? "sun.max.fill" : "moon.stars.fill"
+        case 1, 2: isDay ? "cloud.sun.fill" : "cloud.moon.fill"
+        case 3: "cloud.fill"
+        case 45, 48: "cloud.fog.fill"
+        case 51, 53, 55, 61: "cloud.drizzle.fill"
+        case 63, 81: "cloud.rain.fill"
+        case 65, 82: "cloud.heavyrain.fill"
+        case 80: isDay ? "cloud.sun.rain.fill" : "cloud.moon.rain.fill"
+        case 56, 57, 66, 67: "cloud.sleet.fill"
+        case 71, 73, 75, 77, 85, 86: "cloud.snow.fill"
+        case 95, 96, 99: "cloud.bolt.rain.fill"
+        default: "questionmark"
         }
-        // Sleet has one picture for day and night.
-        return "Weather/" + name + (name == "Sleet" || name == "NoData" ? "" : night)
     }
 
     var summary: LocalizedStringResource {

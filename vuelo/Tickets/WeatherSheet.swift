@@ -59,8 +59,11 @@ struct WeatherSheet: View {
                 .font(.mono(48, relativeTo: .largeTitle))
                 .foregroundStyle(.sunshine)
             Spacer()
-            Image(weather.icon)
+            Image(systemName: weather.symbol)
+                .symbolRenderingMode(.multicolor)
                 .resizable()
+                .scaledToFit()
+                .foregroundStyle(.pureWhite)
                 .frame(width: 40, height: 40)
                 .accessibilityHidden(true)
         }

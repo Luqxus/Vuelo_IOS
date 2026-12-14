@@ -59,9 +59,7 @@ struct HomeView: View {
 
     private var header: some View {
         HStack {
-            Text("VUELO")
-                .font(.mono(20))
-                .foregroundStyle(.sunshine)
+            Wordmark()
             Spacer()
             TopBarActions(initials: viewModel.initials, onNotifications: viewModel.showNotifications,
                           onSettings: viewModel.showSettings)

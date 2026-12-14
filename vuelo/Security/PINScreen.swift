@@ -7,7 +7,7 @@ struct PINScreen<PanelContent: View>: View {
     let filled: Int
     let length: Int
     let message: LocalizedStringResource?
-    /// Off on a pushed screen, where the navigation bar takes the top.
+    /// Off on a pushed screen, where the wordmark sits in the navigation bar instead.
     var showsBrand = true
     /// The keypad and whatever sits under it. Receives the key size that fits the screen.
     @ViewBuilder let panel: (CGFloat) -> PanelContent
@@ -44,6 +44,7 @@ struct PINScreen<PanelContent: View>: View {
             }
         }
         .background(.midnightBlack)
+        .wordmarkBesideBack(!showsBrand)
         .onChange(of: message) { _, message in
             if let message { AccessibilityNotification.Announcement(message.string(in: locale)).post() }
         }
@@ -51,11 +52,8 @@ struct PINScreen<PanelContent: View>: View {
 
     @ViewBuilder private var header: some View {
         if showsBrand {
-            Text("Vuelo")
-                .font(.mono(20, relativeTo: .title3))
-                .foregroundStyle(.pureWhite)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
+            Wordmark()
+                .wordmarkHeader()
                 .padding(.bottom, 44)
         }
     }

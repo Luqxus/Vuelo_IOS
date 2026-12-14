@@ -16,20 +16,52 @@ struct AddFlightView: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            header
-            switch viewModel.step {
-            case .start: start
-            case .scanning: ScanPassView(found: { viewModel.read(codes: [$0]) }, upload: upload)
-            case .details:
-                CheckDetailsView(viewModel: viewModel) {
-                    if viewModel.save() { dismiss() }
+        NavigationStack {
+            Group {
+                switch viewModel.step {
+                case .start: start
+                case .scanning: ScanPassView(found: { viewModel.read(codes: [$0]) }, upload: upload)
+                case .details:
+                    CheckDetailsView(viewModel: viewModel) {
+                        if viewModel.save() { dismiss() }
+                    }
+                case .noPass: noPass
                 }
-            case .noPass: noPass
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.midnightBlack)
+            // The same top bar as the settings screens.
+            .toolbar {
+                ToolbarItem(placement: .principal) {
+                    Text(title)
+                        .font(.mono(15, relativeTo: .headline))
+                        .foregroundStyle(.pureWhite)
+                        .accessibilityAddTraits(.isHeader)
+                }
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Back", systemImage: "chevron.left") {
+                        if viewModel.step == .start { dismiss() } else { viewModel.back() }
+                    }
+                }
+                if viewModel.step == .details {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(action: viewModel.scan) {
+                            Image(.icScan).renderingMode(.template).resizable().scaledToFit()
+                                .frame(width: 22, height: 22)
+                                .foregroundStyle(.sunshine)
+                        }
+                        .accessibilityLabel("Scan again")
+                    }
+                }
+            }
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
         }
-        .background(.midnightBlack)
+        .tint(.pureWhite)
         .presentationDragIndicator(.visible)
+        .presentationBackground(.midnightBlack)
+        .preferredColorScheme(.dark)
         .overlay { if viewModel.isReading { ProgressView().controlSize(.large) } }
         .confirmationDialog("Upload pass", isPresented: $choosesSource) {
             Button("Choose a photo") { picksPhoto = true }
@@ -64,40 +96,6 @@ struct AddFlightView: View {
         case .scanning: "Scan pass"
         case .details: "Check details"
         }
-    }
-
-    private var header: some View {
-        ZStack {
-            Text(title)
-                .font(.mono(16))
-                .foregroundStyle(.pureWhite)
-                .accessibilityAddTraits(.isHeader)
-            HStack {
-                Button {
-                    if viewModel.step == .start { dismiss() } else { viewModel.back() }
-                } label: {
-                    // Drawn to match the system's back button on pushed screens, as this sheet has no bar.
-                    Image(systemName: "chevron.backward")
-                        .font(.system(size: 20, weight: .medium))
-                        .foregroundStyle(.pureWhite)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.circle)
-                }
-                .buttonStyle(.plain)
-                .glassEffect(.regular.interactive(), in: .circle)
-                .accessibilityLabel("Back")
-                Spacer()
-                if viewModel.step == .details {
-                    Button(action: viewModel.scan) {
-                        Image(.icScan).renderingMode(.template).foregroundStyle(.sunshine)
-                            .frame(width: 44, height: 44)
-                    }
-                    .accessibilityLabel("Scan again")
-                }
-            }
-            .padding(.horizontal, 16)
-        }
-        .padding(.top, 20)
     }
 
     private var start: some View {

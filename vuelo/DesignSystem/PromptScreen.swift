@@ -10,15 +10,13 @@ struct PromptScreen<Icon: View>: View {
     let secondaryTitle: LocalizedStringKey
     let secondaryAction: () -> Void
     var isWorking = false
+    /// On a pushed screen the wordmark sits in the navigation bar, beside the back button.
+    var isPushed = false
     @ViewBuilder let icon: Icon
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Vuelo")
-                .font(.mono(20, relativeTo: .title3))
-                .foregroundStyle(.pureWhite)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 30)
+            if !isPushed { Wordmark().wordmarkHeader() }
             Spacer(minLength: 16)
             icon
                 .foregroundStyle(.midnightBlack)
@@ -60,5 +58,6 @@ struct PromptScreen<Icon: View>: View {
             }
         }
         .background(.midnightBlack)
+        .wordmarkBesideBack(isPushed)
     }
 }

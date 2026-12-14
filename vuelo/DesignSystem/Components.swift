@@ -22,6 +22,32 @@ extension ButtonStyle where Self == ActionButtonStyle {
     static var primaryAction: ActionButtonStyle { ActionButtonStyle() }
 }
 
+/// Apple's Liquid Glass button across the width, tinted.
+struct GlassActionButton<Content: View>: View {
+    var tint: Color = .sunshine
+    let action: () -> Void
+    @ViewBuilder let label: Content
+
+    var body: some View {
+        Button(action: action) {
+            label
+                .foregroundStyle(.midnightBlack)
+                // With the glass padding, 64 tall like the onboarding ">" button.
+                .frame(maxWidth: .infinity, minHeight: 34)
+        }
+        .buttonStyle(.glass(.regular.tint(tint)))
+        // The same corners as that button, not a capsule.
+        .buttonBorderShape(.roundedRectangle(radius: 24))
+        .controlSize(.large)
+    }
+}
+
+extension GlassActionButton where Content == Text {
+    init(_ title: LocalizedStringKey, action: @escaping () -> Void) {
+        self.init(action: action) { Text(title).font(.inter(15, semibold: true)) }
+    }
+}
+
 // MARK: - Input field
 
 struct InputField: View {

@@ -36,8 +36,7 @@ struct SignInView: View {
                 .frame(maxWidth: .infinity, minHeight: 36, alignment: .trailing)
             VStack(spacing: 16) {
                 FormError(message: viewModel.errorMessage)
-                Button("Sign in", action: { Task { await viewModel.submit() } })
-                    .buttonStyle(.primaryAction)
+                GlassActionButton("Sign in") { Task { await viewModel.submit() } }
                     .disabled(viewModel.isWorking)
                 OrDivider()
                 AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)

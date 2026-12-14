@@ -47,8 +47,13 @@ struct PassDetailsView: View {
                     Image(.icDownload).renderingMode(.template).resizable().frame(width: 18, height: 18)
                     Text("Download")
                 }
+                .font(.mono(15, relativeTo: .headline))
+                .foregroundStyle(.sunshine)
+                .frame(maxWidth: .infinity)
             }
-            .buttonStyle(FlightButtonStyle(outlined: true))
+            // Apple's Liquid Glass button.
+            .buttonStyle(.glass)
+            .controlSize(.large)
             .disabled(picture == nil)
             .padding(.horizontal, 24)
             .padding(.bottom, 8)

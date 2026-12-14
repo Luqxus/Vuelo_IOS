@@ -4,6 +4,7 @@ import SwiftUI
 struct WeatherSheet: View {
     let spot: AirportWeather
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.locale) private var locale
 
     private var departing: Bool { spot.end == .departure }
 
@@ -40,6 +41,7 @@ struct WeatherSheet: View {
                 case .notYet: message("The forecast appears two weeks before your flight.")
                 case .unavailable: message("No weather for this airport right now.")
                 }
+                if !spot.week.isEmpty { outlook }
                 Link("Weather data by Open-Meteo.com", destination: URL(string: "https://open-meteo.com/")!)
                     .font(.inter(12))
                     .foregroundStyle(.silverMist)
@@ -87,6 +89,44 @@ struct WeatherSheet: View {
             .font(.monoRegular(11))
             .foregroundStyle(.silverMist)
             .padding(.top, 20)
+    }
+
+    private var outlook: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("NEXT 7 DAYS")
+                .font(.monoRegular(10))
+                .foregroundStyle(.silverMist)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.bottom, 4)
+            ForEach(spot.week) { day in
+                HStack {
+                    Text(verbatim: weekday(day.date))
+                        .font(.inter(15, relativeTo: .subheadline))
+                        .foregroundStyle(.pureWhite)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Image(systemName: day.symbol)
+                        .symbolRenderingMode(.multicolor)
+                        .font(.title3)
+                        .foregroundStyle(.pureWhite)
+                        .frame(width: 44)
+                        .accessibilityHidden(true)
+                    Text(verbatim: "\(degrees(day.low))  /  \(degrees(day.high))")
+                        .font(.mono(14))
+                        .foregroundStyle(.pureWhite)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                }
+                .frame(minHeight: 40)
+                .accessibilityElement(children: .combine)
+            }
+        }
+        .padding(.top, 24)
+    }
+
+    /// "Mon 14", on the airport's own calendar.
+    private func weekday(_ date: Date) -> String {
+        var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day()
+        style.timeZone = .gmt
+        return date.formatted(style)
     }
 
     private func caption(_ weather: Weather) -> LocalizedStringKey {

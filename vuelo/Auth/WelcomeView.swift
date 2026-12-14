@@ -35,9 +35,8 @@ struct WelcomeView: View {
             Spacer(minLength: 24)
             VStack(spacing: 12) {
                 FormError(message: viewModel.errorMessage)
+                GlassActionButton("Continue with email") { path.show(.signUp) }
                 AppleButton(onRequest: viewModel.prepareAppleSignIn, onResult: viewModel.handleAppleSignIn)
-                Button("Continue with email") { path.show(.signUp) }
-                    .buttonStyle(.primaryAction)
             }
             LegalText().padding(.top, 24)
         }

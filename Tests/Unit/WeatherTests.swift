@@ -31,6 +31,15 @@ struct WeatherTests {
         #expect(!after.isForecast)
     }
 
+    @Test func readsTheWeekAndLeavesOutDaysWithGaps() throws {
+        let reply = Data("""
+        {"daily": {"time": ["2026-12-14", "2026-12-15"], "weather_code": [61, null],
+          "temperature_2m_max": [8.4, 9], "temperature_2m_min": [1.6, 2]}}
+        """.utf8)
+        let week = try OpenMeteoWeatherSource.decodeWeek(reply)
+        #expect(week == [DayForecast(date: Self.date("2026-12-14T00:00:00Z"), code: 61, high: 8.4, low: 1.6)])
+    }
+
     @Test func picturesFollowDayAndNight() {
         var weather = Weather(temperature: 0, feelsLike: 0, code: 80, isDay: false, windDirection: 0, windSpeed: 0,
                               cloudCover: 0, pressure: 1_000, isForecast: true)

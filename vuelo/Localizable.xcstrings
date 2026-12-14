@@ -23,6 +23,50 @@
         }
       }
     },
+    "%@ to %@ boards at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@ embarca a las %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pour %2$@ : embarquement à %3$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ para %2$@ embarca às %3$@."
+          }
+        }
+      }
+    },
+    "%@ to %@ departs at %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ a %2$@ sale a las %3$@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ pour %2$@ : départ à %3$@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ para %2$@ parte às %3$@."
+          }
+        }
+      }
+    },
     "%@ unlock" : {
       "localizations" : {
         "es" : {
@@ -743,6 +787,28 @@
     "B47" : {
       "shouldTranslate" : false
     },
+    "Boarding in 1 hour" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embarque en 1 hora"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embarquement dans 1 heure"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Embarque em 1 hora"
+          }
+        }
+      }
+    },
     "BOARDING PASS" : {
       "localizations" : {
         "es" : {
@@ -1356,6 +1422,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Confirme seu novo PIN"
+          }
+        }
+      }
+    },
+    "Continue with Apple" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar con Apple"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuer avec Apple"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Continuar com a Apple"
           }
         }
       }
@@ -2616,6 +2704,28 @@
         }
       }
     },
+    "Gate %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Puerta %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Porte %@."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portão %@."
+          }
+        }
+      }
+    },
     "GROUND SPEED" : {
       "localizations" : {
         "es" : {
@@ -3341,6 +3451,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Este cartão não tem código"
+          }
+        }
+      }
+    },
+    "NEXT 7 DAYS" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRÓXIMOS 7 DÍAS"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "7 PROCHAINS JOURS"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PRÓXIMOS 7 DIAS"
           }
         }
       }
@@ -5712,6 +5844,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Seus dados."
+          }
+        }
+      }
+    },
+    "Your flight is coming up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu vuelo se acerca"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre vol approche"
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seu voo está chegando"
           }
         }
       }

@@ -1,0 +1,49 @@
+workflows:
+  merge-to-develop:
+    name: Test and build a release
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: develop
+          include: true
+          source: true
+    scripts:
+      - name: Pick an iPhone simulator
+        script: |
+          NAME=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*' | sed 's/ *$//')
+          test -n "$NAME" || { echo "No iPhone simulator available"; exit 1; }
+          echo "Using $NAME"
+          echo "SIMULATOR=platform=iOS Simulator,name=$NAME" >> "$CM_ENV"
+      - name: Unit and integration tests
+        # The UI tests (vueloUITests) and the end-to-end tests are left out on purpose.
+        script: |
+          xcodebuild test \
+            -project vuelo.xcodeproj \
+            -scheme vuelo \
+            -destination "$SIMULATOR" \
+            -only-testing:vueloTests \
+            -only-testing:vueloIntegrationTests \
+            -resultBundlePath "$CM_BUILD_DIR/TestResults.xcresult"
+      - name: Release build for the iOS Simulator
+        # Only runs when the tests passed. Unsigned: no certificate is needed for the Simulator.
+        script: |
+          xcodebuild build \
+            -project vuelo.xcodeproj \
+            -scheme vuelo \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$CM_BUILD_DIR/release" \
+            CODE_SIGNING_ALLOWED=NO
+      - name: Zip the release app
+        script: |
+          cd "$CM_BUILD_DIR/release/Build/Products/Release-iphonesimulator"
+          ditto -c -k --sequesterRsrc --keepParent vuelo.app "$CM_BUILD_DIR/vuelo-release-simulator.zip"
+    artifacts:
+      - vuelo-release-simulator.zip
+      - TestResults.xcresult

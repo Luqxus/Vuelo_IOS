@@ -4,6 +4,8 @@ import SwiftUI
 struct PassCard: View {
     @Environment(\.colorScheme) private var colorScheme
     let pass: Pass
+    /// How late the flight runs.
+    var live: LiveDetails?
     let day: String
     let marker: Color
     var isExpired = false
@@ -59,7 +61,7 @@ struct PassCard: View {
                 .opacity(dimming)
             Text(PassFormat.time(pass.departure))
                 .font(.mono(14))
-                .foregroundStyle(.accentText)
+                .foregroundStyle(live?.isDelayed == true ? Color.alertText : .accentText)
                 .frame(width: 68, alignment: .leading)
                 .opacity(dimming)
             Text("\(pass.fromCode) → \(pass.toCode)")
@@ -114,8 +116,11 @@ struct PassCard: View {
 
             HStack(alignment: .top, spacing: 0) {
                 fact("FLIGHT", pass.flightNumber).frame(width: 102, alignment: .leading)
-                fact("BOARDS", pass.boarding.map(PassFormat.time) ?? "–").frame(width: 102, alignment: .leading)
-                fact("GATE", pass.gate ?? "–").frame(maxWidth: .infinity, alignment: .leading)
+                fact("BOARDS", (live?.boarding(of: pass) ?? pass.boarding).map(PassFormat.time) ?? "–",
+                     changed: live?.isDelayed == true && pass.boarding != nil)
+                    .frame(width: 102, alignment: .leading)
+                fact("GATE", pass.gate ?? "–")
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 fact("SEAT", pass.seat)
             }
             .padding(.top, 12)
@@ -138,7 +143,7 @@ struct PassCard: View {
         .accessibilityLabel(code)
     }
 
-    private func fact(_ label: LocalizedStringKey, _ value: String) -> some View {
+    private func fact(_ label: LocalizedStringKey, _ value: String, changed: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
                 .font(.monoRegular(10))
@@ -146,7 +151,7 @@ struct PassCard: View {
                 .foregroundStyle(.textSecondary)
             Text(value)
                 .font(.mono(18))
-                .foregroundStyle(.textPrimary)
+                .foregroundStyle(changed ? Color.alertText : .textPrimary)
         }
         .lineLimit(1)
         .accessibilityElement(children: .combine)

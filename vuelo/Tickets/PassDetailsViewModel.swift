@@ -17,7 +17,11 @@ nonisolated struct FlightEvent: Equatable {
         title = "\(pass.flightNumber) \(pass.fromCode) → \(pass.toCode)"
         start = local(pass.departure)
         // Flying west, the landing clock can read earlier than take-off.
-        end = pass.arrival > pass.departure ? local(pass.arrival) : local(pass.departure).addingTimeInterval(3_600)
+        if let arrival = pass.arrival, arrival > pass.departure {
+            end = local(arrival)
+        } else {
+            end = local(pass.departure).addingTimeInterval(3_600)
+        }
         location = pass.fromAirport.isEmpty ? pass.fromCity : pass.fromAirport
     }
 }
@@ -49,6 +53,9 @@ final class PassDetailsViewModel {
         self.flights = flights
         self.onDelete = onDelete
     }
+
+    /// How late the flight was last heard to run.
+    var live: LiveDetails? { flights.live.details[pass.id] }
 
     func flight() -> FlightViewModel { FlightViewModel(pass: pass, tracker: flights) }
 

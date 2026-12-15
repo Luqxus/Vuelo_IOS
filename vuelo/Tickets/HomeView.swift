@@ -7,6 +7,7 @@ struct HomeView: View {
     @State private var viewport: CGFloat = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.locale) private var locale
+    @Environment(\.scenePhase) private var scenePhase
 
     private let settings: () -> SettingsViewModel
 
@@ -50,6 +51,7 @@ struct HomeView: View {
         .background(.screenBackground)
         .task { await viewModel.sync() }
         .task { await viewModel.loadAccount() }
+        .task(id: scenePhase) { if scenePhase == .active { await viewModel.refreshLive() } }
         .sheet(isPresented: $viewModel.isShowingSettings) {
             SettingsView(viewModel: settings())
         }
@@ -100,8 +102,8 @@ struct HomeView: View {
     private var stack: some View {
         ZStack(alignment: .top) {
             ForEach(Array(viewModel.passes.enumerated()), id: \.element.id) { index, pass in
-                PassCard(pass: pass, day: viewModel.day(of: pass, locale: locale), marker: markers[index % markers.count],
-                         isExpired: viewModel.isExpired(pass), isOpen: viewModel.openID == pass.id, onTap: { tap(pass) },
+                PassCard(pass: pass, live: viewModel.live(for: pass), day: viewModel.day(of: pass, locale: locale),
+                         marker: markers[index % markers.count], isExpired: viewModel.isExpired(pass), isOpen: viewModel.openID == pass.id, onTap: { tap(pass) },
                          onDetails: { viewModel.showDetails(of: pass) })
                 .offset(y: StackLayout.offset(of: index, open: viewModel.openIndex))
                 .zIndex(Double(index))

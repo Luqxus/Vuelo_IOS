@@ -5,8 +5,8 @@ nonisolated struct PassRow: Codable {
     var airline, flightNumber, fromCode, fromCity, fromAirport, toCode, toCity, toAirport: String
     var passenger, seat, seatClass, bookingReference, barcode: String
     var gate, terminal: String?
-    var departure, arrival: String
-    var boarding: String?
+    var departure: String
+    var arrival, boarding: String?
     var refundable: Bool
 
     private static let dates = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
@@ -24,7 +24,7 @@ nonisolated struct PassRow: Codable {
             "seatClass": text(pass.seatClass, 32), "bookingReference": text(pass.bookingReference, 16),
             "barcode": text(pass.barcode, 2000),
             "gate": optional(pass.gate.map { text($0, 8) }), "terminal": optional(pass.terminal.map { text($0, 8) }),
-            "departure": pass.departure.formatted(dates), "arrival": pass.arrival.formatted(dates),
+            "departure": pass.departure.formatted(dates), "arrival": optional(pass.arrival?.formatted(dates)),
             "boarding": optional(pass.boarding?.formatted(dates)),
             "refundable": pass.refundable,
         ]
@@ -32,11 +32,10 @@ nonisolated struct PassRow: Codable {
 
     /// Nil if the row's id or dates can't be read.
     func pass(id: String) -> Pass? {
-        guard let id = UUID(uuidString: id), let departure = try? Self.dates.parse(departure),
-              let arrival = try? Self.dates.parse(arrival) else { return nil }
+        guard let id = UUID(uuidString: id), let departure = try? Self.dates.parse(departure) else { return nil }
         return Pass(
             id: id, airline: airline, flightNumber: flightNumber, fromCode: fromCode, fromCity: fromCity,
-            toCode: toCode, toCity: toCity, departure: departure, arrival: arrival,
+            toCode: toCode, toCity: toCity, departure: departure, arrival: arrival.flatMap { try? Self.dates.parse($0) },
             boarding: boarding.flatMap { try? Self.dates.parse($0) }, passenger: passenger, seat: seat,
             gate: gate, terminal: terminal, fromAirport: fromAirport, toAirport: toAirport,
             seatClass: seatClass, bookingReference: bookingReference, refundable: refundable, barcode: barcode

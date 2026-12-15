@@ -100,7 +100,26 @@ struct AddFlightViewModelTests {
         #expect(model.save())
         let pass = try #require(saved.pass)
         #expect(PassFormat.time(pass.departure) == "21:30")
-        #expect(pass.arrival.timeIntervalSince(pass.departure) == 10 * 3_600 + 35 * 60)
+        #expect(pass.arrival?.timeIntervalSince(pass.departure) == 10 * 3_600 + 35 * 60)
+    }
+
+    @Test func aFlightCanBeSavedWithoutALandingTime() throws {
+        let saved = Saved()
+        let model = model(saved: saved)
+        model.read(codes: [code])
+        model.departs = "2130"
+        #expect(model.save())
+        #expect(try #require(saved.pass).arrival == nil)
+    }
+
+    @Test func aHalfTypedLandingTimeIsNotSaved() {
+        let saved = Saved()
+        let model = model(saved: saved)
+        model.read(codes: [code])
+        model.departs = "2130"
+        model.arrives = "08"
+        #expect(!model.save() && model.showsMissing)
+        #expect(saved.pass == nil)
     }
 
     @Test func typedDigitsBecomeATime() {

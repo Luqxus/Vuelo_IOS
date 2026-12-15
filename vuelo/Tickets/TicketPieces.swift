@@ -73,17 +73,20 @@ struct TicketValue: View {
     let label: LocalizedStringKey
     let value: String
     var required = false
+    /// Live information has moved it from what was printed.
+    var changed = false
 
-    init(_ label: LocalizedStringKey, _ value: String, required: Bool = false) {
+    init(_ label: LocalizedStringKey, _ value: String, required: Bool = false, changed: Bool = false) {
         self.label = label
         self.value = value
         self.required = required
+        self.changed = changed
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.monoRegular(10)).foregroundStyle(required ? Color.coral : .steelGray)
-            Text(value).font(.mono(22)).foregroundStyle(required ? Color.coral : .midnightBlack)
+            Text(value).font(.mono(22)).foregroundStyle(required || changed ? Color.coral : .midnightBlack)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .lineLimit(1)

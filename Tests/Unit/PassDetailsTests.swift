@@ -33,7 +33,7 @@ struct PassDetailsTests {
     }
 
     @Test func onlyAPassThatIsOverCountsAsExpired() {
-        let later = pass.arrival.addingTimeInterval(3 * 86_400)
+        let later = pass.departure.addingTimeInterval(4 * 86_400)
         #expect(!PassDetailsViewModel(pass: pass, now: pass.departure) { _ in }.isExpired)
         #expect(PassDetailsViewModel(pass: pass, now: later) { _ in }.isExpired)
     }

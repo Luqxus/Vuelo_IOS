@@ -13,7 +13,8 @@ nonisolated struct Pass: Identifiable, Codable, Hashable {
     var toCode: String
     var toCity: String
     var departure: Date
-    var arrival: Date
+    /// Nil until it is known: not every pass prints it, and the airline fills it in later.
+    var arrival: Date?
     var boarding: Date?
     var passenger: String
     var seat: String
@@ -27,14 +28,15 @@ nonisolated struct Pass: Identifiable, Codable, Hashable {
     /// The text of the pass's barcode.
     var barcode = ""
 
-    /// Over from the day after it lands. Flight times are each airport's own clock, so going by the
+    /// Over from the day after it lands. With no landing time, from two days after take-off: no flight is
+    /// over before it has landed. Flight times are each airport's own clock, so going by the
     /// minute could be hours out. `today` is read in the phone's time zone.
     func isExpired(today: Date, timeZone: TimeZone = .current) -> Bool {
         var flight = Calendar(identifier: .gregorian)
         flight.timeZone = TimeZone(identifier: "GMT")!
         var local = flight
         local.timeZone = timeZone
-        let landed = flight.dateComponents([.year, .month, .day], from: arrival)
+        let landed = flight.dateComponents([.year, .month, .day], from: arrival ?? departure.addingTimeInterval(86_400))
         let now = local.dateComponents([.year, .month, .day], from: today)
         return (landed.year!, landed.month!, landed.day!) < (now.year!, now.month!, now.day!)
     }

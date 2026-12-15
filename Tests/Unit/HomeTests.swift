@@ -45,9 +45,19 @@ struct HomeViewModelTests {
     @Test func aPassExpiresTheDayAfterItLands() {
         let gmt = TimeZone(identifier: "GMT")!
         var pass = Pass.samples()[0]
-        pass.arrival = Date(timeIntervalSince1970: 1_797_163_200) // 13 Dec 2026, 12:00 GMT
-        #expect(!pass.isExpired(today: pass.arrival.addingTimeInterval(11 * 3_600), timeZone: gmt))
-        #expect(pass.isExpired(today: pass.arrival.addingTimeInterval(13 * 3_600), timeZone: gmt))
+        let landing = Date(timeIntervalSince1970: 1_797_163_200) // 13 Dec 2026, 12:00 GMT
+        pass.arrival = landing
+        #expect(!pass.isExpired(today: landing.addingTimeInterval(11 * 3_600), timeZone: gmt))
+        #expect(pass.isExpired(today: landing.addingTimeInterval(13 * 3_600), timeZone: gmt))
+    }
+
+    @Test func aPassWithNoLandingTimeExpiresTwoDaysAfterTakeOff() {
+        let gmt = TimeZone(identifier: "GMT")!
+        var pass = Pass.samples()[0]
+        pass.arrival = nil
+        // Midnight GMT of the day after take-off is still the day a night flight lands.
+        #expect(!pass.isExpired(today: pass.departure.addingTimeInterval(36 * 3_600), timeZone: gmt))
+        #expect(pass.isExpired(today: pass.departure.addingTimeInterval(3 * 86_400), timeZone: gmt))
     }
 
     @Test func tappingOpensAPassAndTappingItAgainClosesIt() {

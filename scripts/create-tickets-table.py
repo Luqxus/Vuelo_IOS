@@ -40,7 +40,7 @@ columns = [
     text("bookingReference", 16, False), text("barcode", 2000, False), text("gate", 8, False),
     text("terminal", 8, False),
     {"key": "departure", "type": "datetime", "required": True},
-    {"key": "arrival", "type": "datetime", "required": True},
+    {"key": "arrival", "type": "datetime", "required": False},
     {"key": "boarding", "type": "datetime", "required": False},
     {"key": "refundable", "type": "boolean", "required": True},
 ]

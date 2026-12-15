@@ -2043,24 +2043,24 @@
         }
       }
     },
-    "Enter the departure and arrival times, such as 09:15." : {
+    "Enter the departure time, such as 09:15. Arrival is optional." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Escribe las horas de salida y llegada, por ejemplo 09:15."
+            "value" : "Escribe la hora de salida, por ejemplo 09:15. La llegada es opcional."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Saisissez les heures de départ et d’arrivée, par exemple 09:15."
+            "value" : "Saisissez l’heure de départ, par exemple 09:15. L’arrivée est facultative."
           }
         },
         "pt-BR" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Digite os horários de partida e chegada, como 09:15."
+            "value" : "Digite o horário de partida, como 09:15. A chegada é opcional."
           }
         }
       }
@@ -3825,6 +3825,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Página %1$lld de %2$lld"
+          }
+        }
+      }
+    },
+    "We read the times from your pass. Check them before saving." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leímos las horas de tu pase. Revísalas antes de guardar."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nous avons lu les horaires sur votre carte. Vérifiez-les avant d'enregistrer."
+          }
+        },
+        "pt-BR" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Lemos os horários do seu cartão. Confira antes de salvar."
           }
         }
       }

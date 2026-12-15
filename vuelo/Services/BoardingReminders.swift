@@ -80,7 +80,7 @@ final class BoardingReminders {
     }
 
     /// Call whenever the passes or the language change.
-    func update(passes: [Pass], locale: Locale) async {
+    func update(passes: [Pass], locale: Locale, live: [Pass.ID: LiveDetails] = [:]) async {
         latest += 1
         let call = latest
         var reminders: [Reminder] = []
@@ -89,7 +89,7 @@ final class BoardingReminders {
             guard pass.departure.timeIntervalSince(now()) > -86_400 else { continue }
             // Better no reminder than one hours off. It is tried again when the app comes back.
             guard let zone = await timeZone(pass.fromCode) else { continue }
-            let reminder = Self.reminder(for: pass, in: zone, locale: locale)
+            let reminder = Self.reminder(for: pass, in: zone, locale: locale, live: live[pass.id])
             if reminder.at > now() { reminders.append(reminder) }
         }
         // Don't ask for permission until there is something to send.
@@ -108,18 +108,21 @@ final class BoardingReminders {
 
     static func id(of pass: Pass) -> String { "boarding-\(pass.id.uuidString)" }
 
-    static func reminder(for pass: Pass, in zone: TimeZone, locale: Locale) -> Reminder {
+    /// `live` moves boarding for a delayed flight; the pass's own times already have the delay.
+    static func reminder(for pass: Pass, in zone: TimeZone, locale: Locale, live: LiveDetails? = nil) -> Reminder {
+        let boarding = live?.boarding(of: pass) ?? pass.boarding
+        let departure = pass.departure
         // A scanned barcode carries no boarding time; boarding usually starts half an hour before departure.
-        let clock = (pass.boarding ?? pass.departure.addingTimeInterval(-1_800)).addingTimeInterval(-3_600)
+        let clock = (boarding ?? departure.addingTimeInterval(-1_800)).addingTimeInterval(-3_600)
         // The pass keeps the airport's clock as if it were GMT.
         let at = clock.addingTimeInterval(-TimeInterval(zone.secondsFromGMT(for: clock)))
-        let title: LocalizedStringResource = pass.boarding == nil ? "Your flight is coming up" : "Boarding in 1 hour"
+        let title: LocalizedStringResource = boarding == nil ? "Your flight is coming up" : "Boarding in 1 hour"
         let flight = pass.flightNumber
         let city = pass.toCity
-        let line: LocalizedStringResource = if let boarding = pass.boarding {
+        let line: LocalizedStringResource = if let boarding {
             "\(flight) to \(city) boards at \(PassFormat.time(boarding))."
         } else {
-            "\(flight) to \(city) departs at \(PassFormat.time(pass.departure))."
+            "\(flight) to \(city) departs at \(PassFormat.time(departure))."
         }
         var body = line.string(in: locale)
         if let gate = pass.gate, !gate.isEmpty {

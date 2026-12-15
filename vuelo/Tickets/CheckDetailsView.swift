@@ -22,6 +22,11 @@ struct CheckDetailsView: View {
                     }
 
                     section("NEEDED FROM YOU", .coral)
+                    if viewModel.timesWereRead {
+                        Text("We read the times from your pass. Check them before saving.")
+                            .font(.inter(13))
+                            .foregroundStyle(.textSecondary)
+                    }
                     box("Confirm date", required: true) {
                         DatePicker("Confirm date", selection: pass.departure, displayedComponents: .date)
                             .labelsHidden()
@@ -29,7 +34,7 @@ struct CheckDetailsView: View {
                     }
                     HStack(spacing: 8) {
                         timeField("Departs", $viewModel.departs, valid: viewModel.departureMinutes != nil)
-                        timeField("Arrives", $viewModel.arrives, valid: viewModel.arrivalMinutes != nil)
+                        timeField("Arrives", $viewModel.arrives, valid: viewModel.arrivalIsValid)
                     }
 
                     section("FROM YOUR PASS · EDITABLE", .sunshine)
@@ -47,7 +52,7 @@ struct CheckDetailsView: View {
                     options(pass)
 
                     if viewModel.showsMissing {
-                        message("Enter the departure and arrival times, such as 09:15.")
+                        message("Enter the departure time, such as 09:15. Arrival is optional.")
                     }
                     if viewModel.saveFailed {
                         message("We couldn't save this flight. Try again.")
@@ -69,7 +74,7 @@ struct CheckDetailsView: View {
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 16) {
                 GridRow {
                     TicketValue("DEPARTS", viewModel.departureMinutes == nil ? "--:--" : viewModel.departs, required: true)
-                    TicketValue("ARRIVES", viewModel.arrivalMinutes == nil ? "--:--" : viewModel.arrives, required: true)
+                    TicketValue("ARRIVES", viewModel.arrivalMinutes == nil ? "–" : viewModel.arrives, required: !viewModel.arrivalIsValid)
                     TicketValue("DATE", PassFormat.day(pass.departure, today: .distantPast, locale: locale), required: true)
                 }
                 GridRow {

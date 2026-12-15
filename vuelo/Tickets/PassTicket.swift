@@ -3,6 +3,8 @@ import SwiftUI
 /// The whole boarding pass, as shown on its own screen and in the picture that is saved or shared.
 struct PassTicket: View {
     let pass: Pass
+    /// How late the flight runs.
+    var live: LiveDetails?
     var isExpired = false
     @Environment(\.locale) private var locale
 
@@ -12,12 +14,14 @@ struct PassTicket: View {
             TicketRoute(pass: pass)
             Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 16) {
                 GridRow {
-                    TicketValue("DEPARTS", PassFormat.time(pass.departure))
-                    TicketValue("ARRIVES", PassFormat.time(pass.arrival))
+                    TicketValue("DEPARTS", PassFormat.time(pass.departure),
+                                changed: live?.isDelayed == true)
+                    TicketValue("ARRIVES", pass.arrival.map(PassFormat.time) ?? "–")
                     TicketValue("DATE", PassFormat.day(pass.departure, today: .distantPast, locale: locale))
                 }
                 GridRow {
-                    TicketValue("BOARDS", pass.boarding.map(PassFormat.time) ?? "–")
+                    TicketValue("BOARDS", (live?.boarding(of: pass) ?? pass.boarding).map(PassFormat.time) ?? "–",
+                                changed: live?.isDelayed == true && pass.boarding != nil)
                     TicketValue("TERMINAL", pass.terminal ?? "–")
                     TicketValue("GATE", pass.gate ?? "–")
                 }

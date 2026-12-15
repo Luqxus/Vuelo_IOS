@@ -23,6 +23,8 @@ final class AddFlightViewModel {
     }
     private var departsText = ""
     private var arrivesText = ""
+    /// The times were read from the picture, and are only a first guess.
+    private(set) var timesWereRead = false
     private(set) var showsMissing = false
     private(set) var saveFailed = false
 
@@ -53,12 +55,15 @@ final class AddFlightViewModel {
         isScanning = false
         isReading = true
         let found = if let file { await reader.barcodes(in: file) } else { [String]() }
+        // Only a boarding pass has times worth reading.
+        var times = PrintedTimes()
+        if let file, found.contains(where: { Bcbp($0) != nil }) { times = await reader.printedTimes(in: file) }
         isReading = false
-        read(codes: found)
+        read(codes: found, times: times)
     }
 
-    /// Uses the first code that is a boarding pass.
-    func read(codes: [String]) {
+    /// Uses the first code that is a boarding pass. `times` are what was printed on it, if anything.
+    func read(codes: [String], times: PrintedTimes = PrintedTimes()) {
         isScanning = false
         guard let (code, pass) = codes.lazy.compactMap({ code in Bcbp(code).map { (code, $0) } }).first else {
             step = .noPass
@@ -80,12 +85,13 @@ final class AddFlightViewModel {
         draft = Pass(
             airline: FlightDirectory.airline(pass.carrier), flightNumber: pass.flightNumber,
             fromCode: pass.fromCode, fromCity: from?.city ?? "", toCode: pass.toCode, toCity: to?.city ?? "",
-            departure: date, arrival: date, passenger: pass.passenger, seat: pass.seat,
+            departure: date, arrival: nil, passenger: pass.passenger, seat: pass.seat,
             fromAirport: name(fromListed, from?.name), toAirport: name(toListed, to?.name),
             seatClass: pass.seatClass, bookingReference: pass.bookingReference, barcode: code
         )
-        departs = ""
-        arrives = ""
+        departsText = times.departs.map(Self.clock) ?? ""
+        arrivesText = times.arrives.map(Self.clock) ?? ""
+        timesWereRead = !times.isEmpty
         showsMissing = false
         saveFailed = false
         step = .details
@@ -93,18 +99,21 @@ final class AddFlightViewModel {
 
     var departureMinutes: Int? { Self.minutes(departs) }
     var arrivalMinutes: Int? { Self.minutes(arrives) }
+    /// Landing is optional, but what is typed has to be a time.
+    var arrivalIsValid: Bool { arrives.isEmpty || arrivalMinutes != nil }
 
     /// Returns true when the pass was saved.
     func save() -> Bool {
-        guard var pass = draft, let departure = departureMinutes, let arrival = arrivalMinutes else {
+        guard var pass = draft, let departure = departureMinutes, arrivalIsValid else {
             showsMissing = true
             return false
         }
         let day = pass.departure
         pass.departure = day.addingTimeInterval(TimeInterval(departure * 60))
         // Landing at an earlier clock time than take-off means the next day.
-        let nextDay = arrival < departure ? 86_400 : 0
-        pass.arrival = day.addingTimeInterval(TimeInterval(arrival * 60 + nextDay))
+        pass.arrival = arrivalMinutes.map { arrival in
+            day.addingTimeInterval(TimeInterval(arrival * 60 + (arrival < departure ? 86_400 : 0)))
+        }
         do {
             try onSave(pass)
             return true
@@ -112,6 +121,10 @@ final class AddFlightViewModel {
             saveFailed = true
             return false
         }
+    }
+
+    static func clock(_ minutes: Int) -> String {
+        String(format: "%02d:%02d", minutes / 60, minutes % 60)
     }
 
     /// Digits typed on a number pad, shown as HH:MM.

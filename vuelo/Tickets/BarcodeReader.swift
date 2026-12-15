@@ -6,6 +6,12 @@ import Vision
 /// Finds the barcodes in a picture or a PDF, on this device.
 protocol BarcodeReader {
     func barcodes(in file: Data) async -> [String]
+    /// The times printed on the pass in the picture, when it has them.
+    func printedTimes(in file: Data) async -> PrintedTimes
+}
+
+extension BarcodeReader {
+    func printedTimes(in file: Data) async -> PrintedTimes { PrintedTimes() }
 }
 
 struct VisionBarcodeReader: BarcodeReader {
@@ -24,6 +30,41 @@ struct VisionBarcodeReader: BarcodeReader {
             }
         }
         return []
+    }
+
+    func printedTimes(in file: Data) async -> PrintedTimes {
+        await Task.detached(priority: .userInitiated) { Self.readTimes(file) }.value
+    }
+
+    private nonisolated static func readTimes(_ file: Data) -> PrintedTimes {
+        for page in pages(of: file) {
+            let found = PrintedTimes.find(in: words(in: page))
+            if !found.isEmpty { return found }
+            // Small print in small pictures is often only read once enlarged.
+            if let larger = enlarged(page) {
+                let found = PrintedTimes.find(in: words(in: larger))
+                if !found.isEmpty { return found }
+            }
+        }
+        return PrintedTimes()
+    }
+
+    private nonisolated static func words(in image: CGImage) -> [TextBox] {
+        let request = VNRecognizeTextRequest()
+        request.recognitionLevel = .accurate
+        // Codes and names would be "corrected" into words.
+        request.usesLanguageCorrection = false
+        #if targetEnvironment(simulator)
+        request.revision = VNRecognizeTextRequestRevision1
+        #endif
+        do {
+            try VNImageRequestHandler(cgImage: image).perform([request])
+        } catch {
+            print("Text reading failed: \(error)")
+        }
+        return (request.results ?? []).compactMap { line in
+            line.topCandidates(1).first.map { TextBox(text: $0.string, box: line.boundingBox) }
+        }
     }
 
     private nonisolated static func detect(in image: CGImage) -> [String] {

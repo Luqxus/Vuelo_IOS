@@ -15,6 +15,12 @@ struct PassPicture: Transferable {
     }
 }
 
+/// What the saved picture is made from, so that it is made again when any of it changes.
+private struct PictureKey: Equatable {
+    var locale: Locale
+    var live: LiveDetails?
+}
+
 /// One boarding pass, with what can be done with it.
 struct PassDetailsView: View {
     @State private var viewModel: PassDetailsViewModel
@@ -31,7 +37,7 @@ struct PassDetailsView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                PassTicket(pass: pass, isExpired: viewModel.isExpired)
+                PassTicket(pass: pass, live: viewModel.live, isExpired: viewModel.isExpired)
                 if viewModel.deleteFailed {
                     Text("Couldn't delete this pass. Try again.")
                         .font(.inter(13))
@@ -66,7 +72,7 @@ struct PassDetailsView: View {
                 }
             }
         }
-        .task(id: locale) { picture = render() }
+        .task(id: PictureKey(locale: locale, live: viewModel.live)) { picture = render() }
         .fileExporter(isPresented: $viewModel.isSaving, item: picture, contentTypes: [.png],
                       defaultFilename: pass.flightNumber) { _ in }
         .confirmationDialog("Delete this pass?", isPresented: $viewModel.isConfirmingDelete, titleVisibility: .visible) {
@@ -132,7 +138,7 @@ struct PassDetailsView: View {
     }
 
     private func render() -> PassPicture? {
-        let renderer = ImageRenderer(content: PassTicket(pass: pass, isExpired: viewModel.isExpired)
+        let renderer = ImageRenderer(content: PassTicket(pass: pass, live: viewModel.live, isExpired: viewModel.isExpired)
             .frame(width: 342)
             .padding(16)
             .background(.screenBackground)

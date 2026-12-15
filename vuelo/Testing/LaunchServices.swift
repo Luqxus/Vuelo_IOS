@@ -84,7 +84,9 @@ extension AppServices {
         case nil: nil
         }
         let flights = arguments.string(forKey: "uiTestFlights") == "sample"
-            ? FlightTracker(source: SampleFlightStatusSource(), weather: .sample()) : FlightTracker()
+            ? FlightTracker(source: SampleFlightStatusSource(), weather: .sample(),
+                           didHear: { pass, status in passes.apply(status, to: pass.id) })
+            : FlightTracker()
         return AppServices(auth: auth, biometrics: biometrics, session: session, passes: passes,
                            account: account,
                            language: LanguageSettings(defaults: defaults, domain: suite), flights: flights,

@@ -16,19 +16,21 @@ final class RootViewModel {
     /// What the reminders are made from. Nothing once signed out, so that they are taken back.
     var reminded: Reminded {
         let signedIn = stage != .signedOut && stage != .onboarding
-        return Reminded(passes: signedIn ? services.passes.passes : [], locale: locale)
+        return Reminded(passes: signedIn ? services.passes.passes : [], locale: locale,
+                        live: signedIn ? services.flights.live.details : [:])
     }
 
     struct Reminded: Equatable {
         var passes: [Pass]
         var locale: Locale
+        var live: [Pass.ID: LiveDetails]
     }
 
     func updateReminders() async {
         // Passes that couldn't be read are not passes that are gone. Signing out still takes reminders back.
         let signedIn = stage != .signedOut && stage != .onboarding
         if signedIn, services.passes.loadFailed { return }
-        await services.reminders.update(passes: reminded.passes, locale: locale)
+        await services.reminders.update(passes: reminded.passes, locale: locale, live: reminded.live)
     }
 
     func lock() { services.session.lock() }

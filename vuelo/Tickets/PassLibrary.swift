@@ -71,6 +71,39 @@ final class PassLibrary {
         return pass.id
     }
 
+    /// Saves what the airline now says: the gate and terminal, and the departure and arrival times, so that
+    /// they show without a connection and reach the account. Only what has changed, and never a blank.
+    /// True when something was saved.
+    @discardableResult
+    func apply(_ status: FlightStatus, to id: Pass.ID) -> Bool {
+        guard !loadFailed, archive.isConfirmed, let index = archive.passes.firstIndex(where: { $0.id == id }) else {
+            return false
+        }
+        var pass = archive.passes[index]
+        if let gate = status.gate, !gate.isEmpty { pass.gate = gate }
+        if let terminal = status.terminal, !terminal.isEmpty { pass.terminal = terminal }
+        Self.adopt(status, into: &pass)
+        guard pass != archive.passes[index] else { return false }
+        var updated = archive
+        updated.passes[index] = pass
+        updated.pending.insert(id)
+        guard (try? store.save(updated)) != nil else { return false }
+        archive = updated
+        return true
+    }
+
+    /// The times the airline gives win over the ones printed or typed. Not for a cancelled flight, and not
+    /// when they put the flight on another day: the flight is looked up by its day.
+    private static func adopt(_ status: FlightStatus, into pass: inout Pass) {
+        guard status.state != .cancelled, let departs = status.departs, let arrives = status.arrives,
+              arrives > departs else { return }
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "GMT")!
+        guard calendar.isDate(departs, inSameDayAs: pass.departure) else { return }
+        pass.departure = departs
+        pass.arrival = arrives
+    }
+
     /// Takes the pass off the phone now, and out of the account when it can be reached.
     func remove(_ id: Pass.ID) throws {
         guard !loadFailed else { throw CocoaError(.fileReadCorruptFile) }

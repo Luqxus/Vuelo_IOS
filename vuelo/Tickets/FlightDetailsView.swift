@@ -37,7 +37,7 @@ nonisolated struct FlightStep: Equatable, Identifiable {
         guard let live, live.state != .cancelled else {
             steps.append(FlightStep(kind: .takeOff, time: pass.departure, status: status(pass.departure)))
             // Landing is on the other airport's clock, so there is nothing to count down to.
-            steps.append(FlightStep(kind: .land, time: pass.arrival, status: nil))
+            if let arrival = pass.arrival { steps.append(FlightStep(kind: .land, time: arrival, status: nil)) }
             return steps
         }
         func punctuality(_ delay: Int?) -> Status? {
@@ -47,8 +47,10 @@ nonisolated struct FlightStep: Equatable, Identifiable {
         let airborne = live.state == .enroute || live.state == .landed
         steps.append(FlightStep(kind: .takeOff, time: live.departs ?? pass.departure,
                                 status: airborne ? .done : punctuality(live.departureDelay)))
-        steps.append(FlightStep(kind: .land, time: live.arrives ?? pass.arrival,
-                                status: live.state == .landed ? .done : punctuality(live.arrivalDelay)))
+        if let landing = live.arrives ?? pass.arrival {
+            steps.append(FlightStep(kind: .land, time: landing,
+                                    status: live.state == .landed ? .done : punctuality(live.arrivalDelay)))
+        }
         return steps
     }
 }

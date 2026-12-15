@@ -18,8 +18,9 @@ final class AddFlightUITests: VueloUITestCase {
         XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 10), "The pass was not kept")
     }
 
-    func testSavingWithoutTheTimesAsksForThem() {
-        launch("locked", upload: Self.boardingPass)
+    func testSavingWithoutTheDepartureTimeAsksForIt() {
+        // A picture with only a barcode, so that no times are read from it.
+        launch("locked", upload: "pass")
         typePIN("123456")
         app.buttons["Add your first pass"].tap()
         app.buttons["Upload pass"].tap()
@@ -29,7 +30,7 @@ final class AddFlightUITests: VueloUITestCase {
         for _ in 0..<4 where !save.isHittable { app.swipeUp() }
         save.tap()
 
-        expectText("Enter the departure and arrival times, such as 09:15.")
+        expectText("Enter the departure time, such as 09:15. Arrival is optional.")
     }
 
     func testAPictureWithoutABarcodeSaysNoPass() {

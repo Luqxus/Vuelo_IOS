@@ -75,6 +75,19 @@ final class HomeViewModel {
 
     func showDetails(of pass: Pass) { detailsPass = pass }
 
+    /// How late a pass's flight was last heard to run.
+    func live(for pass: Pass) -> LiveDetails? { flights.live.details[pass.id] }
+
+    /// Asks after the next flight, so that its gate and times are current. Each look-up costs money,
+    /// so only that one is asked about; the tracker remembers answers for a while.
+    /// `also` is a pass just added, which is asked about too.
+    func refreshLive(also added: Pass.ID? = nil) async {
+        if let next = passes.first(where: { !isExpired($0) }) { _ = await flights.tracking(of: next) }
+        if let added, let pass = library.passes.first(where: { $0.id == added }) { _ = await flights.tracking(of: pass) }
+        // Not while the passes couldn't be read: they aren't gone.
+        if !library.loadFailed { flights.live.forget(except: Set(library.passes.map(\.id))) }
+    }
+
     func detailsViewModel(for pass: Pass) -> PassDetailsViewModel {
         PassDetailsViewModel(pass: pass, flights: flights, now: now(), onDelete: delete)
     }
@@ -100,7 +113,12 @@ final class HomeViewModel {
 
     /// Saves a pass, opens it and uploads it.
     func add(_ pass: Pass) throws {
-        choice = .pass(try library.add(pass))
-        Task { await library.sync() }
+        let id = try library.add(pass)
+        choice = .pass(id)
+        Task {
+            await library.sync()
+            // Times read from a picture may be wrong, or the flight may have moved: ask the airline.
+            await refreshLive(also: id)
+        }
     }
 }

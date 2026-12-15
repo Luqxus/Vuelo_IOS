@@ -39,6 +39,13 @@ nonisolated struct FlightStatus: Codable, Equatable {
     var positions: [Position] = []
 }
 
+extension Pass {
+    /// The flight itself, whatever has been learnt of its gate and times since.
+    nonisolated func isSameFlight(as other: Pass) -> Bool {
+        id == other.id && flightNumber == other.flightNumber && fromCode == other.fromCode && toCode == other.toCode
+    }
+}
+
 nonisolated enum FlightStatusError: Error, Equatable {
     /// Tracking hasn't been set up in the project, or not for this account.
     case notSetUp
@@ -77,11 +84,18 @@ final class FlightTracker {
 
     /// Weather at each end, which needs no flight to be tracked.
     let weather: WeatherTracker
+    /// How late each flight runs, as last heard.
+    let live: LiveDetailsStore
+    private let didHear: (Pass, FlightStatus) -> Void
 
+    /// `didHear` is told of every answer, so that the gate and terminal can be saved with the pass.
     init(source: any FlightStatusSource = NoFlightStatusSource(), weather: WeatherTracker = WeatherTracker(),
+         live: LiveDetailsStore = LiveDetailsStore(), didHear: @escaping (Pass, FlightStatus) -> Void = { _, _ in },
          now: @escaping () -> Date = Date.init) {
         self.source = source
         self.weather = weather
+        self.live = live
+        self.didHear = didHear
         self.now = now
     }
 
@@ -91,7 +105,8 @@ final class FlightTracker {
         let ahead = pass.departure.timeIntervalSince(now())
         if ahead > 2 * 86_400 { return .notYet }
         if ahead < -9 * 86_400 { return .over }
-        if let entry = cache[pass.id], entry.pass == pass,
+        // A new gate saved with the pass is still the same flight.
+        if let entry = cache[pass.id], entry.pass.isSameFlight(as: pass),
            now().timeIntervalSince(entry.at) < lifetime(of: entry.result, fresh: fresh) {
             return entry.result
         }
@@ -100,6 +115,10 @@ final class FlightTracker {
             let status = try await source.status(flight: pass.flightNumber, from: pass.fromCode, to: pass.toCode,
                                                  date: Self.day(pass.departure))
             result = status.map(FlightTracking.live) ?? .notFound
+            if let status {
+                live.record(status, for: pass)
+                didHear(pass, status)
+            }
         } catch FlightStatusError.notSetUp {
             return .notSetUp
         } catch {
@@ -158,7 +177,7 @@ final class FlightViewModel {
             found.append(spot)
         }
         if let spot = await tracker.weather.weather(at: pass.toCode, end: .arrival,
-                                                    time: status?.arrives ?? pass.arrival) {
+                                                    time: status?.arrives ?? pass.arrival ?? pass.departure) {
             found.append(spot)
         }
         airports = found

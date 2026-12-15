@@ -42,7 +42,11 @@ struct AppServices {
                            airports: airports, account: account,
                            flights: FlightTracker(source: AppwriteFlightStatusSource(client: client),
                                                   weather: WeatherTracker(source: OpenMeteoWeatherSource(),
-                                                                          locate: { airports.airport($0) })),
+                                                                          locate: { airports.airport($0) }),
+                                                  live: LiveDetailsStore(defaults: .standard),
+                                                  didHear: { pass, status in
+                                                      if passes.apply(status, to: pass.id) { Task { await passes.sync() } }
+                                                  }),
                            reminders: reminders)
     }
 

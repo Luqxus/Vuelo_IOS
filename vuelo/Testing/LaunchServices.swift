@@ -57,9 +57,9 @@ extension AppServices {
                 session.lock()
             }
         }
-        let usesAppwrite = arguments.string(forKey: "uiTestBackend") == "appwrite"
-        let client = appwriteClient()
-        let auth: any AuthService = usesAppwrite ? appwriteAuth(client: client) : PlaceholderAuthService()
+        // Only made when asked for: Appwrite crashes on an empty address, and a build for tests can have no IDs.
+        let client = arguments.string(forKey: "uiTestBackend") == "appwrite" ? appwriteClient() : nil
+        let auth: any AuthService = client.map { appwriteAuth(client: $0) } ?? PlaceholderAuthService()
 
         let store = FilePassStore(url: URL.temporaryDirectory.appending(path: "uitest-passes.json"))
         let choice = arguments.string(forKey: "uiTestPasses")
@@ -69,7 +69,7 @@ extension AppServices {
         if choice == "sample" {
             try? store.save(PassArchive(passes: Pass.samples()))
         }
-        let passes = PassLibrary(store: store, remote: usesAppwrite ? AppwritePassRemote(client: client) : nil)
+        let passes = PassLibrary(store: store, remote: client.map { AppwritePassRemote(client: $0) })
         let account = AccountStore(auth: auth, defaults: defaults)
         session.onSignIn = {
             passes.accountMayHaveChanged()

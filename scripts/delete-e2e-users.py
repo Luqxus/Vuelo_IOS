@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """Lists, and with --delete removes, the accounts the end-to-end tests leave behind.
 
-Needs an Appwrite API key with the users.read and users.write scopes, kept out of the repo:
-    APPWRITE_API_KEY=... python3 scripts/delete-e2e-users.py [--delete]
+Needs an Appwrite API key with the users.read and users.write scopes, kept in .env
+(docs/secrets.md):
+    scripts/with-secrets.sh app admin -- python3 scripts/delete-e2e-users.py [--delete]
 """
 import json, os, pathlib, re, sys, urllib.parse, urllib.request
 
-config = (pathlib.Path(__file__).parent.parent / "vuelo/Services/AppwriteConfig.swift").read_text()
-endpoint = re.search(r'endpoint = "([^"]+)"', config).group(1)
-project = re.search(r'projectID = "([^"]+)"', config).group(1)
+config = json.loads((pathlib.Path(__file__).parent.parent / "vuelo/Appwrite.local.json").read_text())
+endpoint, project = config["endpoint"], config["projectID"]
 key = os.environ.get("APPWRITE_API_KEY") or sys.exit("Set APPWRITE_API_KEY.")
 ours = re.compile(r"e2e-[0-9a-f]{32}@example\.com")
 

@@ -1,147 +1,89 @@
 # Vuelo for iOS
 
-A SwiftUI app that keeps your boarding passes in one place. Add a pass from a photo, a PDF or the camera, and
-Vuelo reads its barcode, keeps it on the phone and syncs it to your account. It also tracks the flight live,
-shows the weather at both airports and unlocks with a PIN or Face ID.
+Vuelo keeps your boarding passes in one place. Add a pass from a photo, a PDF or the camera, and it reads the barcode,
+keeps the pass on your phone and syncs it to your account. It also tracks the flight live, shows the weather at both
+airports and unlocks with a PIN or Face ID.
 
 Website: <https://vuelo.space>
 
-Not built yet: flight alerts.
+## Quick start
 
-## What you need
-
-- A Mac with **Xcode 27.2 or later**. The app targets iOS 27.2.
-- An iOS 27.2 or later Simulator, or an iPhone.
-- The [Appwrite CLI](https://appwrite.io/docs/tooling/command-line/installation), which looks up the settings the app
-  is built with, and [Homebrew](https://brew.sh) to install it.
-- Only for the flight tracking function: [Go](https://go.dev/dl/) 1.27 or later.
-
-## 1. Set up Xcode
-
-1. Install Xcode from the [App Store](https://apps.apple.com/app/xcode/id497799835) or from
-   [Apple's downloads](https://developer.apple.com/download/applications/).
-2. Open it once, accept the licence and let it install its components.
-3. In **Xcode > Settings > Components**, install the iOS platform if it isn't there yet.
-4. To build from the terminal, point the command line tools at Xcode:
-
-   ```sh
-   sudo xcode-select -s /Applications/Xcode.app
-   xcodebuild -version
-   ```
-
-   If this is skipped, `xcodebuild` may stop with "tool 'xcodebuild' requires Xcode".
-
-## 2. Install the Appwrite CLI
+You need a Mac with [Xcode 27.2 or later](https://apps.apple.com/app/xcode/id497799835), [Homebrew](https://brew.sh)
+and access to the Vuelo project in Appwrite.
 
 ```sh
+# 1. Install the Appwrite CLI and log in
 brew install appwrite
 appwrite login
-appwrite list-projects
-```
 
-Log in with an account that has access to the Vuelo project. The last command should list **Vuelo**; if it doesn't, ask
-for access.
-
-## 3. Clone the repo
-
-```sh
+# 2. Clone the repo
 git clone git@github.com:Luqxus/Vuelo_IOS.git
 cd Vuelo_IOS
-```
 
-This needs an [SSH key on your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
-The main branch is `develop`.
-
-## 4. Set up the project
-
-```sh
-open vuelo.xcodeproj
-```
-
-Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
-fails, choose **File > Packages > Resolve Package Versions**.
-
-The Appwrite IDs are not in this repo. This looks them up with the Appwrite CLI and saves them in `.env`, which git
-ignores:
-
-```sh
+# 3. Get the app's settings from Appwrite, then build and run it
 make env
+make run
 ```
 
-Without access to the project, copy `.env.example` to `.env` and ask for the values. See [docs/secrets.md](docs/secrets.md).
+The first build downloads the app's packages, which can take a few minutes.
 
-`make run` builds the app with them. To build in Xcode instead, run `make config` first; it writes them to
-`vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account. Without them, Xcode
-builds an app that accepts any sign in and stays on the phone.
+- **New to Xcode?** Open it once first, accept the licence and let it install its components, including iOS.
+- **No access to Appwrite?** Copy `.env.example` to `.env` and ask for the values.
+- **Can't clone?** You need an
+  [SSH key on your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
 
-To run on an iPhone, select the `vuelo` target, open **Signing & Capabilities** and choose your team. If Xcode
-says the bundle ID is taken, use one of your own.
+Signing up in the app creates a real account.
 
-## 5. Build and run
-
-In Xcode, choose the **vuelo** scheme and a Simulator, then press **Command-R**.
-
-From the terminal:
+## Commands
 
 | Command | What it does |
 | --- | --- |
 | `make run` | Builds the app and opens it in the Simulator |
-| `make run:build` | Only makes a Debug build for the Simulator |
-| `make run:build-release` | Only makes an unsigned Release build for the Simulator, not for an iPhone or the App Store |
+| `make run:build` | Makes a Debug build |
+| `make run:build-release` | Makes an unsigned Release build |
+| `make run:tests` | Runs the unit, integration and UI tests |
+| `make run:tests-ci` | Runs only the unit tests, as Codemagic does |
+| `make run:e2e` | Runs the end-to-end tests, which leave accounts behind in the real Appwrite project |
+| `make env` | Fills in `.env` from Appwrite |
+| `make config` | Gives Xcode the settings in `.env` |
 
-They use the iPhone 18 Pro Simulator. For another one, add `DEVICE='iPhone 17'`;
-`xcrun simctl list devices available` lists yours.
+They use the iPhone 18 Pro Simulator. For another one, add `DEVICE='iPhone 17'`.
 
-## 6. Run the tests
-
-In Xcode, press **Command-U** to run everything. The UI tests take the longest.
-
-From the terminal:
-
-| Command | What it runs |
-| --- | --- |
-| `make run:tests` | Unit, integration and UI tests. Needs no secrets |
-| `make run:tests-ci` | Only the unit tests, as Codemagic does on every push |
-| `make run:e2e` | End-to-end tests on the real Appwrite project |
-
-`DEVICE` works here too.
-
-| Target | Folder | What it covers |
-| --- | --- | --- |
-| `vueloTests` | `Tests/Unit` | Logic and view models |
-| `vueloIntegrationTests` | `Tests/Integration` | The PIN, saved passes, barcodes and the account flow |
-| `vueloUITests` | `Tests/UI` | The app on screen, with made-up data and its own storage |
-
-The end-to-end tests in `Tests/UI` use the real Appwrite project and leave accounts behind, so only
-`make run:e2e` runs them. See [docs/appwrite.md](docs/appwrite.md#end-to-end-tests).
-
-The flight tracking function has its own tests:
+The flight tracking function is written in [Go](https://go.dev/dl/) 1.27. To run its tests:
 
 ```sh
 cd functions/flight-status
 go test ./...
 ```
 
-## 7. Release
+## Using Xcode
 
-Codemagic runs the unit tests on every push, and GitHub only allows a merge once they pass. Before a release, run the
-other tests on your Mac with `make run:tests`. Then push a version tag:
+Run `make config` once, open `vuelo.xcodeproj`, choose the **vuelo** scheme and press **Command-R** to run or
+**Command-U** to test. Without `make config`, the app accepts any sign in and keeps everything on the phone.
+
+To run on an iPhone, open **Signing & Capabilities** for the `vuelo` target and choose your team. If Xcode says the
+bundle ID is taken, use one of your own.
+
+## Releasing
+
+Codemagic runs the unit tests on every push. Before a release, run `make run:tests` on your Mac, then push a version tag:
 
 ```sh
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-Codemagic then makes a Release build. For now it is an unsigned build for the Simulator, not for the App Store. It needs
-the Appwrite IDs: see [docs/secrets.md](docs/secrets.md).
+Codemagic then makes a Release build. For now it is unsigned and only runs in the Simulator.
 
 ## Where things are
 
 | Folder | What is in it |
 | --- | --- |
-| `vuelo` | The app |
-| `Tests` | Its tests |
-| `functions/flight-status` | The Appwrite function that looks flights up, in Go |
-| `docs` | How to set up Appwrite, flight tracking and the secrets |
+| `vuelo` | The app, in SwiftUI |
+| `Tests` | Unit, integration and UI tests |
+| `functions/flight-status` | The Appwrite function that looks flights up |
+| `scripts` | What the `make` commands use, and setting up Appwrite |
 | `data` | The airport list |
-| `scripts` | Setting up Appwrite and the end-to-end tests |
+
+- [docs/appwrite.md](docs/appwrite.md): setting up Appwrite, flight tracking and the end-to-end tests
+- [docs/secrets.md](docs/secrets.md): where IDs, keys and passwords are kept

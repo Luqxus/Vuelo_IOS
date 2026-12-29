@@ -60,9 +60,7 @@ machine. Xcode's test logs record what is typed, so don't share them.
 
 ```sh
 python3 scripts/create-e2e-password.py
-TEST_RUNNER_E2E=1 xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro,OS=27.2' \
-  -only-testing:vueloUITests/AuthE2ETests -only-testing:vueloUITests/FlightE2ETests
+make run:e2e
 ```
 
 The auth tests leave one `e2e-…@example.com` account per run, the flight tests two and one row.

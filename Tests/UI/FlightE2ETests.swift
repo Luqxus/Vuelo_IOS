@@ -9,24 +9,23 @@ final class FlightE2ETests: VueloUITestCase {
 
     func testAFlightIsKeptInTheAccountAndOnlyThere() throws {
         let password = try endToEndPassword()
-        let boardingPass = try Self.boardingPass()
         let owner = newAccount(password)
         XCTContext.runActivity(named: "A new flight is uploaded") { _ in
-            relaunch(upload: boardingPass)
+            relaunch(upload: Self.boardingPass)
             addSampleFlight()
             waitForBackup()
         }
         XCTContext.runActivity(named: "It comes back to a phone that has nothing") { _ in
             relaunch(passes: "wipe")
-            XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 30), "The flight was not fetched")
+            XCTAssertTrue(app.buttons["pass-DL254"].waitForExistence(timeout: 30), "The flight was not fetched")
         }
         XCTContext.runActivity(named: "Another account can't see it") { _ in
             _ = newAccount(password)
-            XCTAssertFalse(app.buttons["pass-FA351"].waitForExistence(timeout: 10))
+            XCTAssertFalse(app.buttons["pass-DL254"].waitForExistence(timeout: 10))
         }
         XCTContext.runActivity(named: "Its owner still can") { _ in
             signIn(owner)
-            XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 30), "The flight was lost")
+            XCTAssertTrue(app.buttons["pass-DL254"].waitForExistence(timeout: 30), "The flight was lost")
         }
     }
 

@@ -8,7 +8,7 @@ final class HomeUITests: VueloUITestCase {
 
         // Close the pass that starts open, so nothing above the tapped one changes.
         let first = app.buttons["pass-VL715"]
-        first.tap()
+        app.buttons["Close pass"].tap()
         let second = app.buttons["pass-CZ234"]
         let settled = NSPredicate { _, _ in first.frame.height < 100 }
         XCTAssertEqual(XCTWaiter.wait(for: [XCTNSPredicateExpectation(predicate: settled, object: nil)], timeout: 5), .completed)

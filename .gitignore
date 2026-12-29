@@ -13,5 +13,5 @@ DerivedData/
 # The password of the end-to-end test accounts. See docs/appwrite.md.
 Tests/.e2e-password
 
-# A real boarding pass, kept only on its owner's machine. Tests that read it are skipped without it.
+# A personal boarding pass, never to be committed. No test needs it.
 Tests/Fixtures/flysafair-boarding-pass.png

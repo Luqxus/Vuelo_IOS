@@ -10,8 +10,13 @@ DerivedData/
 .idea/
 *.local.xcconfig
 
-# The password of the end-to-end test accounts. See docs/appwrite.md.
+# The Appwrite IDs, fetched from Google Secret Manager. See docs/secrets.md.
+vuelo/Appwrite.local.json
+
+# Secrets that must never be committed, in case a copy is ever saved here.
+.env*
 Tests/.e2e-password
+*service-account*.json
 
 # A personal boarding pass, never to be committed. No test needs it.
 Tests/Fixtures/flysafair-boarding-pass.png

@@ -13,13 +13,10 @@ class VueloUITestCase: XCTestCase {
         app = XCUIApplication()
     }
 
-    /// The password of every end-to-end account, from the file `scripts/create-e2e-password.py` writes.
+    /// The password of every end-to-end account, which `make run:e2e` fetches. See `docs/secrets.md`.
     func endToEndPassword() throws -> String {
-        let file = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: ".e2e-password")
-        let password = (try? String(contentsOf: file, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
-        return try XCTUnwrap(password?.isEmpty == false ? password : nil,
-                             "Run python3 scripts/create-e2e-password.py first")
+        let password = ProcessInfo.processInfo.environment["E2E_PASSWORD"]
+        return try XCTUnwrap(password?.isEmpty == false ? password : nil, "Run these with make run:e2e")
     }
 
     /// Launches on the test storage, starting from `seed`.

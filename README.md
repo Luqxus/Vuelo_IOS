@@ -46,9 +46,17 @@ open vuelo.xcodeproj
 Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
 fails, choose **File > Packages > Resolve Package Versions**.
 
-There is nothing else to set up for the Simulator. The app uses the Appwrite project in
-`vuelo/Services/AppwriteConfig.swift`, so signing up creates a real account there. To use a project of your own,
-or to run without a server, see [docs/appwrite.md](docs/appwrite.md).
+The Appwrite IDs are kept in Google Secret Manager, not in this repo. Ask for access, then sign in once:
+
+```sh
+brew install --cask gcloud-cli
+gcloud auth login
+gcloud config set project PROJECT_ID   # ask which one
+```
+
+`make run` fetches them for each build and deletes them after it. To build in Xcode instead, run `make config`
+first; it keeps them in `vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account.
+Without them, Xcode builds an app that accepts any sign in and stays on the phone. See [docs/secrets.md](docs/secrets.md).
 
 To run on an iPhone, select the `vuelo` target, open **Signing & Capabilities** and choose your team. If Xcode
 says the bundle ID is taken, use one of your own.
@@ -76,7 +84,7 @@ From the terminal:
 
 | Command | What it runs |
 | --- | --- |
-| `make run:tests` | Unit, integration and UI tests |
+| `make run:tests` | Unit, integration and UI tests. Needs no secrets |
 | `make run:tests-ci` | Only the quick ones, unit and integration, for CI |
 | `make run:e2e` | End-to-end tests on the real Appwrite project |
 
@@ -105,6 +113,6 @@ go test ./...
 | `vuelo` | The app |
 | `Tests` | Its tests |
 | `functions/flight-status` | The Appwrite function that looks flights up, in Go |
-| `docs` | How to set up Appwrite and flight tracking |
+| `docs` | How to set up Appwrite, flight tracking and the secrets |
 | `data` | The airport list |
 | `scripts` | Setting up Appwrite and the end-to-end tests |

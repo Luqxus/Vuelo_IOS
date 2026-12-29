@@ -1,14 +1,19 @@
-/// Where the backend is. None of these are secrets: never put an Appwrite API key in the app.
+import Foundation
+
+/// Where the backend is. The IDs come from `Appwrite.local.json`, which is not in the repository: `make run`
+/// and the other build commands fetch it from Google Secret Manager. See `docs/secrets.md`.
 ///
-/// While `endpoint` or `projectID` is empty the app runs on a placeholder that accepts any sign in.
-/// See `docs/appwrite.md`.
+/// Anyone with the app can read them, so never put an Appwrite API key there.
+/// Without the file the app runs on a placeholder that accepts any sign in.
 enum AppwriteConfig {
+    private static let ids = load(Bundle.main.url(forResource: "Appwrite.local", withExtension: "json"))
+
     /// From the console's project settings, e.g. "https://fra.cloud.appwrite.io/v1".
-    static let endpoint = "https://fra.cloud.appwrite.io/v1"
-    static let projectID = "6b1dbd900025ccc777bd"
+    static let endpoint = ids["endpoint"] ?? ""
+    static let projectID = ids["projectID"] ?? ""
     /// Where passes are synced: the `Tickets` table. See `docs/appwrite.md`.
-    static let databaseID = "6b1e592f0015a45040ed"
-    static let ticketsTableID = "6b1e6b30001aaa906630"
+    static let databaseID = ids["databaseID"] ?? ""
+    static let ticketsTableID = ids["ticketsTableID"] ?? ""
     /// The airport list the app keeps a copy of.
     static let airportsTableID = "airports"
     /// The function that looks flights up. See `functions/flight-status`.
@@ -17,4 +22,9 @@ enum AppwriteConfig {
     static let recoveryURL = ""
 
     static var isConfigured: Bool { !endpoint.isEmpty && !projectID.isEmpty }
+
+    static func load(_ file: URL?) -> [String: String] {
+        guard let file, let data = try? Data(contentsOf: file) else { return [:] }
+        return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]
+    }
 }

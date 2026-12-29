@@ -6,6 +6,9 @@
 DEVICE ?= iPhone 18 Pro
 XCODEBUILD_FLAGS ?=
 
+# Runs a command with secrets from Google Secret Manager. See docs/secrets.md.
+WITH = scripts/with-secrets.sh
+
 # xcodebuild needs Xcode itself. If only the Command Line Tools are selected, use Xcode from Applications.
 ifndef DEVELOPER_DIR
 ifneq (,$(findstring CommandLineTools,$(shell xcode-select -p 2>/dev/null)))
@@ -17,15 +20,19 @@ PROJECT = -project vuelo.xcodeproj -scheme vuelo
 ON_DEVICE = $(PROJECT) -destination 'platform=iOS Simulator,name=$(DEVICE)' $(XCODEBUILD_FLAGS)
 TEST = xcodebuild test $(ON_DEVICE)
 
-.PHONY: help run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e
+.PHONY: help config run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e
 
 help:
 	@echo "make run                Build the app and open it in the Simulator"
 	@echo "make run:build          Debug build for the Simulator"
 	@echo "make run:build-release  Release build for the Simulator, unsigned"
 	@echo "make run:tests          Unit, integration and UI tests"
-	@echo "make run:tests-ci       Unit and integration tests only, for CI"
+	@echo "make run:tests-ci       Unit and integration tests only, for CI. Needs no secrets"
 	@echo "make run:e2e            End-to-end tests on the real Appwrite project. Leaves test accounts behind"
+	@echo "make config             Fetch the Appwrite IDs and keep them, to build in Xcode"
+
+config:
+	@$(WITH) app --keep
 
 # Xcode is asked where it put the app, since that depends on its settings.
 run: run\:build
@@ -40,11 +47,11 @@ run: run\:build
 	xcrun simctl launch --terminate-running-process '$(DEVICE)' "$$(setting PRODUCT_BUNDLE_IDENTIFIER)"
 
 run\:build:
-	xcodebuild build $(ON_DEVICE)
+	$(WITH) app -- xcodebuild build $(ON_DEVICE)
 
 # Unsigned, so it needs no certificate, but it can't go on an iPhone or to the App Store.
 run\:build-release:
-	xcodebuild build $(PROJECT) -configuration Release -destination 'generic/platform=iOS Simulator' \
+	$(WITH) app -- xcodebuild build $(PROJECT) -configuration Release -destination 'generic/platform=iOS Simulator' \
 		CODE_SIGNING_ALLOWED=NO $(XCODEBUILD_FLAGS)
 
 run\:tests:
@@ -54,5 +61,4 @@ run\:tests-ci:
 	$(TEST) -only-testing:vueloTests -only-testing:vueloIntegrationTests
 
 run\:e2e:
-	@test -s Tests/.e2e-password || { echo "Run python3 scripts/create-e2e-password.py first"; exit 1; }
-	TEST_RUNNER_E2E=1 $(TEST) -only-testing:vueloUITests/AuthE2ETests -only-testing:vueloUITests/FlightE2ETests
+	TEST_RUNNER_E2E=1 $(WITH) app e2e -- $(TEST) -only-testing:vueloUITests/AuthE2ETests -only-testing:vueloUITests/FlightE2ETests

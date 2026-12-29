@@ -1,0 +1,81 @@
+# Secrets come from Google Secret Manager. Each workflow signs in with its own service account, whose key is the
+# only secret Codemagic holds. See docs/secrets.md.
+definitions:
+  scripts:
+    - &pick_simulator
+      name: Pick an iPhone simulator
+      script: |
+        NAME=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*' | sed 's/ *$//')
+        test -n "$NAME" || { echo "No iPhone simulator available"; exit 1; }
+        echo "Using $NAME"
+        echo "DEVICE=$NAME" >> "$CM_ENV"
+    - &google_sign_in
+      name: Sign in to Google
+      script: |
+        set -euo pipefail
+        KEY=$(mktemp)
+        trap 'rm -f "$KEY"' EXIT
+        printf '%s' "$GOOGLE_SERVICE_ACCOUNT_KEY" > "$KEY"
+        gcloud auth activate-service-account --key-file="$KEY" --quiet
+        PROJECT=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["project_id"])' "$KEY")
+        echo "VUELO_SECRETS_PROJECT=$PROJECT" >> "$CM_ENV"
+
+workflows:
+  merge-to-develop:
+    name: Test and build a release
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      groups:
+        - google_build
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: develop
+          include: true
+          source: true
+    scripts:
+      - *pick_simulator
+      - name: Unit and integration tests
+        # The UI tests (vueloUITests) are left out on purpose. The end-to-end tests have their own workflow.
+        script: make run:tests-ci XCODEBUILD_FLAGS="-resultBundlePath '$CM_BUILD_DIR/TestResults.xcresult'"
+      - *google_sign_in
+      - name: Release build for the iOS Simulator
+        # Only runs when the tests passed. Unsigned: no certificate is needed for the Simulator.
+        script: |
+          set -e
+          make run:build-release XCODEBUILD_FLAGS="-derivedDataPath '$CM_BUILD_DIR/release'"
+          # Without its IDs the app would accept any sign in, so never hand out such a build.
+          test -s "$CM_BUILD_DIR/release/Build/Products/Release-iphonesimulator/vuelo.app/Appwrite.local.json" ||
+            { echo "The app was built without its Appwrite IDs"; exit 1; }
+      - name: Zip the release app
+        script: |
+          cd "$CM_BUILD_DIR/release/Build/Products/Release-iphonesimulator"
+          ditto -c -k --sequesterRsrc --keepParent vuelo.app "$CM_BUILD_DIR/vuelo-release-simulator.zip"
+    artifacts:
+      - vuelo-release-simulator.zip
+      - TestResults.xcresult
+
+  # Started by hand: every run leaves accounts behind in the real Appwrite project.
+  end-to-end:
+    name: End-to-end tests
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      xcode: latest
+      groups:
+        - google_e2e
+    scripts:
+      - *pick_simulator
+      - *google_sign_in
+      - name: End-to-end tests
+        # xcodebuild's output and result bundle record what the tests type, including the password. The full output
+        # stays on the build machine, which is discarded, and only the results are shown.
+        script: |
+          set +e
+          make run:e2e > "$TMPDIR/e2e.log" 2>&1
+          STATUS=$?
+          grep -E "^(error|ERROR):|^make:|error: -\[|Test Case .*(passed|failed|skipped)|\*\* " "$TMPDIR/e2e.log"
+          exit $STATUS

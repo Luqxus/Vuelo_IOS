@@ -1,24 +1,24 @@
 # Appwrite setup
 
-Appwrite handles authentication, keeps a copy of each user's passes and holds the airport list. The project's endpoint and ID are in
-`vuelo/Services/AppwriteConfig.swift`. If either is empty, a placeholder that accepts any sign in is used.
+Appwrite handles authentication, keeps a copy of each user's passes and holds the airport list. The project's endpoint and IDs
+are kept in Google Secret Manager: see [secrets.md](secrets.md). In a build without them, a placeholder that accepts any sign in is used.
 
 1. In the Appwrite console, add an Apple platform with the bundle ID `com.utopia.vuelo`.
 2. In Auth settings, keep **Email/Password** on.
 3. Sign in with Apple: open the Apple provider, turn on **Native sign-in** and add the bundle ID.
    In Xcode, add the **Sign in with Apple** capability to the app target (needs a paid developer account).
 4. Password reset: host a page that completes the recovery, add its domain as a web platform, and set
-   `recoveryURL`.
+   `recoveryURL` in `vuelo/Services/AppwriteConfig.swift`.
 
 Never put an API key in the app.
 
 ## The tickets table
 
-Passes are saved on the phone first and synced to the `Tickets` table (IDs in `AppwriteConfig.swift`). It already
+Passes are saved on the phone first and synced to the `Tickets` table (IDs in `vuelo-app-config`). It already
 exists in the current project. In a new project, create the database and table once:
 
 ```sh
-APPWRITE_API_KEY=... python3 scripts/create-tickets-table.py
+scripts/with-secrets.sh app admin -- python3 scripts/create-tickets-table.py
 ```
 
 Row security is on and the table only grants `create("users")`, so a row can be read and changed only by the
@@ -55,14 +55,14 @@ Run its tests with `go test ./...` in that folder.
 `Tests/UI/AuthE2ETests.swift` signs up and signs in against the real project, and `FlightE2ETests.swift` adds a
 flight and checks it syncs to its owner only (it needs the table above). They are skipped unless asked for.
 
-Every test account gets the same password, kept in `Tests/.e2e-password`, which git ignores. Make it once per
-machine. Xcode's test logs record what is typed, so don't share them.
+Every test account gets the same password, kept in Google Secret Manager. Xcode's test logs record what is typed,
+so don't share them.
 
 ```sh
-python3 scripts/create-e2e-password.py
 make run:e2e
 ```
 
 The auth tests leave one `e2e-…@example.com` account per run, the flight tests two and one row.
-`scripts/delete-e2e-users.py` lists and deletes the accounts; delete the rows in the console.
+`scripts/with-secrets.sh app admin -- python3 scripts/delete-e2e-users.py` lists the accounts, and deletes them
+with `--delete`; delete the rows in the console.
 Sign in with Apple and password reset are not covered.

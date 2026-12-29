@@ -1,5 +1,6 @@
 # A pull request into develop runs the unit tests when it is opened and on each push to it. A version tag such as v1.2.0
-# builds a release. The other tests run on developers' Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
+# builds a release. The other tests run on developers' Macs. The Appwrite IDs are secret environment variables in
+# Codemagic: see docs/secrets.md.
 workflows:
   unit-tests:
     # GitHub's merge rule asks for a check with this name, so change both together.

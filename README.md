@@ -46,17 +46,17 @@ open vuelo.xcodeproj
 Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
 fails, choose **File > Packages > Resolve Package Versions**.
 
-The Appwrite IDs are kept in Google Secret Manager, not in this repo. Ask for access, then sign in once:
+The Appwrite IDs are not in this repo. Copy the example file and fill it in; [docs/secrets.md](docs/secrets.md)
+says where each value comes from:
 
 ```sh
-brew install --cask gcloud-cli
-gcloud auth login
-gcloud config set project PROJECT_ID   # ask which one
+cp .env.example .env
+chmod 600 .env
 ```
 
-`make run` fetches them for each build and deletes them after it. To build in Xcode instead, run `make config`
-first; it keeps them in `vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account.
-Without them, Xcode builds an app that accepts any sign in and stays on the phone. See [docs/secrets.md](docs/secrets.md).
+`make run` builds the app with them. To build in Xcode instead, run `make config` first; it writes them to
+`vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account. Without them, Xcode
+builds an app that accepts any sign in and stays on the phone.
 
 To run on an iPhone, select the `vuelo` target, open **Signing & Capabilities** and choose your team. If Xcode
 says the bundle ID is taken, use one of your own.
@@ -87,8 +87,11 @@ From the terminal:
 | `make run:tests` | Unit, integration and UI tests. Needs no secrets |
 | `make run:tests-ci` | Only the quick ones, unit and integration, for CI |
 | `make run:e2e` | End-to-end tests on the real Appwrite project |
+| `make ci:build` | On Codemagic: unit and integration tests, then a release build |
+| `make ci:e2e` | On Codemagic: the end-to-end tests |
 
-`DEVICE` works here too.
+`DEVICE` works with the `run` commands here too. The `ci` commands build the current branch as it is on GitHub, so
+push first.
 
 | Target | Folder | What it covers |
 | --- | --- | --- |

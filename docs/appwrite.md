@@ -1,7 +1,7 @@
 # Appwrite setup
 
 Appwrite handles authentication, keeps a copy of each user's passes and holds the airport list. The project's endpoint and IDs
-are kept in Google Secret Manager: see [secrets.md](secrets.md). In a build without them, a placeholder that accepts any sign in is used.
+are in `.env`, not in this repo: see [secrets.md](secrets.md). In a build without them, a placeholder that accepts any sign in is used.
 
 1. In the Appwrite console, add an Apple platform with the bundle ID `com.utopia.vuelo`.
 2. In Auth settings, keep **Email/Password** on.
@@ -14,7 +14,7 @@ Never put an API key in the app.
 
 ## The tickets table
 
-Passes are saved on the phone first and synced to the `Tickets` table (IDs in `vuelo-app-config`). It already
+Passes are saved on the phone first and synced to the `Tickets` table (IDs in `.env`). It already
 exists in the current project. In a new project, create the database and table once:
 
 ```sh
@@ -55,7 +55,7 @@ Run its tests with `go test ./...` in that folder.
 `Tests/UI/AuthE2ETests.swift` signs up and signs in against the real project, and `FlightE2ETests.swift` adds a
 flight and checks it syncs to its owner only (it needs the table above). They are skipped unless asked for.
 
-Every test account gets the same password, kept in Google Secret Manager. Xcode's test logs record what is typed,
+Every test account gets the same password, `E2E_PASSWORD`. Xcode's test logs record what is typed,
 so don't share them.
 
 ```sh

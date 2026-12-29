@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Creates the database and `Tickets` table where the app syncs passes, with the IDs in vuelo-app-config.
+"""Creates the database and `Tickets` table where the app syncs passes, with the IDs in .env.
 
 Users can add rows; each row's permissions then limit it to its owner. Safe to run again.
 Needs an Appwrite API key with the databases.write, tables.write and columns.write scopes,
 kept in
-Google Secret Manager (docs/secrets.md):
+.env (docs/secrets.md):
     scripts/with-secrets.sh app admin -- python3 scripts/create-tickets-table.py
 """
 import json, os, pathlib, sys, urllib.error, urllib.request

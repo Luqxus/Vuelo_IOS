@@ -6,7 +6,7 @@
 DEVICE ?= iPhone 18 Pro
 XCODEBUILD_FLAGS ?=
 
-# Runs a command with secrets from Google Secret Manager. See docs/secrets.md.
+# Runs a command with the secrets from .env, or from Codemagic. See docs/secrets.md.
 WITH = scripts/with-secrets.sh
 
 # xcodebuild needs Xcode itself. If only the Command Line Tools are selected, use Xcode from Applications.
@@ -20,7 +20,7 @@ PROJECT = -project vuelo.xcodeproj -scheme vuelo
 ON_DEVICE = $(PROJECT) -destination 'platform=iOS Simulator,name=$(DEVICE)' $(XCODEBUILD_FLAGS)
 TEST = xcodebuild test $(ON_DEVICE)
 
-.PHONY: help config run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e
+.PHONY: help config run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e ci\:build ci\:e2e
 
 help:
 	@echo "make run                Build the app and open it in the Simulator"
@@ -29,7 +29,9 @@ help:
 	@echo "make run:tests          Unit, integration and UI tests"
 	@echo "make run:tests-ci       Unit and integration tests only, for CI. Needs no secrets"
 	@echo "make run:e2e            End-to-end tests on the real Appwrite project. Leaves test accounts behind"
-	@echo "make config             Fetch the Appwrite IDs and keep them, to build in Xcode"
+	@echo "make ci:build           Unit and integration tests, then a release build, of this branch on Codemagic"
+	@echo "make ci:e2e             End-to-end tests of this branch on Codemagic. Leaves test accounts behind"
+	@echo "make config             Give Xcode the Appwrite IDs from .env, to build there"
 
 config:
 	@$(WITH) app --keep
@@ -62,3 +64,10 @@ run\:tests-ci:
 
 run\:e2e:
 	TEST_RUNNER_E2E=1 $(WITH) app e2e -- $(TEST) -only-testing:vueloUITests/AuthE2ETests -only-testing:vueloUITests/FlightE2ETests
+
+# These run on Codemagic, on the branch as it is on GitHub, and wait for the result.
+ci\:build:
+	@$(WITH) codemagic -- python3 scripts/codemagic.py merge-to-develop
+
+ci\:e2e:
+	@$(WITH) codemagic -- python3 scripts/codemagic.py end-to-end

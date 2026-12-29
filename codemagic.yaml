@@ -1,5 +1,4 @@
-# Secrets come from Google Secret Manager. Each workflow signs in with its own service account, whose key is the
-# only secret Codemagic holds. See docs/secrets.md.
+# The Appwrite IDs and the test password are secret environment variables in Codemagic. See docs/secrets.md.
 definitions:
   scripts:
     - &pick_simulator
@@ -9,16 +8,6 @@ definitions:
         test -n "$NAME" || { echo "No iPhone simulator available"; exit 1; }
         echo "Using $NAME"
         echo "DEVICE=$NAME" >> "$CM_ENV"
-    - &google_sign_in
-      name: Sign in to Google
-      script: |
-        set -euo pipefail
-        KEY=$(mktemp)
-        trap 'rm -f "$KEY"' EXIT
-        printf '%s' "$GOOGLE_SERVICE_ACCOUNT_KEY" > "$KEY"
-        gcloud auth activate-service-account --key-file="$KEY" --quiet
-        PROJECT=$(python3 -c 'import json, sys; print(json.load(open(sys.argv[1]))["project_id"])' "$KEY")
-        echo "VUELO_SECRETS_PROJECT=$PROJECT" >> "$CM_ENV"
 
 workflows:
   merge-to-develop:
@@ -28,7 +17,7 @@ workflows:
     environment:
       xcode: latest
       groups:
-        - google_build
+        - appwrite
     triggering:
       events:
         - push
@@ -41,7 +30,6 @@ workflows:
       - name: Unit and integration tests
         # The UI tests (vueloUITests) are left out on purpose. The end-to-end tests have their own workflow.
         script: make run:tests-ci XCODEBUILD_FLAGS="-resultBundlePath '$CM_BUILD_DIR/TestResults.xcresult'"
-      - *google_sign_in
       - name: Release build for the iOS Simulator
         # Only runs when the tests passed. Unsigned: no certificate is needed for the Simulator.
         script: |
@@ -66,10 +54,10 @@ workflows:
     environment:
       xcode: latest
       groups:
-        - google_e2e
+        - appwrite
+        - e2e
     scripts:
       - *pick_simulator
-      - *google_sign_in
       - name: End-to-end tests
         # xcodebuild's output and result bundle record what the tests type, including the password. The full output
         # stays on the build machine, which is discarded, and only the results are shown.

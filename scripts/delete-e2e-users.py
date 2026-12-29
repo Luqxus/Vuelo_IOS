@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Lists, and with --delete removes, the accounts the end-to-end tests leave behind.
 
-Needs an Appwrite API key with the users.read and users.write scopes, kept in Google
-Secret Manager (docs/secrets.md):
+Needs an Appwrite API key with the users.read and users.write scopes, kept in .env
+(docs/secrets.md):
     scripts/with-secrets.sh app admin -- python3 scripts/delete-e2e-users.py [--delete]
 """
 import json, os, pathlib, re, sys, urllib.parse, urllib.request

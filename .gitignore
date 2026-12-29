@@ -10,11 +10,12 @@ DerivedData/
 .idea/
 *.local.xcconfig
 
-# The Appwrite IDs, fetched from Google Secret Manager. See docs/secrets.md.
+# The Appwrite IDs, written by the make commands. See docs/secrets.md.
 vuelo/Appwrite.local.json
 
-# Secrets that must never be committed, in case a copy is ever saved here.
+# Secrets, which must never be committed.
 .env*
+!.env.example
 Tests/.e2e-password
 *service-account*.json
 

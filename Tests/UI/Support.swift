@@ -13,7 +13,7 @@ class VueloUITestCase: XCTestCase {
         app = XCUIApplication()
     }
 
-    /// The password of every end-to-end account, which `make run:e2e` fetches. See `docs/secrets.md`.
+    /// The password of every end-to-end account, which `make run:e2e` passes on. See `docs/secrets.md`.
     func endToEndPassword() throws -> String {
         let password = ProcessInfo.processInfo.environment["E2E_PASSWORD"]
         return try XCTUnwrap(password?.isEmpty == false ? password : nil, "Run these with make run:e2e")

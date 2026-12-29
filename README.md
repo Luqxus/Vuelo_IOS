@@ -1,9 +1,113 @@
 # Vuelo for iOS
 
-SwiftUI app: onboarding, sign up and sign in with Appwrite, and PIN unlock. See `docs/appwrite.md`.
+A SwiftUI app that keeps your boarding passes in one place. Add a pass from a photo, a PDF or the camera, and
+Vuelo reads its barcode, keeps it on the phone and syncs it to your account. It also tracks the flight live,
+shows the weather at both airports and unlocks with a PIN or Face ID.
 
-Open `vuelo.xcodeproj`. Press Command-U to run the tests.
+Not built yet: flight alerts.
 
-Passes are added from a photo, PDF or the camera, kept on the phone and synced to Appwrite (`docs/appwrite.md`).
+## What you need
 
-Not built yet: flight details, removing a flight, sign out.
+- A Mac with **Xcode 27.2 or later**. The app targets iOS 27.2.
+- An iOS 27.2 or later Simulator, or an iPhone.
+- Only for the flight tracking function: [Go](https://go.dev/dl/) 1.27 or later.
+
+## 1. Set up Xcode
+
+1. Install Xcode from the [App Store](https://apps.apple.com/app/xcode/id497799835) or from
+   [Apple's downloads](https://developer.apple.com/download/applications/).
+2. Open it once, accept the licence and let it install its components.
+3. In **Xcode > Settings > Components**, install the iOS platform if it isn't there yet.
+4. To build from the terminal, point the command line tools at Xcode:
+
+   ```sh
+   sudo xcode-select -s /Applications/Xcode.app
+   xcodebuild -version
+   ```
+
+   If this is skipped, `xcodebuild` may stop with "tool 'xcodebuild' requires Xcode".
+
+## 2. Clone the repo
+
+```sh
+git clone git@github.com:Luqxus/Vuelo_IOS.git
+cd Vuelo_IOS
+```
+
+This needs an [SSH key on your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
+The main branch is `develop`.
+
+## 3. Set up the project
+
+```sh
+open vuelo.xcodeproj
+```
+
+Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
+fails, choose **File > Packages > Resolve Package Versions**.
+
+There is nothing else to set up for the Simulator. The app uses the Appwrite project in
+`vuelo/Services/AppwriteConfig.swift`, so signing up creates a real account there. To use a project of your own,
+or to run without a server, see [docs/appwrite.md](docs/appwrite.md).
+
+To run on an iPhone, select the `vuelo` target, open **Signing & Capabilities** and choose your team. If Xcode
+says the bundle ID is taken, use one of your own.
+
+## 4. Build and run
+
+In Xcode, choose the **vuelo** scheme and a Simulator, then press **Command-R**.
+
+From the terminal:
+
+```sh
+xcodebuild build -project vuelo.xcodeproj -scheme vuelo \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+Use any Simulator you have; `xcrun simctl list devices available` lists them.
+
+## 5. Run the tests
+
+In Xcode, press **Command-U** to run everything. The UI tests take the longest.
+
+From the terminal, everything:
+
+```sh
+xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
+```
+
+Or only the quick ones:
+
+```sh
+xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
+  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
+  -only-testing:vueloTests -only-testing:vueloIntegrationTests
+```
+
+| Target | Folder | What it covers |
+| --- | --- | --- |
+| `vueloTests` | `Tests/Unit` | Logic and view models |
+| `vueloIntegrationTests` | `Tests/Integration` | The PIN, saved passes, barcodes and the account flow |
+| `vueloUITests` | `Tests/UI` | The app on screen, with made-up data and its own storage |
+
+The end-to-end tests in `Tests/UI` use the real Appwrite project and leave accounts behind, so they are skipped
+unless you ask for them. See [docs/appwrite.md](docs/appwrite.md#end-to-end-tests).
+
+The flight tracking function has its own tests:
+
+```sh
+cd functions/flight-status
+go test ./...
+```
+
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| `vuelo` | The app |
+| `Tests` | Its tests |
+| `functions/flight-status` | The Appwrite function that looks flights up, in Go |
+| `docs` | How to set up Appwrite and flight tracking |
+| `data` | The airport list |
+| `scripts` | Setting up Appwrite and the end-to-end tests |

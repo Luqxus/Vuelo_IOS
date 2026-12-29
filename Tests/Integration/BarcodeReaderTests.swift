@@ -23,7 +23,8 @@ struct BarcodeReaderTests {
         #expect(pass.dayOfYear == 6)
     }
 
-    @Test func readsAFlySafairPass() async throws {
+    @Test(.enabled(if: BoardingPassFixture.hasFlySafair, "The pass is not in the repository"))
+    func readsAFlySafairPass() async throws {
         let scan = try Data(contentsOf: URL(filePath: BoardingPassFixture.flySafair))
         let codes = await VisionBarcodeReader().barcodes(in: scan)
         let pass = try #require(codes.lazy.compactMap(Bcbp.init).first)

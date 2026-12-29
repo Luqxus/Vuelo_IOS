@@ -9,9 +9,10 @@ final class FlightE2ETests: VueloUITestCase {
 
     func testAFlightIsKeptInTheAccountAndOnlyThere() throws {
         let password = try endToEndPassword()
+        let boardingPass = try Self.boardingPass()
         let owner = newAccount(password)
         XCTContext.runActivity(named: "A new flight is uploaded") { _ in
-            relaunch(upload: Self.boardingPass)
+            relaunch(upload: boardingPass)
             addSampleFlight()
             waitForBackup()
         }

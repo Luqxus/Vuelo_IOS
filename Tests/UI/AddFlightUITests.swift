@@ -2,8 +2,8 @@ import XCTest
 
 /// The flight screens from end to end, without a server. The barcode is really read from a scanned pass.
 final class AddFlightUITests: VueloUITestCase {
-    func testAnUploadedPassIsCheckedSavedAndKept() {
-        launch("locked", upload: Self.boardingPass)
+    func testAnUploadedPassIsCheckedSavedAndKept() throws {
+        launch("locked", upload: try Self.boardingPass())
         typePIN("123456")
         expectText("YOUR BOARD IS CLEAR")
 
@@ -18,8 +18,8 @@ final class AddFlightUITests: VueloUITestCase {
         XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 10), "The pass was not kept")
     }
 
-    func testSavingWithoutTheTimesAsksForThem() {
-        launch("locked", upload: Self.boardingPass)
+    func testSavingWithoutTheTimesAsksForThem() throws {
+        launch("locked", upload: try Self.boardingPass())
         typePIN("123456")
         app.buttons["Add your first pass"].tap()
         app.buttons["Upload pass"].tap()

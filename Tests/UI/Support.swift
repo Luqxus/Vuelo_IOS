@@ -1,10 +1,15 @@
 import XCTest
 
 class VueloUITestCase: XCTestCase {
-    /// An old FlySafair boarding pass, Johannesburg (Lanseria) to Cape Town.
-    static let boardingPass = URL(filePath: #filePath)
-        .deletingLastPathComponent().deletingLastPathComponent()
-        .appending(path: "Fixtures/flysafair-boarding-pass.png").path
+    /// An old FlySafair boarding pass, Johannesburg (Lanseria) to Cape Town. Personal, so it is not in the
+    /// repository: tests that need it are skipped without it.
+    static func boardingPass() throws -> String {
+        let path = URL(filePath: #filePath)
+            .deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "Fixtures/flysafair-boarding-pass.png").path
+        try XCTSkipUnless(FileManager.default.fileExists(atPath: path), "The pass is not in the repository")
+        return path
+    }
 
     var app: XCUIApplication!
 

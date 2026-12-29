@@ -1,9 +1,9 @@
 # Secrets
 
 IDs, keys and passwords are never in this repo. Builds read them from environment variables: on a Mac from a `.env`
-file that git ignores, and on GitHub and Codemagic from their own secrets. The names are the same everywhere.
+file that git ignores, and on Codemagic from its environment variables. The names are the same in both.
 
-| Variable | What it is | On a Mac | On GitHub and Codemagic |
+| Variable | What it is | On a Mac | On Codemagic |
 | --- | --- | --- | --- |
 | `APPWRITE_ENDPOINT` | The Appwrite API address | Yes | Yes |
 | `APPWRITE_PROJECT_ID` | The Appwrite project | Yes | Yes |
@@ -38,18 +38,12 @@ The `make` commands read `.env` and pass on only what each one needs. To build i
 After a factory reset, do the three steps above again. There is nothing to back up: the API key can be replaced in the
 Appwrite console.
 
-## On GitHub
-
-In the repo, open **Settings > Secrets and variables > Actions** and add the five `APPWRITE_` values above as repository secrets. Only the
-builds of a version tag use them; the unit tests need none. While the repo is public, GitHub does not keep the built
-apps, because others could download them and read the IDs.
-
 ## On Codemagic
 
-Open the app's **Environment variables** and add the same five to the group `appwrite`. Tick **Secret** for each, so
-they are hidden in the logs and can't be read back.
+Open the app's **Environment variables** and add the five `APPWRITE_` IDs above to the group `appwrite`. Tick **Secret** for each, so
+they are hidden in the logs and can't be read back. Only the builds of a version tag use them; the unit tests need none.
 
-On both, anyone who can push to this repo could change a workflow to use the secrets, so limit who can.
+Anyone who can push to this repo could change a workflow to use the secrets, so limit who can.
 
 ## When someone leaves, or something leaks
 

@@ -124,16 +124,16 @@ go test ./...
 
 ## 7. Release
 
-Codemagic runs the unit tests on every push, and GitHub only allows a merge once they pass. Run the others on your Mac with `make run:tests` before a release. Then
-push a version tag:
+Codemagic runs the unit tests on every push, and GitHub only allows a merge once they pass. Before a release, run the
+other tests on your Mac with `make run:tests`. Then push a version tag:
 
 ```sh
 git tag v1.0.0
 git push origin v1.0.0
 ```
 
-GitHub then builds the app in Debug and Release, and Codemagic makes a Release build. For now these are unsigned builds
-for the Simulator, not for the App Store. Both need the Appwrite IDs: see [docs/secrets.md](docs/secrets.md).
+Codemagic then makes a Release build. For now it is an unsigned build for the Simulator, not for the App Store. It needs
+the Appwrite IDs: see [docs/secrets.md](docs/secrets.md).
 
 ## Where things are
 

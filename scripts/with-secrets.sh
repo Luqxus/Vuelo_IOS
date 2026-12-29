@@ -8,7 +8,7 @@
 #   admin  APPWRITE_API_KEY, for the scripts that change the Appwrite project
 #
 # `scripts/with-secrets.sh app --keep` writes the IDs and leaves them there, for building in Xcode.
-# They come from environment variables, as on GitHub and Codemagic, or else from .env. Nothing here prints them.
+# They come from environment variables, as on Codemagic, or else from .env. Nothing here prints them.
 # How to set it up: docs/secrets.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."

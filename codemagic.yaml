@@ -1,5 +1,5 @@
-# Every push runs the unit tests, and a version tag such as v1.2.0 builds a release. The other tests run on developers'
-# Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
+# A pull request into develop runs the unit tests when it is opened and on each push to it. A version tag such as v1.2.0
+# builds a release. The other tests run on developers' Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
 workflows:
   unit-tests:
     # GitHub's merge rule asks for a check with this name, so change both together.
@@ -10,12 +10,13 @@ workflows:
       xcode: 27.2
     triggering:
       events:
-        - push
+        - pull_request
       branch_patterns:
-        - pattern: '*'
+        # The branch being merged into, not the one being merged.
+        - pattern: develop
           include: true
-          source: true
-      # Only the newest push to a branch matters, and build minutes are limited.
+          source: false
+      # Only the newest push to a pull request matters, and build minutes are limited.
       cancel_previous_builds: true
     scripts:
       - name: Unit tests

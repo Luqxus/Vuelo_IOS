@@ -5,6 +5,10 @@ import SwiftUI
 struct ActionButtonStyle: ButtonStyle {
     var background: Color = .sunshine
 
+    /// Draws a wide button, which fades while it is pressed.
+    ///
+    /// - Parameter configuration: The button's label and whether it is pressed.
+    /// - Returns: The button.
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.inter(15, semibold: true))

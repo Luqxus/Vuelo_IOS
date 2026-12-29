@@ -134,6 +134,10 @@ struct Keypad: View {
         }
     }
 
+    /// One number key of the keypad.
+    ///
+    /// - Parameter value: The number, from 0 to 9.
+    /// - Returns: The key.
     private func digit(_ value: Int) -> some View {
         Button("\(value)") { onDigit(value) }
             .buttonStyle(KeyStyle(size: keySize))
@@ -142,6 +146,10 @@ struct Keypad: View {
     private struct KeyStyle: ButtonStyle {
         let size: CGFloat
 
+        /// Draws a round key, which changes colour while it is pressed.
+        ///
+        /// - Parameter configuration: The key's label and whether it is pressed.
+        /// - Returns: The key.
         func makeBody(configuration: Configuration) -> some View {
             configuration.label
                 .font(.custom("SpaceMono-Bold", fixedSize: 22))

@@ -14,6 +14,13 @@ struct LanguageView: View {
         }
     }
 
+    /// One language to choose, with a tick if it is the current one.
+    ///
+    /// - Parameters:
+    ///   - language: The language, or nil to follow the phone.
+    ///   - title: Its name.
+    ///   - subtitle: A smaller line under the name, if any.
+    /// - Returns: The row.
     private func row(_ language: AppLanguage?, title: Text, subtitle: LocalizedStringKey? = nil) -> some View {
         let selected = settings.chosen == language
         return Button { settings.choose(language) } label: {

@@ -96,6 +96,10 @@ struct TermsView: View {
         }
     }
 
+    /// A heading over grey bars, standing in for text that isn't written yet.
+    ///
+    /// - Parameter title: The heading.
+    /// - Returns: The section.
     private func section(_ title: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(title).font(.mono(13, relativeTo: .headline)).foregroundStyle(.textPrimary)

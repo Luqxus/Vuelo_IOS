@@ -24,6 +24,12 @@ nonisolated struct Weather: Equatable, Sendable {
     /// The SF Symbol for the weather, the set Apple's Weather app draws from.
     var symbol: String { Self.symbol(code: code, isDay: isDay) }
 
+    /// Picks the picture for a kind of weather.
+    ///
+    /// - Parameters:
+    ///   - code: The WMO weather code.
+    ///   - isDay: Whether the sun is up.
+    /// - Returns: The name of an SF Symbol.
     static func symbol(code: Int, isDay: Bool) -> String {
         switch code {
         case 0: isDay ? "sun.max.fill" : "moon.stars.fill"
@@ -78,18 +84,46 @@ nonisolated struct DayForecast: Equatable, Sendable, Identifiable {
 
 /// Where the weather comes from. `time` is the airport's own clock, kept as GMT like the times on a pass.
 protocol WeatherSource {
+    /// Fetches the weather at a place and time.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    ///   - time: The hour wanted, on the place's own clock kept as GMT.
+    ///   - now: The current time, which tells a forecast from the past.
+    /// - Returns: The weather.
     func weather(latitude: Double, longitude: Double, at time: Date, now: Date) async throws -> Weather
-    /// Seven days, from today at that place.
+
+    /// Fetches the days ahead.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    /// - Returns: Seven days, from today at that place.
     func week(latitude: Double, longitude: Double) async throws -> [DayForecast]
 }
 
 nonisolated enum WeatherError: Error { case unavailable }
 
 struct NoWeatherSource: WeatherSource {
+    /// Always fails, as there is nowhere to ask.
+    ///
+    /// - Parameters:
+    ///   - latitude: Not used.
+    ///   - longitude: Not used.
+    /// - Returns: Never returns.
     func week(latitude: Double, longitude: Double) async throws -> [DayForecast] {
         throw WeatherError.unavailable
     }
 
+    /// Always fails, as there is nowhere to ask.
+    ///
+    /// - Parameters:
+    ///   - latitude: Not used.
+    ///   - longitude: Not used.
+    ///   - time: Not used.
+    ///   - now: Not used.
+    /// - Returns: Never returns.
     func weather(latitude: Double, longitude: Double, at time: Date, now: Date) async throws -> Weather {
         throw WeatherError.unavailable
     }
@@ -97,18 +131,38 @@ struct NoWeatherSource: WeatherSource {
 
 /// Open-Meteo's forecast, which also holds the last three months. No key; free for non-commercial use.
 struct OpenMeteoWeatherSource: WeatherSource {
+    /// Fetches the weather from Open-Meteo.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    ///   - time: The hour wanted, on the place's own clock kept as GMT.
+    ///   - now: The current time, which tells a forecast from the past.
+    /// - Returns: The weather.
     func weather(latitude: Double, longitude: Double, at time: Date, now: Date) async throws -> Weather {
         let (data, response) = try await URLSession.shared.data(from: Self.url(latitude: latitude, longitude: longitude, at: time))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw WeatherError.unavailable }
         return try Self.decode(data, at: time, now: now)
     }
 
+    /// Fetches the days ahead from Open-Meteo.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    /// - Returns: Seven days, from today at that place.
     func week(latitude: Double, longitude: Double) async throws -> [DayForecast] {
         let (data, response) = try await URLSession.shared.data(from: Self.weekURL(latitude: latitude, longitude: longitude))
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw WeatherError.unavailable }
         return try Self.decodeWeek(data)
     }
 
+    /// Builds the address to ask for the days ahead.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    /// - Returns: The address.
     nonisolated static func weekURL(latitude: Double, longitude: Double) -> URL {
         var url = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
         url.queryItems = [
@@ -121,6 +175,10 @@ struct OpenMeteoWeatherSource: WeatherSource {
         return url.url!
     }
 
+    /// Reads Open-Meteo's answer about the days ahead.
+    ///
+    /// - Parameter data: The answer, as JSON.
+    /// - Returns: The days. One with a reading missing is left out.
     nonisolated static func decodeWeek(_ data: Data) throws -> [DayForecast] {
         struct Response: Decodable {
             struct Daily: Decodable {
@@ -142,6 +200,13 @@ struct OpenMeteoWeatherSource: WeatherSource {
         }
     }
 
+    /// Builds the address to ask for one day's weather, hour by hour.
+    ///
+    /// - Parameters:
+    ///   - latitude: The place's latitude.
+    ///   - longitude: Its longitude.
+    ///   - time: A time on that day, on the place's own clock kept as GMT.
+    /// - Returns: The address.
     nonisolated static func url(latitude: Double, longitude: Double, at time: Date) -> URL {
         let day = time.formatted(.iso8601.year().month().day())
         var url = URLComponents(string: "https://api.open-meteo.com/v1/forecast")!
@@ -158,6 +223,13 @@ struct OpenMeteoWeatherSource: WeatherSource {
         return url.url!
     }
 
+    /// Finds the hour wanted in Open-Meteo's answer.
+    ///
+    /// - Parameters:
+    ///   - data: The answer, as JSON.
+    ///   - time: The hour wanted, on the place's own clock kept as GMT.
+    ///   - now: The current time, which tells a forecast from the past.
+    /// - Returns: The weather at that hour.
     nonisolated static func decode(_ data: Data, at time: Date, now: Date) throws -> Weather {
         struct Response: Decodable {
             struct Hourly: Decodable {
@@ -229,10 +301,22 @@ final class WeatherTracker {
         self.now = now
     }
 
-    /// Nil when the airport's position isn't known, so there is nowhere to put it on a map.
+    /// Finds the weather at one end of a flight.
+    ///
+    /// - Parameters:
+    ///   - code: The airport's code.
+    ///   - end: Whether the flight leaves from there or lands there.
+    ///   - time: When it does, on the airport's clock.
+    /// - Returns: The airport and its weather, or nil when its position isn't known, so there is nowhere to put it on a
+    ///   map.
     func weather(at code: String, end: AirportWeather.End, time: Date) async -> AirportWeather? {
         guard let airport = locate(code), let latitude = airport.latitude, let longitude = airport.longitude else { return nil }
         let week = end == .arrival ? await week(at: code, latitude: latitude, longitude: longitude) : []
+
+        /// Puts the airport together with a report.
+        ///
+        /// - Parameter report: The weather, or why there is none.
+        /// - Returns: What to show on the map.
         func spot(_ report: AirportWeather.Report) -> AirportWeather {
             AirportWeather(end: end, airport: airport, time: time, report: report, week: week)
         }
@@ -251,7 +335,13 @@ final class WeatherTracker {
         }
     }
 
-    /// Empty when there is no outlook to show.
+    /// Finds the days ahead at an airport.
+    ///
+    /// - Parameters:
+    ///   - code: The airport's code.
+    ///   - latitude: Its latitude.
+    ///   - longitude: Its longitude.
+    /// - Returns: The days, or none when there is no outlook to show.
     private func week(at code: String, latitude: Double, longitude: Double) async -> [DayForecast] {
         if let entry = weeks[code], now().timeIntervalSince(entry.at) < 1_800 { return entry.days }
         guard let days = try? await source.week(latitude: latitude, longitude: longitude) else { return [] }
@@ -263,6 +353,12 @@ final class WeatherTracker {
 #if DEBUG
 /// Made-up weather, for previews and UI tests.
 struct SampleWeatherSource: WeatherSource {
+    /// Gives a made-up week, with a different sky each day.
+    ///
+    /// - Parameters:
+    ///   - latitude: Not used.
+    ///   - longitude: Not used.
+    /// - Returns: Seven days from today.
     func week(latitude: Double, longitude: Double) async throws -> [DayForecast] {
         let today = Date(timeIntervalSince1970: (Date.now.timeIntervalSince1970 / 86_400).rounded(.down) * 86_400)
         return [0, 1, 3, 61, 71, 2, 95].enumerated().map { offset, code in
@@ -271,6 +367,14 @@ struct SampleWeatherSource: WeatherSource {
         }
     }
 
+    /// Gives made-up weather: rain in the north and a clear, cold day elsewhere.
+    ///
+    /// - Parameters:
+    ///   - latitude: Decides which of the two.
+    ///   - longitude: Not used.
+    ///   - time: Not used.
+    ///   - now: Not used.
+    /// - Returns: The made-up weather.
     func weather(latitude: Double, longitude: Double, at time: Date, now: Date) async throws -> Weather {
         latitude > 45
             ? Weather(temperature: 9, feelsLike: 6, code: 61, isDay: true, windDirection: 240, windSpeed: 14,
@@ -281,6 +385,9 @@ struct SampleWeatherSource: WeatherSource {
 }
 
 extension WeatherTracker {
+    /// Makes a tracker with made-up weather at two airports, London Heathrow and New York JFK.
+    ///
+    /// - Returns: The tracker.
     static func sample() -> WeatherTracker {
         let airports = [
             "LHR": Airport(code: "LHR", name: "London Heathrow", country: "GB", latitude: 51.47, longitude: -0.45),

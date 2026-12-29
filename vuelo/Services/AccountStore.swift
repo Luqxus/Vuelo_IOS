@@ -35,6 +35,9 @@ final class AccountStore {
         remember(fetched)
     }
 
+    /// Changes the person's name in the account and on the phone.
+    ///
+    /// - Parameter name: The new name.
     func rename(to name: String) async throws {
         try await auth.updateName(name)
         guard var updated = details else { return await refresh() }
@@ -48,6 +51,9 @@ final class AccountStore {
         defaults?.removeObject(forKey: Self.key)
     }
 
+    /// Keeps the details on the phone, so they show without a connection.
+    ///
+    /// - Parameter new: The details to keep.
     private func remember(_ new: AccountDetails) {
         details = new
         defaults?.set(try? JSONEncoder().encode(new), forKey: Self.key)

@@ -18,6 +18,7 @@ final class ForgotPasswordViewModel {
 
     var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
 
+    /// Sends the password reset email, if the address is valid.
     func submit() async {
         submitted = true
         errorMessage = nil

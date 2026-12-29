@@ -17,10 +17,23 @@ nonisolated struct FlightStep: Equatable, Identifiable {
 
     var id: Kind { kind }
 
+    /// Lists what happens on the day: boarding, take-off and landing.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - live: The latest about the flight, if known.
+    ///   - now: The current time.
+    ///   - timeZone: The phone's time zone.
+    /// - Returns: The steps, in order.
     static func steps(for pass: Pass, live: FlightStatus? = nil, now: Date,
                       timeZone: TimeZone = .current) -> [FlightStep] {
         // Flight times are the airport's clock kept as GMT, so compare with the phone's clock read the same way.
         let clock = now.addingTimeInterval(TimeInterval(timeZone.secondsFromGMT(for: now)))
+
+        /// Says how long is left until a time.
+        ///
+        /// - Parameter time: The time, on the airport's clock.
+        /// - Returns: Done, or the minutes or hours left. Nil when it is a day or more away.
         func status(_ time: Date) -> Status? {
             let left = Int((time.timeIntervalSince(clock) / 60).rounded(.up))
             return switch left {
@@ -40,6 +53,11 @@ nonisolated struct FlightStep: Equatable, Identifiable {
             steps.append(FlightStep(kind: .land, time: pass.arrival, status: nil))
             return steps
         }
+
+        /// Says whether a flight keeps to its times. Under five minutes counts as on time.
+        ///
+        /// - Parameter delay: The delay in seconds, or nil if it isn't known.
+        /// - Returns: On time or late, or nil if it isn't known.
         func punctuality(_ delay: Int?) -> Status? {
             // Under five minutes counts as on time.
             delay.map { $0 < 300 ? .onTime : .late($0 / 60) }
@@ -125,6 +143,12 @@ struct FlightDetailsView: View {
         }
     }
 
+    /// A red notice across the ticket.
+    ///
+    /// - Parameters:
+    ///   - title: What happened.
+    ///   - detail: What it means for the person.
+    /// - Returns: The notice.
     private func banner(_ title: LocalizedStringKey, _ detail: LocalizedStringKey) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(title).font(.mono(15))
@@ -179,6 +203,10 @@ struct FlightDetailsView: View {
         .ignoresSafeArea(edges: .bottom)
     }
 
+    /// One step of the day, with its time and status.
+    ///
+    /// - Parameter step: The step.
+    /// - Returns: The row.
     private func row(_ step: FlightStep) -> some View {
         HStack {
             Text(PassFormat.time(step.time))
@@ -196,6 +224,10 @@ struct FlightDetailsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// Names a step.
+    ///
+    /// - Parameter kind: Which step.
+    /// - Returns: Its name.
     private func name(_ kind: FlightStep.Kind) -> LocalizedStringKey {
         switch kind {
         case .boarding: "Boarding"
@@ -204,6 +236,10 @@ struct FlightDetailsView: View {
         }
     }
 
+    /// A step's status, as a coloured label.
+    ///
+    /// - Parameter status: The status.
+    /// - Returns: The label.
     private func chip(_ status: FlightStep.Status) -> some View {
         let text: Text = switch status {
         case .onTime: Text("ON TIME")
@@ -217,6 +253,10 @@ struct FlightDetailsView: View {
             .chip(color(status), width: 74)
     }
 
+    /// Picks the colour of a status.
+    ///
+    /// - Parameter status: The status.
+    /// - Returns: The colour.
     private func color(_ status: FlightStep.Status) -> Color {
         switch status {
         case .done, .onTime: Color("Mint")
@@ -225,6 +265,10 @@ struct FlightDetailsView: View {
         }
     }
 
+    /// An airport code on split flaps, read out as a whole.
+    ///
+    /// - Parameter code: The airport's code.
+    /// - Returns: One flap for each letter.
     private func flaps(_ code: String) -> some View {
         HStack(spacing: 4) {
             ForEach(Array(code.enumerated()), id: \.offset) { _, character in
@@ -236,6 +280,13 @@ struct FlightDetailsView: View {
         .accessibilityLabel(code)
     }
 
+    /// A large value under its label, such as the gate.
+    ///
+    /// - Parameters:
+    ///   - label: What the value is.
+    ///   - value: The value.
+    ///   - old: What it was before, shown crossed out, if it changed.
+    /// - Returns: The value and its label.
     private func fact(_ label: LocalizedStringKey, _ value: String, old: String? = nil) -> some View {
         VStack(spacing: 4) {
             Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)

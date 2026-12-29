@@ -29,6 +29,11 @@ nonisolated struct Pass: Identifiable, Codable, Hashable {
 
     /// Over from the day after it lands. Flight times are each airport's own clock, so going by the
     /// minute could be hours out. `today` is read in the phone's time zone.
+    ///
+    /// - Parameters:
+    ///   - today: The current time.
+    ///   - timeZone: The phone's time zone.
+    /// - Returns: Whether the flight is over.
     func isExpired(today: Date, timeZone: TimeZone = .current) -> Bool {
         var flight = Calendar(identifier: .gregorian)
         flight.timeZone = TimeZone(identifier: "GMT")!
@@ -43,11 +48,22 @@ nonisolated struct Pass: Identifiable, Codable, Hashable {
 nonisolated enum PassFormat {
     private static let gmt = TimeZone(identifier: "GMT")!
 
+    /// Writes a time as on the ticket.
+    ///
+    /// - Parameter date: The time, on the airport's clock.
+    /// - Returns: The time as HH:mm.
     static func time(_ date: Date) -> String {
         formatter("HH:mm").string(from: date)
     }
 
     /// "TODAY", or a date such as "22 DEC". `today` is read in the phone's time zone.
+    ///
+    /// - Parameters:
+    ///   - date: The day, on the airport's clock.
+    ///   - today: The current time.
+    ///   - timeZone: The phone's time zone.
+    ///   - locale: The language to use.
+    /// - Returns: The day in capitals.
     static func day(_ date: Date, today: Date, timeZone: TimeZone = .current,
                     locale: Locale = Locale(identifier: "en_US_POSIX")) -> String {
         let day = formatter("d MMM")
@@ -62,6 +78,10 @@ nonisolated enum PassFormat {
         return day.string(from: date).uppercased(with: locale)
     }
 
+    /// Makes a formatter for times kept on the airport's clock.
+    ///
+    /// - Parameter format: The pattern, such as "HH:mm".
+    /// - Returns: The formatter.
     private static func formatter(_ format: String) -> DateFormatter {
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
@@ -74,16 +94,45 @@ nonisolated enum PassFormat {
 #if DEBUG
 extension Pass {
     /// Made-up passes, the ones in the designs, for previews and tests.
+    ///
+    /// - Parameter now: The time to count from.
+    /// - Returns: The passes.
     nonisolated static func samples(from now: Date = .now) -> [Pass] {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "GMT")!
         let today = calendar.startOfDay(for: now)
+
+        /// Finds a time some days from today.
+        ///
+        /// - Parameters:
+        ///   - days: How many days from today.
+        ///   - hour: The hour.
+        ///   - minute: The minute.
+        /// - Returns: The time.
         func at(_ days: Int, _ hour: Int, _ minute: Int) -> Date {
             today.addingTimeInterval(TimeInterval(days * 86_400 + hour * 3_600 + minute * 60))
         }
+
+        /// Makes a pass with a barcode the app can read back.
+        ///
+        /// - Parameters:
+        ///   - number: The flight number.
+        ///   - from: The code and city it leaves from.
+        ///   - to: The code and city it goes to.
+        ///   - departure: When it leaves.
+        ///   - seat: The seat.
+        ///   - gate: The gate, if known.
+        /// - Returns: The pass.
         func pass(_ number: String, _ from: (String, String), _ to: (String, String),
                   _ departure: Date, _ seat: String, _ gate: String?) -> Pass {
             // Fixed-width fields, as on a real pass, so that the app can read it back.
+
+            /// Fills text up with spaces, or cuts it, to a fixed width.
+            ///
+            /// - Parameters:
+            ///   - text: The text.
+            ///   - width: How many characters it must have.
+            /// - Returns: The text at that width.
             func padded(_ text: String, _ width: Int) -> String {
                 text.padding(toLength: width, withPad: " ", startingAt: 0)
             }

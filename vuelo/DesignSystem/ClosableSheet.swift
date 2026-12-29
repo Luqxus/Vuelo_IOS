@@ -22,12 +22,18 @@ struct ClosableSheet<Content: View>: View {
 
 extension View {
     /// In light mode a sheet is the same grey as the screens, so that white cards and tickets show on it.
+    ///
+    /// - Returns: The sheet with its background.
     func boardSheetBackground() -> some View { modifier(BoardSheetBackground()) }
 }
 
 private struct BoardSheetBackground: ViewModifier {
     @Environment(\.colorScheme) private var colorScheme
 
+    /// Puts the background behind the sheet.
+    ///
+    /// - Parameter content: The sheet's content.
+    /// - Returns: The content with its background.
     func body(content: Content) -> some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)

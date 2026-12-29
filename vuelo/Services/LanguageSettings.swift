@@ -18,6 +18,9 @@ nonisolated enum AppLanguage: String, CaseIterable, Identifiable {
     }
 
     /// The first of `identifiers` that the app speaks, such as "es" for "es-MX".
+    ///
+    /// - Parameter identifiers: Languages, in the order the person prefers them.
+    /// - Returns: The language, or nil if the app speaks none of them.
     static func matching(_ identifiers: [String]) -> AppLanguage? {
         for identifier in identifiers {
             let code = identifier.prefix { $0 != "-" && $0 != "_" }
@@ -50,6 +53,9 @@ final class LanguageSettings {
         locale = saved.map(Self.locale) ?? .autoupdatingCurrent
     }
 
+    /// Changes the app's language and remembers it.
+    ///
+    /// - Parameter language: The language, or nil to follow the phone.
     func choose(_ language: AppLanguage?) {
         chosen = language
         if let language {
@@ -63,6 +69,9 @@ final class LanguageSettings {
     }
 
     /// The language with the phone's own region, so dates and numbers stay familiar.
+    ///
+    /// - Parameter language: The language.
+    /// - Returns: The locale.
     nonisolated static func locale(for language: AppLanguage) -> Locale {
         var components = Locale.Components(locale: .current)
         components.languageComponents = Locale.Language.Components(identifier: language.rawValue)

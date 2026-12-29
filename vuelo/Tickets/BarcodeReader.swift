@@ -5,14 +5,26 @@ import Vision
 
 /// Finds the barcodes in a picture or a PDF, on this device.
 protocol BarcodeReader {
+    /// Finds the barcodes in a file.
+    ///
+    /// - Parameter file: A picture or a PDF.
+    /// - Returns: What they say, or an empty list if there are none.
     func barcodes(in file: Data) async -> [String]
 }
 
 struct VisionBarcodeReader: BarcodeReader {
+    /// Finds the barcodes in a file, away from the main thread.
+    ///
+    /// - Parameter file: A picture or a PDF.
+    /// - Returns: What they say, or an empty list if there are none.
     func barcodes(in file: Data) async -> [String] {
         await Task.detached(priority: .userInitiated) { Self.read(file) }.value
     }
 
+    /// Looks through a file's pages, and stops at the first with a barcode.
+    ///
+    /// - Parameter file: A picture or a PDF.
+    /// - Returns: What the barcodes on that page say.
     private nonisolated static func read(_ file: Data) -> [String] {
         for page in pages(of: file) {
             let found = detect(in: page)
@@ -26,6 +38,10 @@ struct VisionBarcodeReader: BarcodeReader {
         return []
     }
 
+    /// Finds the barcodes in a picture, of the kinds airlines use.
+    ///
+    /// - Parameter image: The picture.
+    /// - Returns: What they say.
     private nonisolated static func detect(in image: CGImage) -> [String] {
         let request = VNDetectBarcodesRequest()
         #if targetEnvironment(simulator)
@@ -43,6 +59,9 @@ struct VisionBarcodeReader: BarcodeReader {
 
     /// Twice the size with a white border, which barcodes near an edge need. Nil when the picture is
     /// already large.
+    ///
+    /// - Parameter image: The picture.
+    /// - Returns: The larger picture, or nil.
     private nonisolated static func enlarged(_ image: CGImage) -> CGImage? {
         let margin = 40
         let (width, height) = (image.width * 2 + margin * 2, image.height * 2 + margin * 2)
@@ -58,6 +77,9 @@ struct VisionBarcodeReader: BarcodeReader {
     }
 
     /// A picture is one page; the first few pages of a PDF are drawn as pictures.
+    ///
+    /// - Parameter file: A picture or a PDF.
+    /// - Returns: The pages, or none if the file can't be read.
     private nonisolated static func pages(of file: Data) -> [CGImage] {
         if let provider = CGDataProvider(data: file as CFData), let document = CGPDFDocument(provider),
            document.numberOfPages > 0 {
@@ -73,6 +95,10 @@ struct VisionBarcodeReader: BarcodeReader {
         return [image]
     }
 
+    /// Draws a page of a PDF as a picture, on white.
+    ///
+    /// - Parameter page: The page.
+    /// - Returns: The picture, or nil if it can't be drawn.
     private nonisolated static func draw(_ page: CGPDFPage) -> CGImage? {
         let box = page.getBoxRect(.cropBox)
         let scale = min(4, 3000 / max(box.width, box.height))

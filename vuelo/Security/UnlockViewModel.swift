@@ -46,6 +46,9 @@ final class UnlockViewModel {
         return "Try again in \(time)."
     }
 
+    /// Adds a digit. The last one checks the PIN. Does nothing while the keypad is locked.
+    ///
+    /// - Parameter digit: The key pressed, from 0 to 9.
     func append(_ digit: Int) {
         guard !isLockedOut else { return }
         // After a wrong PIN the full row stays on screen until the next key press.
@@ -64,6 +67,7 @@ final class UnlockViewModel {
         }
     }
 
+    /// Removes the last digit. Does nothing while the keypad is locked.
     func deleteLast() {
         guard !isLockedOut else { return }
         errorMessage = nil
@@ -77,6 +81,7 @@ final class UnlockViewModel {
         await unlockWithBiometrics()
     }
 
+    /// Asks for Face ID or Touch ID, and unlocks if that succeeds.
     func unlockWithBiometrics() async {
         guard let biometry, !isLockedOut else { return }
         let reason: LocalizedStringResource = "Unlock Vuelo with \(biometry.name)."
@@ -85,6 +90,7 @@ final class UnlockViewModel {
         }
     }
 
+    /// Works out how long the keypad stays locked, and clears the entry once that ends.
     func refreshLockout() {
         let wasLockedOut = isLockedOut
         secondsLeft = session.lockoutEnd.map { max(1, Int($0.timeIntervalSince(now()).rounded(.up))) } ?? 0
@@ -94,6 +100,7 @@ final class UnlockViewModel {
         }
     }
 
+    /// Updates the time left every second, until the task is cancelled.
     func runCountdown() async {
         while !Task.isCancelled {
             refreshLockout()
@@ -101,6 +108,7 @@ final class UnlockViewModel {
         }
     }
 
+    /// Goes to the sign in screen, for someone who forgot their PIN.
     func signInAgain() {
         session.requireSignIn()
     }

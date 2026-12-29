@@ -54,6 +54,8 @@ struct SettingsRow<Trailing: View>: View {
     }
 
     /// Titled in the system's red, for a row that ends or removes something.
+    ///
+    /// - Returns: The row with a red title.
     func destructive() -> Self {
         var row = self
         row.titleColor = .red
@@ -99,6 +101,10 @@ struct Chevron: View {
 
 /// The switch as drawn in the design: a dark knob on yellow when on.
 struct BoardToggleStyle: ToggleStyle {
+    /// Draws the app's own switch, in its colours.
+    ///
+    /// - Parameter configuration: The switch's label and whether it is on.
+    /// - Returns: The switch.
     func makeBody(configuration: Configuration) -> some View {
         Button {
             configuration.isOn.toggle()

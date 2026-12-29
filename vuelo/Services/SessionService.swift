@@ -64,6 +64,7 @@ final class SessionService {
         return .ready
     }
 
+    /// Remembers that onboarding was seen, and moves on.
     func finishOnboarding() {
         defaults.set(true, forKey: Key.seenOnboarding)
         stage = storedStage
@@ -79,6 +80,9 @@ final class SessionService {
         stage = storedStage
     }
 
+    /// Saves the person's PIN and lets them in.
+    ///
+    /// - Parameter digits: The PIN's digits.
     func savePIN(_ digits: String) throws {
         try pin.save(digits)
         defaults.set(true, forKey: Key.hasPIN)
@@ -86,6 +90,9 @@ final class SessionService {
         stage = storedStage
     }
 
+    /// Remembers the answer to the Face ID or Touch ID offer, and moves on.
+    ///
+    /// - Parameter enabled: Whether to unlock with it from now on.
     func finishBiometricsOffer(enabled: Bool) {
         defaults.set(true, forKey: Key.biometricsAsked)
         defaults.set(enabled, forKey: Key.biometricsEnabled)
@@ -102,6 +109,8 @@ final class SessionService {
     }
 
     /// Call with true only after Face ID or Touch ID has succeeded.
+    ///
+    /// - Parameter enabled: Whether to unlock with it from now on.
     func setBiometricsEnabled(_ enabled: Bool) {
         defaults.set(enabled, forKey: Key.biometricsEnabled)
     }
@@ -127,11 +136,16 @@ final class SessionService {
         return nil
     }
 
+    /// Locks the app, so that it asks for the PIN.
     func lock() {
         isUnlocked = false
         stage = storedStage
     }
 
+    /// Tries a PIN. Too many wrong ones lock the keypad for a while.
+    ///
+    /// - Parameter digits: The digits typed.
+    /// - Returns: Whether it was right, how many attempts are left, or when the keypad opens again.
     func submitPIN(_ digits: String) -> PINAttempt {
         if let end = lockoutEnd { return .lockedOut(until: end) }
         if pin.matches(digits) {
@@ -162,12 +176,14 @@ final class SessionService {
         stage = storedStage
     }
 
+    /// Lets the person in and forgets earlier wrong attempts.
     private func unlock() {
         clearFailedAttempts()
         isUnlocked = true
         stage = storedStage
     }
 
+    /// Forgets the PIN and the Face ID or Touch ID choice.
     private func clearPIN() {
         pin.delete()
         isUnlocked = false
@@ -176,6 +192,7 @@ final class SessionService {
         }
     }
 
+    /// Forgets wrong attempts and opens the keypad again.
     private func clearFailedAttempts() {
         defaults.removeObject(forKey: Key.failedAttempts)
         defaults.removeObject(forKey: Key.lockoutEnd)

@@ -72,6 +72,10 @@ struct NerdStatsView: View {
         }
     }
 
+    /// Everything known about the flight: how far it is, and its numbers.
+    ///
+    /// - Parameter status: The flight's status.
+    /// - Returns: The progress bar and tiles.
     @ViewBuilder private func stats(_ status: FlightStatus) -> some View {
         if status.positions.isEmpty {
             Text("Live position appears once the flight takes off.")
@@ -150,6 +154,10 @@ struct NerdStatsView: View {
         .clipShape(.rect(cornerRadius: 20))
     }
 
+    /// A weather symbol on the map, which opens that airport's weather.
+    ///
+    /// - Parameter spot: The airport and its weather.
+    /// - Returns: The button.
     private func weatherButton(_ spot: AirportWeather) -> some View {
         Button { shownWeather = spot } label: {
             Image(systemName: spot.weather?.symbol ?? "questionmark")
@@ -166,6 +174,12 @@ struct NerdStatsView: View {
         .accessibilityLabel("Weather at \(spot.airport.code)")
     }
 
+    /// How much of the way is flown, and the time left.
+    ///
+    /// - Parameters:
+    ///   - progress: The part flown, from 0 to 100.
+    ///   - eta: When it lands, if known.
+    /// - Returns: The bar and its labels.
     private func progressBar(_ progress: Int, eta: Date?) -> some View {
         VStack(spacing: 8) {
             ProgressView(value: Double(min(max(progress, 0), 100)), total: 100).tint(.accentText)
@@ -182,6 +196,12 @@ struct NerdStatsView: View {
         }
     }
 
+    /// A small card with one number.
+    ///
+    /// - Parameters:
+    ///   - label: What the number is.
+    ///   - value: The number, with its unit.
+    /// - Returns: The card.
     private func tile(_ label: LocalizedStringKey, _ value: String) -> some View {
         card(label) {
             Text(verbatim: value)
@@ -193,6 +213,12 @@ struct NerdStatsView: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// A card with a label over its content.
+    ///
+    /// - Parameters:
+    ///   - label: The label.
+    ///   - content: What goes under it.
+    /// - Returns: The card.
     private func card(_ label: LocalizedStringKey, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)
@@ -203,6 +229,10 @@ struct NerdStatsView: View {
         .background(.fill.tertiary, in: .rect(cornerRadius: 12))
     }
 
+    /// Names a flight's state.
+    ///
+    /// - Parameter state: The state.
+    /// - Returns: Its name.
     private func name(_ state: FlightStatus.State) -> LocalizedStringKey {
         switch state {
         case .scheduled: "SCHEDULED"
@@ -217,6 +247,10 @@ struct NerdStatsView: View {
 private struct AltitudeProfile: Shape {
     let heights: [Int]
 
+    /// Draws the plane's height over the flight, with the highest point at the top.
+    ///
+    /// - Parameter rect: The space to draw in.
+    /// - Returns: The line.
     func path(in rect: CGRect) -> Path {
         let top = Double(max(heights.max() ?? 1, 1))
         var path = Path()

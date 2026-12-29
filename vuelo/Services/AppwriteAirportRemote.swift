@@ -12,6 +12,12 @@ struct AppwriteAirportRemote: AirportRemote {
         tables = TablesDB(client)
     }
 
+    /// Fetches one page of changed rows, oldest first.
+    ///
+    /// - Parameters:
+    ///   - since: The time of the last change already known, or nil for every row.
+    ///   - after: The ID of the last row of the page before, or nil for the first page.
+    /// - Returns: The changes.
     func changes(since: String?, after: String?) async throws -> [AirportChange] {
         var queries = [Query.orderAsc("$updatedAt"), Query.limit(Self.pageSize)]
         if let since { queries.append(Query.greaterThanEqual("$updatedAt", value: since)) }
@@ -31,6 +37,12 @@ nonisolated struct AirportRow: Codable {
     /// Nil counts as on.
     var active: Bool?
 
+    /// Turns the row into a change to the airport list.
+    ///
+    /// - Parameters:
+    ///   - rowID: The row's ID.
+    ///   - updatedAt: When the row last changed.
+    /// - Returns: The change.
     func change(rowID: String, updatedAt: String) -> AirportChange {
         AirportChange(
             airport: Airport(code: iata, name: name ?? "", country: country ?? "",

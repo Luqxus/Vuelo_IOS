@@ -14,6 +14,15 @@ ours = re.compile(r"e2e-[0-9a-f]{32}@example\.com")
 
 
 def call(method, path):
+    """Sends a request to Appwrite with the API key.
+
+    Args:
+        method: The HTTP method.
+        path: What to ask for, after the endpoint.
+
+    Returns:
+        The answer, or None if it is empty.
+    """
     request = urllib.request.Request(endpoint + path, method=method, headers={
         "X-Appwrite-Project": project, "X-Appwrite-Key": key, "User-Agent": "vuelo-e2e-cleanup"})
     with urllib.request.urlopen(request, timeout=30) as response:

@@ -45,6 +45,11 @@ final class HomeViewModel {
         let all = library.passes
         return all.filter { !isExpired($0) } + all.filter(isExpired).reversed()
     }
+
+    /// Checks whether a pass's flight is over.
+    ///
+    /// - Parameter pass: The pass.
+    /// - Returns: True from the day after it lands.
     func isExpired(_ pass: Pass) -> Bool { pass.isExpired(today: now()) }
     var loadFailed: Bool { library.loadFailed }
     var isBackedUp: Bool { library.isBackedUp }
@@ -64,22 +69,39 @@ final class HomeViewModel {
         showsNotBackedUp ? "\(passes.count) passes · not backed up" : "\(passes.count) passes"
     }
 
+    /// Writes the day a pass is for.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - locale: The language to use.
+    /// - Returns: "TODAY", or a date such as "22 DEC".
     func day(of pass: Pass, locale: Locale) -> String {
         PassFormat.day(pass.departure, today: now(), locale: locale)
     }
 
     /// Opens a closed pass, or closes the open one.
+    ///
+    /// - Parameter pass: The pass that was tapped.
     func tap(_ pass: Pass) {
         choice = openID == pass.id ? .none : .pass(pass.id)
     }
 
+    /// Opens a pass's details.
+    ///
+    /// - Parameter pass: The pass.
     func showDetails(of pass: Pass) { detailsPass = pass }
 
+    /// Makes the view model for a pass's details.
+    ///
+    /// - Parameter pass: The pass.
+    /// - Returns: A new view model.
     func detailsViewModel(for pass: Pass) -> PassDetailsViewModel {
         PassDetailsViewModel(pass: pass, flights: flights, now: now(), onDelete: delete)
     }
 
     /// Removes a pass here and, when it can be reached, from the account.
+    ///
+    /// - Parameter id: The pass's ID.
     func delete(_ id: Pass.ID) throws {
         try library.remove(id)
         Task { await library.sync() }
@@ -88,17 +110,31 @@ final class HomeViewModel {
     /// Empty until the account has been read.
     var initials: String { account?.initials ?? "" }
 
+    /// Opens the sheet for adding a flight.
     func addFlight() { isAddingFlight = true }
+
+    /// Opens Settings.
     func showSettings() { isShowingSettings = true }
+
+    /// Opens the notifications.
     func showNotifications() { isShowingNotifications = true }
+
+    /// Fetches the person's name and email.
     func loadAccount() async { await account?.refresh() }
+
+    /// Brings the passes on the phone and in the account together.
     func sync() async { await library.sync() }
 
+    /// Makes the view model for adding a flight.
+    ///
+    /// - Returns: A new view model.
     func addFlightViewModel() -> AddFlightViewModel {
         AddFlightViewModel(reader: reader, airports: airports, presetUpload: presetUpload, now: now, onSave: add)
     }
 
     /// Saves a pass, opens it and uploads it.
+    ///
+    /// - Parameter pass: The new pass.
     func add(_ pass: Pass) throws {
         choice = .pass(try library.add(pass))
         Task { await library.sync() }

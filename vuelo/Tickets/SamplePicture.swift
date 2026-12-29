@@ -7,6 +7,9 @@ import UniformTypeIdentifiers
 /// Pictures to upload in tests, where there is no photo library or camera to use.
 enum SamplePicture {
     /// A white page with `message` as a barcode, or a blank page when it is empty. PNG.
+    ///
+    /// - Parameter message: What the barcode says.
+    /// - Returns: The picture's data.
     static func png(barcode message: String) -> Data {
         let barcode = PassBarcodeImage.image(for: message)
         let scale = 4, margin = 40

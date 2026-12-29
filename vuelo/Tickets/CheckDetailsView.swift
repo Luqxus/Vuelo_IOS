@@ -62,6 +62,10 @@ struct CheckDetailsView: View {
         }
     }
 
+    /// The pass as it will be saved.
+    ///
+    /// - Parameter pass: The pass.
+    /// - Returns: The ticket.
     private func ticket(_ pass: Pass) -> some View {
         VStack(spacing: 0) {
             AirlineBand(airline: pass.airline, flight: pass.flightNumber)
@@ -99,6 +103,12 @@ struct CheckDetailsView: View {
         .clipShape(.rect(cornerRadius: 20))
     }
 
+    /// A heading with a coloured dot.
+    ///
+    /// - Parameters:
+    ///   - title: The heading.
+    ///   - color: The dot's colour.
+    /// - Returns: The heading.
     private func section(_ title: LocalizedStringKey, _ color: Color) -> some View {
         HStack(spacing: 8) {
             Circle().fill(color).frame(width: 6, height: 6)
@@ -108,6 +118,13 @@ struct CheckDetailsView: View {
         .accessibilityAddTraits(.isHeader)
     }
 
+    /// A box around a field, outlined in red when it must be filled in.
+    ///
+    /// - Parameters:
+    ///   - label: What the field is.
+    ///   - required: Whether it still has to be filled in.
+    ///   - content: The field.
+    /// - Returns: The box.
     private func box(_ label: LocalizedStringKey, required: Bool = false, @ViewBuilder content: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.inter(11)).foregroundStyle(required ? Color.alertText : .textSecondary)
@@ -123,6 +140,12 @@ struct CheckDetailsView: View {
         }
     }
 
+    /// A field that can be left empty.
+    ///
+    /// - Parameters:
+    ///   - label: What the field is.
+    ///   - text: What is typed in it.
+    /// - Returns: The field in its box.
     private func textField(_ label: LocalizedStringKey, _ text: Binding<String>) -> some View {
         box(label) {
             TextField(label, text: text, prompt: Text("Add").foregroundStyle(.textSecondary))
@@ -134,6 +157,13 @@ struct CheckDetailsView: View {
         }
     }
 
+    /// A field for a time, with a number pad.
+    ///
+    /// - Parameters:
+    ///   - label: What the field is.
+    ///   - text: What is typed in it.
+    ///   - valid: Whether that is a time.
+    /// - Returns: The field in its box.
     private func timeField(_ label: LocalizedStringKey, _ text: Binding<String>, valid: Bool) -> some View {
         box(label, required: !valid) {
             TextField(label, text: text, prompt: Text("HH:MM").foregroundStyle(.textSecondary))
@@ -147,6 +177,10 @@ struct CheckDetailsView: View {
         }
     }
 
+    /// The choices a barcode doesn't settle: the seat class, and whether the ticket is refundable.
+    ///
+    /// - Parameter pass: The pass to change.
+    /// - Returns: The choices.
     private func options(_ pass: Binding<Pass>) -> some View {
         VStack(spacing: 18) {
             HStack {
@@ -168,11 +202,18 @@ struct CheckDetailsView: View {
         .padding(.top, 8)
     }
 
+    /// A line that says what is wrong.
+    ///
+    /// - Parameter text: The message.
+    /// - Returns: The line.
     private func message(_ text: LocalizedStringKey) -> some View {
         Text(text).font(.inter(13)).foregroundStyle(.alertText)
     }
 
-    /// An empty field means "not known".
+    /// Lets a text field edit a value that may be missing. An empty field means "not known".
+    ///
+    /// - Parameter value: The value.
+    /// - Returns: The value as text.
     private func optional(_ value: Binding<String?>) -> Binding<String> {
         Binding(get: { value.wrappedValue ?? "" }, set: { value.wrappedValue = $0.isEmpty ? nil : $0 })
     }

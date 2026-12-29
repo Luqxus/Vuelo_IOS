@@ -16,6 +16,10 @@ struct PassBarcodeImage: View {
 
     private static let context = CIContext()
 
+    /// Draws a message as a PDF417 barcode, the kind on boarding passes.
+    ///
+    /// - Parameter message: What the barcode says.
+    /// - Returns: The picture, or nil if the message is empty or can't be drawn.
     static func image(for message: String) -> CGImage? {
         guard !message.isEmpty, let data = message.data(using: .isoLatin1) else { return nil }
         let filter = CIFilter.pdf417BarcodeGenerator()

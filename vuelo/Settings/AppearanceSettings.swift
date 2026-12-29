@@ -32,12 +32,17 @@ final class AppearanceSettings {
         chosen = defaults.string(forKey: Self.key).flatMap(AppAppearance.init) ?? .system
     }
 
+    /// Changes the app's appearance and remembers it.
+    ///
+    /// - Parameter appearance: Light, dark, or the same as the phone.
     func choose(_ appearance: AppAppearance) {
         chosen = appearance
         defaults.set(appearance.rawValue, forKey: Self.key)
     }
 
     /// Set on the windows, so that sheets already open change too.
+    ///
+    /// - Parameter appearance: Light, dark, or the same as the phone.
     static func apply(_ appearance: AppAppearance) {
         #if os(iOS)
         let style: UIUserInterfaceStyle = switch appearance {

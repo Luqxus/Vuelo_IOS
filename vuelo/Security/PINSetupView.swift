@@ -26,6 +26,10 @@ struct PINSetupView: View {
         )
     }
 
+    /// One of the two screens for choosing a PIN.
+    ///
+    /// - Parameter confirming: True for the screen that asks for the PIN again.
+    /// - Returns: The screen.
     private func step(confirming: Bool) -> some View {
         // The screen sliding out keeps a full row of dots.
         PINScreen(

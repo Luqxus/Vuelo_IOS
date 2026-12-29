@@ -3,8 +3,18 @@ import Foundation
 import Security
 
 protocol PINService {
+    /// Saves a PIN, in place of any other.
+    ///
+    /// - Parameter pin: The PIN's digits.
     func save(_ pin: String) throws
+
+    /// Checks a PIN.
+    ///
+    /// - Parameter pin: The digits typed.
+    /// - Returns: Whether it is the saved one. False if there is none.
     func matches(_ pin: String) -> Bool
+
+    /// Forgets the PIN.
     func delete()
 }
 
@@ -25,6 +35,9 @@ struct KeychainPINService: PINService {
         [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service]
     }
 
+    /// Saves a salted hash of the PIN in the keychain, which never leaves this phone.
+    ///
+    /// - Parameter pin: The PIN's digits.
     func save(_ pin: String) throws {
         var salt = Data(count: Self.saltLength)
         let status = salt.withUnsafeMutableBytes {
@@ -40,6 +53,10 @@ struct KeychainPINService: PINService {
         guard result == errSecSuccess else { throw Failure.keychain(result) }
     }
 
+    /// Checks a PIN against the saved hash. Takes as long whichever digit is wrong.
+    ///
+    /// - Parameter pin: The digits typed.
+    /// - Returns: Whether it is the saved one. False if there is none.
     func matches(_ pin: String) -> Bool {
         var request = query
         request[kSecReturnData as String] = true
@@ -50,10 +67,17 @@ struct KeychainPINService: PINService {
         return zip(attempt, data.suffix(Self.hashLength)).reduce(0) { $0 | ($1.0 ^ $1.1) } == 0
     }
 
+    /// Removes the PIN from the keychain.
     func delete() {
         SecItemDelete(query as CFDictionary)
     }
 
+    /// Hashes a PIN slowly, which makes guessing it expensive.
+    ///
+    /// - Parameters:
+    ///   - pin: The PIN's digits.
+    ///   - salt: Random data that makes equal PINs hash differently.
+    /// - Returns: The hash.
     private func hash(_ pin: String, salt: Data) throws -> Data {
         var output = [UInt8](repeating: 0, count: Self.hashLength)
         let salt = [UInt8](salt)

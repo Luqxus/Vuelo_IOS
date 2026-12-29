@@ -21,10 +21,14 @@ final class SignInViewModel: AppleSignInHandling {
     var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
     var passwordError: LocalizedStringResource? { submitted && password.isEmpty ? "Enter your password." : nil }
 
+    /// Makes the forgotten password sheet's view model, with the email already typed.
+    ///
+    /// - Returns: A new view model.
     func forgotPassword() -> ForgotPasswordViewModel {
         ForgotPasswordViewModel(email: email, auth: auth)
     }
 
+    /// Signs in, if the email and password can be right.
     func submit() async {
         submitted = true
         errorMessage = nil

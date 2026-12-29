@@ -6,6 +6,8 @@ enum AuthRoute: Hashable {
 
 extension [AuthRoute] {
     /// Goes back to `route` if it is already underneath, and pushes it if not.
+    ///
+    /// - Parameter route: The screen to show.
     mutating func show(_ route: AuthRoute) {
         if let index = firstIndex(of: route) {
             removeSubrange((index + 1)...)
@@ -27,7 +29,18 @@ final class AuthFlowViewModel {
         path = services.session.isReauthenticating ? [.signIn] : []
     }
 
+    /// Makes the welcome screen's view model.
+    ///
+    /// - Returns: A new view model.
     func welcome() -> WelcomeViewModel { WelcomeViewModel(services: services) }
+
+    /// Makes the sign up screen's view model.
+    ///
+    /// - Returns: A new view model.
     func signUp() -> SignUpViewModel { SignUpViewModel(services: services) }
+
+    /// Makes the sign in screen's view model.
+    ///
+    /// - Returns: A new view model.
     func signIn() -> SignInViewModel { SignInViewModel(services: services) }
 }

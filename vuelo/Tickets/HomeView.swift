@@ -92,6 +92,7 @@ struct HomeView: View {
         }
     }
 
+    /// Scrolls so that the open pass can be seen.
     private func scrollToOpen() {
         guard let open = viewModel.openIndex else { return }
         scrollPosition.scrollTo(y: StackLayout.scroll(open: open, current: scrollOffset, viewport: viewport))
@@ -112,6 +113,9 @@ struct HomeView: View {
                alignment: .top)
     }
 
+    /// Opens or closes a pass, and scrolls to it.
+    ///
+    /// - Parameter pass: The pass that was tapped.
     private func tap(_ pass: Pass) {
         withAnimation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.15)) {
             viewModel.tap(pass)
@@ -184,6 +188,10 @@ struct HomeView: View {
 
 /// The dashed flight path over the globe.
 private struct RouteArc: Shape {
+    /// Draws the curve between two airports.
+    ///
+    /// - Parameter rect: The space to draw in.
+    /// - Returns: The curve.
     func path(in rect: CGRect) -> Path {
         Path { path in
             path.move(to: CGPoint(x: rect.minX, y: rect.maxY))

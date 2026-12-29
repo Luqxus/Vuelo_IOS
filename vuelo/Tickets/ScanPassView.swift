@@ -60,6 +60,7 @@ struct ScanPassView: View {
         #endif
     }
 
+    /// Takes a photo, for a barcode the camera doesn't pick up by itself.
     private func capture() {
         #if os(iOS)
         Task {
@@ -109,6 +110,10 @@ private struct DataScanner: UIViewControllerRepresentable {
     let handle: ScannerHandle
     let found: (String) -> Void
 
+    /// Makes the camera screen and starts looking for barcodes.
+    ///
+    /// - Parameter context: Holds the coordinator that hears what is found.
+    /// - Returns: The screen.
     func makeUIViewController(context: Context) -> DataScannerViewController {
         let scanner = DataScannerViewController(
             recognizedDataTypes: [.barcode(symbologies: [.pdf417, .aztec, .qr, .dataMatrix])],
@@ -120,12 +125,25 @@ private struct DataScanner: UIViewControllerRepresentable {
         return scanner
     }
 
+    /// Does nothing: the camera screen never changes.
+    ///
+    /// - Parameters:
+    ///   - scanner: Not used.
+    ///   - context: Not used.
     func updateUIViewController(_ scanner: DataScannerViewController, context: Context) {}
 
+    /// Stops the camera when the screen goes away.
+    ///
+    /// - Parameters:
+    ///   - scanner: The camera screen.
+    ///   - coordinator: Not used.
     static func dismantleUIViewController(_ scanner: DataScannerViewController, coordinator: Coordinator) {
         scanner.stopScanning()
     }
 
+    /// Makes the object that hears what the camera finds.
+    ///
+    /// - Returns: The coordinator.
     func makeCoordinator() -> Coordinator { Coordinator(found: found) }
 
     final class Coordinator: NSObject, DataScannerViewControllerDelegate {
@@ -136,6 +154,12 @@ private struct DataScanner: UIViewControllerRepresentable {
             self.found = found
         }
 
+        /// Passes on the first barcode found, and stops looking.
+        ///
+        /// - Parameters:
+        ///   - dataScanner: The camera screen.
+        ///   - addedItems: What it has just found.
+        ///   - allItems: Not used.
         func dataScanner(_ dataScanner: DataScannerViewController, didAdd addedItems: [RecognizedItem],
                          allItems: [RecognizedItem]) {
             for case .barcode(let barcode) in addedItems where !isDone {

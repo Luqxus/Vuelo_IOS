@@ -64,6 +64,15 @@ Run `make config` once, open `vuelo.xcodeproj`, choose the **vuelo** scheme and 
 To run on an iPhone, open **Signing & Capabilities** for the `vuelo` target and choose your team. If Xcode says the
 bundle ID is taken, use one of your own.
 
+## Before you commit
+
+Every function needs docs: what it does, its parameters and what it returns. A pre-commit hook checks this. Turn it on
+once in each clone:
+
+```sh
+git config core.hooksPath .githooks
+```
+
 ## Releasing
 
 Codemagic runs the unit tests on every pull request into `develop`, which can only be merged once they pass. It doesn't
@@ -88,3 +97,4 @@ Codemagic then makes a Release build. For now it is unsigned and only runs in th
 
 - [docs/appwrite.md](docs/appwrite.md): setting up Appwrite, flight tracking and the end-to-end tests
 - [docs/secrets.md](docs/secrets.md): where IDs, keys and passwords are kept
+- [docs/code-docs.md](docs/code-docs.md): how to document functions

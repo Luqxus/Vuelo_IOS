@@ -12,10 +12,18 @@ struct AppwritePassRemote: PassRemote {
         tables = TablesDB(client)
     }
 
+    /// Finds out who is signed in.
+    ///
+    /// - Returns: The account's ID.
     func accountID() async throws -> String {
         try await account.get().id
     }
 
+    /// Creates the pass, or replaces the one with the same ID. Only its owner can read or change it.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - ownerID: The account it belongs to.
     func save(_ pass: Pass, ownerID: String) async throws {
         let owner = Role.user(ownerID)
         _ = try await tables.upsertRow(
@@ -25,6 +33,9 @@ struct AppwritePassRemote: PassRemote {
         )
     }
 
+    /// Fetches every pass in the account, a page at a time.
+    ///
+    /// - Returns: The passes. Rows that can't be read are left out.
     func passes() async throws -> [Pass] {
         let page = 100
         var passes: [Pass] = []
@@ -42,6 +53,9 @@ struct AppwritePassRemote: PassRemote {
         return passes
     }
 
+    /// Deletes a pass. Succeeds when the account no longer has it, whether or not it ever did.
+    ///
+    /// - Parameter id: The pass's ID.
     func delete(_ id: Pass.ID) async throws {
         do {
             _ = try await tables.deleteRow(

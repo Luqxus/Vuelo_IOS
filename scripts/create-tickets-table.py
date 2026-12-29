@@ -16,6 +16,13 @@ key = os.environ.get("APPWRITE_API_KEY") or sys.exit("Set APPWRITE_API_KEY.")
 
 
 def create(path, body, what):
+    """Creates something in Appwrite, and stops the script if it can't. What is already there is left alone.
+
+    Args:
+        path: Where to create it, after the endpoint.
+        body: Its settings.
+        what: What to call it in messages.
+    """
     request = urllib.request.Request(endpoint + path, data=json.dumps(body).encode(), method="POST", headers={
         "X-Appwrite-Project": project, "X-Appwrite-Key": key, "Content-Type": "application/json",
         "User-Agent": "vuelo-setup"})
@@ -29,6 +36,16 @@ def create(path, body, what):
 
 
 def text(name, size, required=True):
+    """Describes a text column.
+
+    Args:
+        name: The column's name.
+        size: The most characters it can hold.
+        required: Whether every row must have it.
+
+    Returns:
+        The settings Appwrite expects.
+    """
     return {"key": name, "type": "varchar", "size": size, "required": required}
 
 

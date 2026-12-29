@@ -1,18 +1,16 @@
 # Secrets
 
 IDs, keys and passwords are never in this repo. Builds read them from environment variables: on a Mac from a `.env`
-file that git ignores, and on Codemagic from its environment variables. The names are the same in both.
+file that git ignores, and on GitHub and Codemagic from their own secrets. The names are the same everywhere.
 
-| Variable | What it is | On a Mac | On Codemagic |
+| Variable | What it is | On a Mac | On GitHub and Codemagic |
 | --- | --- | --- | --- |
-| `APPWRITE_ENDPOINT` | The Appwrite API address | Yes | Group `appwrite` |
-| `APPWRITE_PROJECT_ID` | The Appwrite project | Yes | Group `appwrite` |
-| `APPWRITE_DATABASE_ID` | Its database | Yes | Group `appwrite` |
-| `APPWRITE_TICKETS_TABLE_ID` | Its `Tickets` table | Yes | Group `appwrite` |
-| `E2E_PASSWORD` | The password of the end-to-end test accounts | To run those tests | Group `e2e` |
+| `APPWRITE_ENDPOINT` | The Appwrite API address | Yes | Yes |
+| `APPWRITE_PROJECT_ID` | The Appwrite project | Yes | Yes |
+| `APPWRITE_DATABASE_ID` | Its database | Yes | Yes |
+| `APPWRITE_TICKETS_TABLE_ID` | Its `Tickets` table | Yes | Yes |
+| `E2E_PASSWORD` | The password of the end-to-end test accounts | To run those tests | Never |
 | `APPWRITE_API_KEY` | An Appwrite API key, for `scripts/` | Only to manage Appwrite | Never |
-| `CODEMAGIC_API_TOKEN` | Your own Codemagic API token | To start builds from the terminal | Never |
-| `CODEMAGIC_APP_ID` | The app on Codemagic | To start builds from the terminal | Never |
 
 `AEROAPI_KEY` is not here: only the `flight-status` function uses it, so it is a secret variable in Appwrite.
 
@@ -39,25 +37,20 @@ The `make` commands read `.env` and pass on only what each one needs. To build i
 After a factory reset, copy it back. If it is lost, nothing is gone for good: the IDs are in the Appwrite console, and
 the password and the API key can be replaced.
 
+## On GitHub
+
+In the repo, open **Settings > Secrets and variables > Actions** and add the four IDs as repository secrets. Only the
+builds of a version tag use them; the unit tests need none. While the repo is public, GitHub does not keep the built
+apps, because others could download them and read the IDs.
+
 ## On Codemagic
 
-Open the app's **Environment variables** and add each variable with its group from the table. Tick **Secret** for all
-of them, so they are hidden in the logs and can't be read back.
+Open the app's **Environment variables** and add the four IDs to the group `appwrite`. Tick **Secret** for each, so
+they are hidden in the logs and can't be read back.
 
-A Codemagic group belongs to the app, not to one workflow. Anyone who can change `codemagic.yaml` on a branch that
-Codemagic builds, or start a build there, could use either group. So limit who can push and who is on the
-Codemagic team.
-
-### Starting builds from the terminal
-
-`make ci:build` and `make ci:e2e` start the workflows in `codemagic.yaml` and wait for the result. They build the
-current branch as it is on GitHub, so push first. Add these to `.env`:
-
-- `CODEMAGIC_API_TOKEN`: in Codemagic, under **Account settings > API token**. It can do whatever you can do there, so
-  each developer uses their own.
-- `CODEMAGIC_APP_ID`: the part after `/app/` in the address of the app's page on Codemagic.
+On both, anyone who can push to this repo could change a workflow to use the secrets, so limit who can.
 
 ## When someone leaves, or something leaks
 
-Remove them from Codemagic, GitHub and Appwrite. Then delete the API key in Appwrite and make another if they had it,
-and change `E2E_PASSWORD` in Codemagic and `.env`. The IDs can stay as they are.
+Remove them from GitHub, Codemagic and Appwrite. If they had the API key, delete it in Appwrite and make another.
+Change `E2E_PASSWORD` in `.env`. The IDs can stay as they are.

@@ -1,7 +1,7 @@
 import Foundation
 
 /// Where the backend is. The IDs come from `Appwrite.local.json`, which is not in the repository: `make run`
-/// and the other build commands write it from `.env`, or from Codemagic's variables. See `docs/secrets.md`.
+/// and the other build commands write it from `.env`, or from the build service's secrets. See `docs/secrets.md`.
 ///
 /// Anyone with the app can read them, so never put an Appwrite API key there.
 /// Without the file the app runs on a placeholder that accepts any sign in.

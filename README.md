@@ -87,13 +87,10 @@ From the terminal:
 | Command | What it runs |
 | --- | --- |
 | `make run:tests` | Unit, integration and UI tests. Needs no secrets |
-| `make run:tests-ci` | Only the quick ones, unit and integration, for CI |
+| `make run:tests-ci` | Only the unit tests, as GitHub does on every push |
 | `make run:e2e` | End-to-end tests on the real Appwrite project |
-| `make ci:build` | On Codemagic: unit and integration tests, then a release build |
-| `make ci:e2e` | On Codemagic: the end-to-end tests |
 
-`DEVICE` works with the `run` commands here too. The `ci` commands build the current branch as it is on GitHub, so
-push first.
+`DEVICE` works here too.
 
 | Target | Folder | What it covers |
 | --- | --- | --- |
@@ -110,6 +107,19 @@ The flight tracking function has its own tests:
 cd functions/flight-status
 go test ./...
 ```
+
+## 6. Release
+
+GitHub runs the unit tests on every push. Run the others on your Mac with `make run:tests` before a release. Then
+push a version tag:
+
+```sh
+git tag v1.0.0
+git push origin v1.0.0
+```
+
+GitHub then builds the app in Debug and Release, and Codemagic makes a Release build. For now these are unsigned builds
+for the Simulator, not for the App Store. Both need the Appwrite IDs: see [docs/secrets.md](docs/secrets.md).
 
 ## Where things are
 

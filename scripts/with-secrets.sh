@@ -6,17 +6,15 @@
 #   app    the Appwrite IDs, in vuelo/Appwrite.local.json while the command runs. The app is built with them
 #   e2e    TEST_RUNNER_E2E_PASSWORD, which Xcode hands to the tests as E2E_PASSWORD
 #   admin  APPWRITE_API_KEY, for the scripts that change the Appwrite project
-#   codemagic  CODEMAGIC_API_TOKEN and CODEMAGIC_APP_ID, to start builds there
 #
 # `scripts/with-secrets.sh app --keep` writes the IDs and leaves them there, for building in Xcode.
-# They come from environment variables, as on Codemagic, or else from .env. Nothing here prints them.
+# They come from environment variables, as on GitHub and Codemagic, or else from .env. Nothing here prints them.
 # How to set it up: docs/secrets.md.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ids=vuelo/Appwrite.local.json
-names=(APPWRITE_ENDPOINT APPWRITE_PROJECT_ID APPWRITE_DATABASE_ID APPWRITE_TICKETS_TABLE_ID E2E_PASSWORD APPWRITE_API_KEY
-    CODEMAGIC_API_TOKEN CODEMAGIC_APP_ID)
+names=(APPWRITE_ENDPOINT APPWRITE_PROJECT_ID APPWRITE_DATABASE_ID APPWRITE_TICKETS_TABLE_ID E2E_PASSWORD APPWRITE_API_KEY)
 
 fail() { echo "error: $*" >&2; exit 1; }
 
@@ -45,7 +43,7 @@ print(json.dumps(dict(zip(["endpoint", "projectID", "databaseID", "ticketsTableI
 
 wanted=()
 while [ $# -gt 0 ] && [ "$1" != "--" ] && [ "$1" != "--keep" ]; do wanted+=("$1"); shift; done
-[ ${#wanted[@]} -gt 0 ] && [ $# -gt 0 ] || fail "Usage: scripts/with-secrets.sh app|e2e|admin|codemagic ... -- command"
+[ ${#wanted[@]} -gt 0 ] && [ $# -gt 0 ] || fail "Usage: scripts/with-secrets.sh app|e2e|admin ... -- command"
 
 if [ "$1" = "--keep" ]; then
     [ "${wanted[*]}" = app ] || fail "Only the app's IDs can be kept in a file."
@@ -56,7 +54,7 @@ fi
 shift
 [ $# -gt 0 ] || fail "No command to run."
 
-password='' key='' token='' app=''
+password='' key=''
 for name in "${wanted[@]}"; do
     case $name in
     app)
@@ -66,10 +64,6 @@ for name in "${wanted[@]}"; do
         ;;
     e2e) password=$(value_of E2E_PASSWORD) ;;
     admin) key=$(value_of APPWRITE_API_KEY) ;;
-    codemagic)
-        token=$(value_of CODEMAGIC_API_TOKEN)
-        app=$(value_of CODEMAGIC_APP_ID)
-        ;;
     *) fail "Unknown secret: $name" ;;
     esac
 done
@@ -78,5 +72,4 @@ done
 unset "${names[@]}"
 [ -z "$password" ] || export TEST_RUNNER_E2E_PASSWORD="$password"
 [ -z "$key" ] || export APPWRITE_API_KEY="$key"
-[ -z "$token" ] || export CODEMAGIC_API_TOKEN="$token" CODEMAGIC_APP_ID="$app"
 "$@"

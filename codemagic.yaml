@@ -1,17 +1,8 @@
-# The Appwrite IDs and the test password are secret environment variables in Codemagic. See docs/secrets.md.
-definitions:
-  scripts:
-    - &pick_simulator
-      name: Pick an iPhone simulator
-      script: |
-        NAME=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone[^(]*' | sed 's/ *$//')
-        test -n "$NAME" || { echo "No iPhone simulator available"; exit 1; }
-        echo "Using $NAME"
-        echo "DEVICE=$NAME" >> "$CM_ENV"
-
+# Runs only when a version tag, such as v1.2.0, is pushed. The tests run on GitHub (.github/workflows/ci.yml) and on
+# developers' Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
 workflows:
-  merge-to-develop:
-    name: Test and build a release
+  release:
+    name: Build a release
     instance_type: mac_mini_m2
     max_build_duration: 60
     environment:
@@ -20,50 +11,17 @@ workflows:
         - appwrite
     triggering:
       events:
-        - push
-      branch_patterns:
-        - pattern: develop
+        - tag
+      tag_patterns:
+        - pattern: 'v*'
           include: true
-          source: true
     scripts:
-      - *pick_simulator
-      - name: Unit and integration tests
-        # The UI tests (vueloUITests) are left out on purpose. The end-to-end tests have their own workflow.
-        script: make run:tests-ci XCODEBUILD_FLAGS="-resultBundlePath '$CM_BUILD_DIR/TestResults.xcresult'"
       - name: Release build for the iOS Simulator
-        # Only runs when the tests passed. Unsigned: no certificate is needed for the Simulator.
-        script: |
-          set -e
-          make run:build-release XCODEBUILD_FLAGS="-derivedDataPath '$CM_BUILD_DIR/release'"
-          # Without its IDs the app would accept any sign in, so never hand out such a build.
-          test -s "$CM_BUILD_DIR/release/Build/Products/Release-iphonesimulator/vuelo.app/Appwrite.local.json" ||
-            { echo "The app was built without its Appwrite IDs"; exit 1; }
+        # Unsigned: no certificate is needed for the Simulator. The build stops if an ID is missing.
+        script: make run:build-release XCODEBUILD_FLAGS="-derivedDataPath '$CM_BUILD_DIR/release'"
       - name: Zip the release app
         script: |
           cd "$CM_BUILD_DIR/release/Build/Products/Release-iphonesimulator"
           ditto -c -k --sequesterRsrc --keepParent vuelo.app "$CM_BUILD_DIR/vuelo-release-simulator.zip"
     artifacts:
       - vuelo-release-simulator.zip
-      - TestResults.xcresult
-
-  # Started by hand: every run leaves accounts behind in the real Appwrite project.
-  end-to-end:
-    name: End-to-end tests
-    instance_type: mac_mini_m2
-    max_build_duration: 60
-    environment:
-      xcode: latest
-      groups:
-        - appwrite
-        - e2e
-    scripts:
-      - *pick_simulator
-      - name: End-to-end tests
-        # xcodebuild's output and result bundle record what the tests type, including the password. The full output
-        # stays on the build machine, which is discarded, and only the results are shown.
-        script: |
-          set +e
-          make run:e2e > "$TMPDIR/e2e.log" 2>&1
-          STATUS=$?
-          grep -E "^(error|ERROR):|^make:|error: -\[|Test Case .*(passed|failed|skipped)|\*\* " "$TMPDIR/e2e.log"
-          exit $STATUS

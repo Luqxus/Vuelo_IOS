@@ -66,7 +66,8 @@ bundle ID is taken, use one of your own.
 
 ## Releasing
 
-Codemagic runs the unit tests on every push. Before a release, run `make run:tests` on your Mac, then push a version tag:
+Codemagic runs the unit tests on every push. Before a release, run `make run:tests` on your Mac. Then push a version
+tag:
 
 ```sh
 git tag v1.0.0

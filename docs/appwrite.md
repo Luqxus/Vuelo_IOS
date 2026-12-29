@@ -42,13 +42,13 @@ Flight details and Nerd stats come from FlightAware's AeroAPI. The key is billed
 
 1. Create an AeroAPI key at flightaware.com/aeroapi. The Personal tier is for personal or academic use only;
    releasing the app needs a paid tier. Lookups beyond the free allowance are billed.
-2. In the Appwrite console, create a function with the ID `flight-status`: Python runtime, entrypoint `main.py`,
-   build command `pip install -r requirements.txt`, execute access `Users`, timeout 30 seconds.
-3. Add the variables `AEROAPI_KEY` (secret) and `ALLOWED_USER_IDS`: the user IDs that may look flights up,
-   separated by commas, or `*` for anyone signed in.
+2. In the Appwrite console, create a function with the ID `flight-status`: Go 1.27 runtime, entrypoint `main.go`,
+   no build command, execute access `Users`, timeout 30 seconds.
+3. Add the variable `AEROAPI_KEY` (secret). Anyone signed in to the app can look flights up, and each new
+   lookup is billed to this key.
 4. Deploy the `functions/flight-status` folder.
 
-Run its tests with `python3 -m unittest test_main` in that folder.
+Run its tests with `go test ./...` in that folder.
 
 ## End-to-end tests
 

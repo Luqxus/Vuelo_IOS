@@ -20,7 +20,7 @@ PROJECT = -project vuelo.xcodeproj -scheme vuelo
 ON_DEVICE = $(PROJECT) -destination 'platform=iOS Simulator,name=$(DEVICE)' $(XCODEBUILD_FLAGS)
 TEST = xcodebuild test $(ON_DEVICE)
 
-.PHONY: help config run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e
+.PHONY: help env config run run\:build run\:build-release run\:tests run\:tests-ci run\:e2e
 
 help:
 	@echo "make run                Build the app and open it in the Simulator"
@@ -29,7 +29,11 @@ help:
 	@echo "make run:tests          Unit, integration and UI tests"
 	@echo "make run:tests-ci       Unit tests only, as on GitHub. Needs no secrets"
 	@echo "make run:e2e            End-to-end tests on the real Appwrite project. Leaves test accounts behind"
+	@echo "make env                Fill in .env from Appwrite, using your Appwrite login"
 	@echo "make config             Give Xcode the Appwrite IDs from .env, to build there"
+
+env:
+	@python3 scripts/make-env.py
 
 config:
 	@$(WITH) app --keep

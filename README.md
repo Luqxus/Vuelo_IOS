@@ -48,13 +48,16 @@ open vuelo.xcodeproj
 Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
 fails, choose **File > Packages > Resolve Package Versions**.
 
-The Appwrite IDs are not in this repo. Copy the example file and fill it in; [docs/secrets.md](docs/secrets.md)
-says where each value comes from:
+The Appwrite IDs are not in this repo. With access to the Appwrite project, let its CLI fill
+in `.env`, which git ignores:
 
 ```sh
-cp .env.example .env
-chmod 600 .env
+brew install appwrite
+appwrite login
+make env
 ```
+
+Without access, copy `.env.example` to `.env` and ask for the values. See [docs/secrets.md](docs/secrets.md).
 
 `make run` builds the app with them. To build in Xcode instead, run `make config` first; it writes them to
 `vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account. Without them, Xcode

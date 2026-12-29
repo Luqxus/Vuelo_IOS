@@ -21,22 +21,22 @@ permissions. The password and the API key are never built into the app.
 ## On a Mac
 
 ```sh
-cp .env.example .env
-chmod 600 .env
+brew install appwrite
+appwrite login
+make env
 ```
 
-Fill it in, without quotes around the values. The IDs are in the Appwrite console. For `E2E_PASSWORD`, any strong
-password works, as every run makes new accounts:
+`make env` uses your Appwrite login to find the IDs and writes them to `.env`. It also makes an `E2E_PASSWORD` if there
+is none; any strong password works, as every test run makes new accounts. It keeps everything else in the file, so it
+is safe to run again. Add `APPWRITE_API_KEY` by hand if you need it.
 
-```sh
-python3 -c 'import secrets; print(secrets.token_urlsafe(24) + "-aA1")'
-```
+Without access to the Appwrite project, copy `.env.example` to `.env`, run `chmod 600 .env`, and ask someone for the
+IDs. Don't put quotes around the values.
 
 The `make` commands read `.env` and pass on only what each one needs. To build in Xcode, run `make config` first.
 
-**Keep a copy of `.env` in a password manager**, and share it with other developers from there, not by email or chat.
-After a factory reset, copy it back. If it is lost, nothing is gone for good: the IDs are in the Appwrite console, and
-the password and the API key can be replaced.
+After a factory reset, do the three steps above again. There is nothing to back up: the API key can be replaced in the
+Appwrite console.
 
 ## On GitHub
 

@@ -27,7 +27,7 @@ before releasing the app.
 
 ## The airports table
 
-The app keeps its own copy of the `Airports` table (`airports` in the same database), so codes can be checked
+The app keeps its own copy of the `Airports` table (ID in `.env`, in the same database), so codes can be checked
 offline. Anyone can read it; only the console or an API key can change it. To fill it, import `data/airports.csv`
 in the console. `data/airports.json` is the source the CSV was cleaned from.
 

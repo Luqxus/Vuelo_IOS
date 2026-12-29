@@ -55,6 +55,7 @@ jobs:
           APPWRITE_PROJECT_ID: ${{ secrets.APPWRITE_PROJECT_ID }}
           APPWRITE_DATABASE_ID: ${{ secrets.APPWRITE_DATABASE_ID }}
           APPWRITE_TICKETS_TABLE_ID: ${{ secrets.APPWRITE_TICKETS_TABLE_ID }}
+          APPWRITE_AIRPORTS_TABLE_ID: ${{ secrets.APPWRITE_AIRPORTS_TABLE_ID }}
         run: make ${{ matrix.command }} XCODEBUILD_FLAGS="-derivedDataPath '$RUNNER_TEMP/build'"
       # The app contains the Appwrite IDs, and a public repo's artifacts can be downloaded by others.
       - name: Zip the app

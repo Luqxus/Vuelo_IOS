@@ -9,6 +9,7 @@ file that git ignores, and on GitHub and Codemagic from their own secrets. The n
 | `APPWRITE_PROJECT_ID` | The Appwrite project | Yes | Yes |
 | `APPWRITE_DATABASE_ID` | Its database | Yes | Yes |
 | `APPWRITE_TICKETS_TABLE_ID` | Its `Tickets` table | Yes | Yes |
+| `APPWRITE_AIRPORTS_TABLE_ID` | Its `Airports` table | Yes | Yes |
 | `E2E_PASSWORD` | The password of the end-to-end test accounts | To run those tests | Never |
 | `APPWRITE_API_KEY` | An Appwrite API key, for `scripts/` | Only to manage Appwrite | Never |
 
@@ -39,13 +40,13 @@ the password and the API key can be replaced.
 
 ## On GitHub
 
-In the repo, open **Settings > Secrets and variables > Actions** and add the four IDs as repository secrets. Only the
+In the repo, open **Settings > Secrets and variables > Actions** and add the five `APPWRITE_` values above as repository secrets. Only the
 builds of a version tag use them; the unit tests need none. While the repo is public, GitHub does not keep the built
 apps, because others could download them and read the IDs.
 
 ## On Codemagic
 
-Open the app's **Environment variables** and add the four IDs to the group `appwrite`. Tick **Secret** for each, so
+Open the app's **Environment variables** and add the same five to the group `appwrite`. Tick **Secret** for each, so
 they are hidden in the logs and can't be read back.
 
 On both, anyone who can push to this repo could change a workflow to use the secrets, so limit who can.

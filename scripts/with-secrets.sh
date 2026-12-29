@@ -14,7 +14,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 ids=vuelo/Appwrite.local.json
-names=(APPWRITE_ENDPOINT APPWRITE_PROJECT_ID APPWRITE_DATABASE_ID APPWRITE_TICKETS_TABLE_ID E2E_PASSWORD APPWRITE_API_KEY)
+names=(APPWRITE_ENDPOINT APPWRITE_PROJECT_ID APPWRITE_DATABASE_ID APPWRITE_TICKETS_TABLE_ID
+    APPWRITE_AIRPORTS_TABLE_ID E2E_PASSWORD APPWRITE_API_KEY)
 
 fail() { echo "error: $*" >&2; exit 1; }
 
@@ -30,15 +31,17 @@ value_of() {
 }
 
 write_ids() {
-    local endpoint project database table
+    local endpoint project database tickets airports
     endpoint=$(value_of APPWRITE_ENDPOINT)
     project=$(value_of APPWRITE_PROJECT_ID)
     database=$(value_of APPWRITE_DATABASE_ID)
-    table=$(value_of APPWRITE_TICKETS_TABLE_ID)
+    tickets=$(value_of APPWRITE_TICKETS_TABLE_ID)
+    airports=$(value_of APPWRITE_AIRPORTS_TABLE_ID)
     (umask 077; python3 -c '
 import json, sys
-print(json.dumps(dict(zip(["endpoint", "projectID", "databaseID", "ticketsTableID"], sys.argv[1:])), indent=2))
-' "$endpoint" "$project" "$database" "$table" >"$ids")
+names = ["endpoint", "projectID", "databaseID", "ticketsTableID", "airportsTableID"]
+print(json.dumps(dict(zip(names, sys.argv[1:])), indent=2))
+' "$endpoint" "$project" "$database" "$tickets" "$airports" >"$ids")
 }
 
 wanted=()

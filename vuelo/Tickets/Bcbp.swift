@@ -17,9 +17,21 @@ nonisolated struct Bcbp: Equatable {
         let characters = Array(text)
         guard characters.count >= 58, characters[0] == "M", characters[1].isNumber,
               text.allSatisfy(\.isASCII) else { return nil }
+
+        /// Reads one field of the barcode, which are all of a fixed width.
+        ///
+        /// - Parameters:
+        ///   - start: Where it begins.
+        ///   - length: How many characters it has.
+        /// - Returns: The field without the spaces around it.
         func field(_ start: Int, _ length: Int) -> String {
             String(characters[start..<start + length]).trimmingCharacters(in: .whitespaces)
         }
+
+        /// Checks that text looks like an airport code.
+        ///
+        /// - Parameter code: The text.
+        /// - Returns: True for three capital letters.
         func isAirport(_ code: String) -> Bool {
             code.count == 3 && code.allSatisfy { $0.isUppercase }
         }
@@ -38,6 +50,9 @@ nonisolated struct Bcbp: Equatable {
     }
 
     /// The flight's date: the year that puts it closest to `today`. Midnight GMT, as `Pass` keeps times.
+    ///
+    /// - Parameter today: The day to count from.
+    /// - Returns: Midnight GMT on that day.
     func date(near today: Date) -> Date {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "GMT")!
@@ -49,11 +64,18 @@ nonisolated struct Bcbp: Equatable {
         return candidates.min { abs($0.timeIntervalSince(today)) < abs($1.timeIntervalSince(today)) } ?? today
     }
 
+    /// Removes the zeros that pad a number, as in "0012".
+    ///
+    /// - Parameter text: The number.
+    /// - Returns: The number without them.
     private static func dropLeadingZeros(_ text: String) -> String {
         String(text.drop { $0 == "0" })
     }
 
     /// "MORGAN/ALEX MR" and "MORGAN/ALEXMR" become "Alex Morgan".
+    ///
+    /// - Parameter raw: The name in the barcode.
+    /// - Returns: The name as people write it.
     private static func name(_ raw: String) -> String {
         let parts = raw.split(separator: "/", maxSplits: 1).map(String.init)
         var given = parts.count > 1 ? parts[1].split(separator: " ").map(String.init) : []
@@ -71,6 +93,12 @@ nonisolated struct Bcbp: Equatable {
     /// Airlines with one cabin, whose fare letters say nothing about where you sit.
     private static let economyOnly: Set<String> = ["FA", "MN", "FR", "U2"]
 
+    /// Works out the seat class from the fare letter. Airlines with one cabin are always economy.
+    ///
+    /// - Parameters:
+    ///   - code: The fare letter.
+    ///   - carrier: The airline's code.
+    /// - Returns: One of the names in `SeatClass`.
     private static func seatClass(_ code: String, carrier: String) -> String {
         guard !economyOnly.contains(carrier) else { return SeatClass.economy }
         return switch code {

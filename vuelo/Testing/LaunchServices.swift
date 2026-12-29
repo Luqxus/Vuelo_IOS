@@ -2,6 +2,9 @@ import Foundation
 
 extension AppServices {
     /// The services this launch runs on: the real ones, unless a UI test asked otherwise.
+    ///
+    /// - Parameter arguments: The launch arguments, which iOS puts in the user defaults.
+    /// - Returns: The services.
     static func forLaunch(arguments: UserDefaults = .standard) -> AppServices {
         #if DEBUG
         if arguments.bool(forKey: "uiTesting") {
@@ -17,6 +20,11 @@ extension AppServices {
 private struct ScriptedBiometricsService: BiometricsService {
     let available: BiometryKind?
     let succeeds: Bool
+
+    /// Answers as the UI test asked.
+    ///
+    /// - Parameter reason: Not used.
+    /// - Returns: Whether the test wants it to succeed.
     func authenticate(reason: String) async -> Bool { succeeds }
 }
 
@@ -27,6 +35,9 @@ extension AppServices {
     /// `-uiTestBiometrySucceeds YES`, `-uiTestPasses sample|wipe` (wipe forgets the passes on the phone), `-uiTestUpload pass|blank|<path>` to give
     /// "Upload pass" a picture, `-uiTestFlights sample` for a made-up live flight, `-uiTestKeepState YES` to relaunch without a reset and
     /// `-uiTestBackend appwrite` for end-to-end tests, which sign in against the real project.
+    ///
+    /// - Parameter arguments: The launch arguments.
+    /// - Returns: The services.
     private static func uiTesting(_ arguments: UserDefaults) -> AppServices {
         let suite = "vuelo.uitests"
         let pin = KeychainPINService(service: "vuelo.uitests.pin")

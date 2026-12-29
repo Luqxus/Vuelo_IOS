@@ -12,25 +12,49 @@ nonisolated struct Reminder: Equatable, Sendable {
 }
 
 protocol NotificationScheduling {
-    /// Asks the first time. False when the person has said no.
+    /// Asks whether notifications may be shown. The person is only asked the first time.
+    ///
+    /// - Returns: False when they have said no.
     func allowed() async -> Bool
+
     /// Takes the place of every reminder that was waiting. Ones already shown stay only if their
     /// id is in `current`.
+    ///
+    /// - Parameters:
+    ///   - reminders: The reminders to show from now on.
+    ///   - current: The IDs of the passes' reminders, whether or not they have been shown.
     func replace(with reminders: [Reminder], keeping current: Set<String>) async
 }
 
 /// For previews and tests: asks for nothing and shows nothing.
 struct NoNotifications: NotificationScheduling {
+    /// Never allows notifications.
+    ///
+    /// - Returns: Always false.
     func allowed() async -> Bool { false }
+
+    /// Does nothing: there are no notifications.
+    ///
+    /// - Parameters:
+    ///   - reminders: Not used.
+    ///   - current: Not used.
     func replace(with reminders: [Reminder], keeping current: Set<String>) async {}
 }
 
 /// The phone's own notifications, which arrive with or without a connection.
 struct SystemNotifications: NotificationScheduling {
+    /// Asks whether notifications may be shown. iOS only asks the person the first time.
+    ///
+    /// - Returns: False when they have said no, or iOS couldn't ask.
     func allowed() async -> Bool {
         (try? await UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound])) ?? false
     }
 
+    /// Replaces every waiting notification, and removes shown ones that no longer belong to a pass.
+    ///
+    /// - Parameters:
+    ///   - reminders: The reminders to show from now on.
+    ///   - current: The IDs of the shown ones that may stay.
     func replace(with reminders: [Reminder], keeping current: Set<String>) async {
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
@@ -53,6 +77,12 @@ struct SystemNotifications: NotificationScheduling {
 final class NotificationPresenter: NSObject, UNUserNotificationCenterDelegate {
     static let shared = NotificationPresenter()
 
+    /// Shows a reminder that arrives while the app is open. iOS would otherwise hide it.
+    ///
+    /// - Parameters:
+    ///   - center: Not used.
+    ///   - notification: Not used.
+    /// - Returns: How to show it: as a banner, in the list and with a sound.
     nonisolated func userNotificationCenter(
         _ center: UNUserNotificationCenter, willPresent notification: UNNotification
     ) async -> UNNotificationPresentationOptions {
@@ -80,6 +110,10 @@ final class BoardingReminders {
     }
 
     /// Call whenever the passes or the language change.
+    ///
+    /// - Parameters:
+    ///   - passes: Every pass on the phone.
+    ///   - locale: The language to write the reminders in.
     func update(passes: [Pass], locale: Locale) async {
         latest += 1
         let call = latest
@@ -106,8 +140,19 @@ final class BoardingReminders {
         await task.value
     }
 
+    /// Names a pass's reminder, so that it can be found again.
+    ///
+    /// - Parameter pass: The pass.
+    /// - Returns: The reminder's ID.
     static func id(of pass: Pass) -> String { "boarding-\(pass.id.uuidString)" }
 
+    /// Writes the reminder for a pass, an hour before boarding.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - zone: The time zone of the airport it leaves from.
+    ///   - locale: The language to write it in.
+    /// - Returns: The reminder.
     static func reminder(for pass: Pass, in zone: TimeZone, locale: Locale) -> Reminder {
         // A scanned barcode carries no boarding time; boarding usually starts half an hour before departure.
         let clock = (pass.boarding ?? pass.departure.addingTimeInterval(-1_800)).addingTimeInterval(-3_600)
@@ -139,6 +184,10 @@ final class AirportTimeZones {
         self.defaults = defaults
     }
 
+    /// Finds an airport's time zone, from the phone if it is known or else from Apple's maps.
+    ///
+    /// - Parameter airport: The airport.
+    /// - Returns: The time zone, or nil if it can't be found.
     func zone(of airport: Airport?) async -> TimeZone? {
         guard let airport else { return nil }
         let known = defaults.dictionary(forKey: Self.key) as? [String: String] ?? [:]

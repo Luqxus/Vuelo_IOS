@@ -54,6 +54,10 @@ struct WeatherSheet: View {
         .dynamicTypeSize(...DynamicTypeSize.xLarge)
     }
 
+    /// The weather in full: the temperature, the sky and the details.
+    ///
+    /// - Parameter weather: The weather.
+    /// - Returns: The report.
     @ViewBuilder private func report(_ weather: Weather) -> some View {
         HStack {
             Text(verbatim: degrees(weather.temperature))
@@ -114,13 +118,20 @@ struct WeatherSheet: View {
         .padding(.top, 24)
     }
 
-    /// "Mon 14", on the airport's own calendar.
+    /// Writes a day such as "Mon 14", on the airport's own calendar.
+    ///
+    /// - Parameter date: The day.
+    /// - Returns: The day in the app's language.
     private func weekday(_ date: Date) -> String {
         var style = Date.FormatStyle(locale: locale).weekday(.abbreviated).day()
         style.timeZone = .gmt
         return date.formatted(style)
     }
 
+    /// Says which moment the weather is for.
+    ///
+    /// - Parameter weather: The weather.
+    /// - Returns: The line under the report.
     private func caption(_ weather: Weather) -> LocalizedStringKey {
         let time = PassFormat.time(spot.time)
         return switch (departing, weather.isForecast) {
@@ -131,12 +142,22 @@ struct WeatherSheet: View {
         }
     }
 
+    /// Writes a temperature, with a real minus sign and never "−0".
+    ///
+    /// - Parameter value: The temperature in Celsius.
+    /// - Returns: The temperature in whole degrees.
     private func degrees(_ value: Double) -> String {
         // A minus sign rather than a hyphen, and never "−0".
         let whole = Int(value.rounded())
         return (whole < 0 ? "−" : "") + "\(abs(whole))°C"
     }
 
+    /// A small card with one reading.
+    ///
+    /// - Parameters:
+    ///   - label: What the reading is.
+    ///   - value: The reading.
+    /// - Returns: The card.
     private func tile(_ label: LocalizedStringKey, _ value: Text) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(label).font(.monoRegular(10)).foregroundStyle(.textSecondary)
@@ -152,6 +173,10 @@ struct WeatherSheet: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// A line shown when there is no weather.
+    ///
+    /// - Parameter text: The message.
+    /// - Returns: The line.
     private func message(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(.inter(14, relativeTo: .subheadline))

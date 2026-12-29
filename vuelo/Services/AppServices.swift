@@ -17,6 +17,9 @@ struct AppServices {
     /// Set only by UI tests: the file "Upload pass" reads.
     var presetUpload: Data?
 
+    /// Makes the real services, or ones that stay on the phone in a build without Appwrite IDs.
+    ///
+    /// - Returns: The services.
     static func live() -> AppServices {
         let biometrics = DeviceBiometricsService()
         let session = SessionService(biometrics: biometrics)
@@ -46,6 +49,9 @@ struct AppServices {
                            reminders: reminders)
     }
 
+    /// Makes a connection to the project in `AppwriteConfig`.
+    ///
+    /// - Returns: The client.
     static func appwriteClient() -> Client {
         Client()
             .setEndpoint(AppwriteConfig.endpoint)
@@ -53,6 +59,9 @@ struct AppServices {
     }
 
     /// Sign in against the project in `AppwriteConfig`.
+    ///
+    /// - Parameter client: The connection to use.
+    /// - Returns: The service.
     static func appwriteAuth(client: Client = appwriteClient()) -> AppwriteAuthService {
         AppwriteAuthService(api: AppwriteAccount(client: client), recoveryURL: AppwriteConfig.recoveryURL)
     }

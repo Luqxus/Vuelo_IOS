@@ -27,6 +27,8 @@ final class SettingsViewModel {
     var initials: String { services.account.initials }
 
     /// Turning it on asks for Face ID first.
+    ///
+    /// - Parameter enabled: Whether to unlock with Face ID or Touch ID.
     func setBiometrics(_ enabled: Bool) async {
         if enabled {
             guard let kind = biometryKind else { return }
@@ -37,6 +39,9 @@ final class SettingsViewModel {
         biometricsEnabled = enabled
     }
 
+    /// Makes the view model for choosing a new PIN.
+    ///
+    /// - Returns: A new view model.
     func changePIN() -> PINSetupViewModel { PINSetupViewModel(session: services.session) }
 
     /// The same way back as "Forgot PIN": sign in, then choose a new one.
@@ -47,6 +52,7 @@ final class SettingsViewModel {
         return !isSaving && !trimmed.isEmpty && trimmed != services.account.details?.name
     }
 
+    /// Fetches the name and email. A name being typed is left alone.
     func loadAccount() async {
         let shown = services.account.details?.name ?? ""
         await services.account.refresh()
@@ -54,6 +60,7 @@ final class SettingsViewModel {
         if name == shown { name = services.account.details?.name ?? "" }
     }
 
+    /// Saves the name that was typed, and says whether it worked.
     func saveName() async {
         guard canSaveName else { return }
         isSaving = true
@@ -68,6 +75,7 @@ final class SettingsViewModel {
         }
     }
 
+    /// Backs up the passes that are waiting, and then signs out.
     func logOut() async {
         guard !isLoggingOut else { return }
         isLoggingOut = true

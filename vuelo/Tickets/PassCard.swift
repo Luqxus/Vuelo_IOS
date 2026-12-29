@@ -127,6 +127,10 @@ struct PassCard: View {
         .padding(.horizontal, 20)
     }
 
+    /// An airport code on split flaps, read out as a whole.
+    ///
+    /// - Parameter code: The airport's code.
+    /// - Returns: One flap for each letter.
     private func flaps(_ code: String) -> some View {
         HStack(spacing: 3) {
             ForEach(Array(code.enumerated()), id: \.offset) { _, character in
@@ -138,6 +142,12 @@ struct PassCard: View {
         .accessibilityLabel(code)
     }
 
+    /// A value under its label, such as the seat.
+    ///
+    /// - Parameters:
+    ///   - label: What the value is.
+    ///   - value: The value.
+    /// - Returns: The value and its label.
     private func fact(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)

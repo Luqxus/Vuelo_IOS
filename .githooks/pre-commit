@@ -1,0 +1,3 @@
+#!/bin/sh
+# Stops a commit if a function in it has no docs. Turn it on with: git config core.hooksPath .githooks
+exec python3 scripts/check-docs.py --staged

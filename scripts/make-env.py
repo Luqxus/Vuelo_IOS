@@ -12,6 +12,14 @@ env = root / ".env"
 
 
 def appwrite(*args):
+    """Runs an Appwrite CLI command, and stops the script if it fails.
+
+    Args:
+        args: The command's own arguments.
+
+    Returns:
+        What the command answered, read from its JSON.
+    """
     try:
         result = subprocess.run(["appwrite", *args, "--json"], capture_output=True, text=True, stdin=subprocess.DEVNULL,
                                 timeout=60)
@@ -28,12 +36,26 @@ def appwrite(*args):
 
 
 def only(items, what):
+    """Takes the only item of a list, and stops the script if there are none or several.
+
+    Args:
+        items: The list.
+        what: What to call the item in the message.
+
+    Returns:
+        The item.
+    """
     if len(items) != 1:
         sys.exit(f"error: Expected one {what} in Appwrite, found {len(items)}.")
     return items[0]
 
 
 def look_up():
+    """Finds the project, its database and its tables in Appwrite by their names.
+
+    Returns:
+        The variables for .env, by name.
+    """
     projects = appwrite("list-projects", "--limit", "5000").get("projects", [])
     project = only([p for p in projects if p["name"] == PROJECT], f"project called {PROJECT}")
     with tempfile.TemporaryDirectory() as folder:
@@ -54,6 +76,15 @@ def look_up():
 
 
 def fill(text, values):
+    """Sets variables in the text of a .env file. Everything else in it is kept.
+
+    Args:
+        text: What the file holds now.
+        values: The variables to set, by name.
+
+    Returns:
+        The new text.
+    """
     for name, value in values.items():
         text, count = re.subn(rf"^{name}=.*$", lambda _: f"{name}={value}", text, flags=re.M)
         if not count:

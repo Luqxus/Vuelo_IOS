@@ -16,6 +16,7 @@ final class EnableBiometricsViewModel {
         language = services.language
     }
 
+    /// Asks for Face ID or Touch ID, and turns it on if that succeeds.
     func enable() async {
         guard !isWorking else { return }
         isWorking = true
@@ -26,6 +27,7 @@ final class EnableBiometricsViewModel {
         }
     }
 
+    /// Goes on without Face ID or Touch ID.
     func skip() {
         session.finishBiometricsOffer(enabled: false)
     }

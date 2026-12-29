@@ -23,6 +23,10 @@ enum AppwriteConfig {
 
     static var isConfigured: Bool { !endpoint.isEmpty && !projectID.isEmpty }
 
+    /// Reads the IDs from a file.
+    ///
+    /// - Parameter file: The file, or nil if the app was built without one.
+    /// - Returns: The IDs by name, or none if the file is missing or can't be read.
     static func load(_ file: URL?) -> [String: String] {
         guard let file, let data = try? Data(contentsOf: file) else { return [:] }
         return (try? JSONDecoder().decode([String: String].self, from: data)) ?? [:]

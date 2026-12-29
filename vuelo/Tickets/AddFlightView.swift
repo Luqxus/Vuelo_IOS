@@ -101,6 +101,9 @@ struct AddFlightView: View {
     }
 
     /// Apple's menu of places to upload from, opening from the control. A preset picture skips it.
+    ///
+    /// - Parameter label: What the control looks like.
+    /// - Returns: The control.
     @ViewBuilder private func uploading(@ViewBuilder label: () -> some View) -> some View {
         if let file = viewModel.presetUpload {
             Button {
@@ -157,6 +160,10 @@ struct AddFlightView: View {
         .padding(.bottom, 8)
     }
 
+    /// An icon in the row of ways to add a pass.
+    ///
+    /// - Parameter icon: The image.
+    /// - Returns: The icon, with room around it to tap.
     private func passIcon(_ icon: ImageResource) -> some View {
         Image(icon).renderingMode(.template).resizable().scaledToFit()
             .frame(width: 32, height: 32)
@@ -232,6 +239,12 @@ struct AddFlightView: View {
         }
     }
 
+    /// A word on split flaps, read out as a whole.
+    ///
+    /// - Parameters:
+    ///   - resource: The word.
+    ///   - tone: The flaps' colours.
+    /// - Returns: One flap for each letter.
     private func flaps(_ resource: LocalizedStringResource, tone: SplitFlap.Tone) -> some View {
         let word = resource.string(in: locale)
         return HStack(spacing: 6) {

@@ -22,6 +22,12 @@ nonisolated struct AirportChange: Sendable {
 /// The server's list of airports.
 protocol AirportRemote {
     static var pageSize: Int { get }
+
     /// Rows changed at or after `since` (all of them when nil), oldest first, starting after the row `after`.
+    ///
+    /// - Parameters:
+    ///   - since: The time of the last change already known, or nil for every row.
+    ///   - after: The ID of the last row of the page before, or nil for the first page.
+    /// - Returns: One page of changes.
     func changes(since: String?, after: String?) async throws -> [AirportChange]
 }

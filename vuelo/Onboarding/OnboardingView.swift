@@ -125,6 +125,10 @@ struct OnboardingView: View {
         )
     }
 
+    /// Picks the artwork at the top of a page.
+    ///
+    /// - Parameter page: The page.
+    /// - Returns: Its artwork.
     @ViewBuilder private func art(for page: OnboardingPage) -> some View {
         switch page {
         case .tickets: TicketsArt()
@@ -159,6 +163,14 @@ private struct TicketsArt: View {
         }
     }
 
+    /// A white card with a flight, as on a departure board.
+    ///
+    /// - Parameters:
+    ///   - flight: The flight number.
+    ///   - time: When it leaves.
+    ///   - from: The code of the airport it leaves from.
+    ///   - to: The code of the airport it goes to.
+    /// - Returns: The card.
     private func board(_ flight: String, _ time: String, _ from: String, _ to: String) -> some View {
         VStack(spacing: 16) {
             HStack {
@@ -182,6 +194,10 @@ private struct TicketsArt: View {
         .background(.surface, in: .rect(cornerRadius: 16))
     }
 
+    /// An airport code on split flaps.
+    ///
+    /// - Parameter code: The airport's code.
+    /// - Returns: One flap for each letter.
     private func flaps(_ code: String) -> some View {
         ForEach(Array(code.enumerated()), id: \.offset) { _, letter in
             SplitFlap(character: letter, tone: .ink, width: 40, height: 58, fontSize: 28)
@@ -216,6 +232,12 @@ private struct GateArt: View {
         }
     }
 
+    /// A coloured label in the gate artwork.
+    ///
+    /// - Parameters:
+    ///   - text: The label.
+    ///   - color: What it is filled with.
+    /// - Returns: The label.
     private func pill(_ text: LocalizedStringKey, color: Color) -> some View {
         Text(text)
             .font(.custom("Inter-SemiBold", fixedSize: 13))
@@ -251,6 +273,13 @@ private struct NerdArt: View {
         }
     }
 
+    /// Large, faint text behind the artwork.
+    ///
+    /// - Parameters:
+    ///   - text: The text.
+    ///   - x: How far to move it right from its place.
+    ///   - y: How far to move it down from its place.
+    /// - Returns: The text.
     private func backdrop(_ text: String, x: CGFloat, y: CGFloat) -> some View {
         Text(text)
             .font(.custom("SpaceMono-Bold", fixedSize: 143))
@@ -259,6 +288,12 @@ private struct NerdArt: View {
             .offset(x: x, y: y)
     }
 
+    /// A small card with one fact about a flight.
+    ///
+    /// - Parameters:
+    ///   - label: What the fact is.
+    ///   - value: The fact.
+    /// - Returns: The card.
     private func chip(_ label: LocalizedStringKey, _ value: String) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(label).font(.custom("Inter-SemiBold", fixedSize: 11)).foregroundStyle(.textSecondary)

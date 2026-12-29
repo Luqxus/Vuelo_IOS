@@ -47,11 +47,26 @@ nonisolated enum FlightStatusError: Error, Equatable {
 
 /// Where flight status comes from.
 protocol FlightStatusSource {
-    /// Nil when no such flight is known. `date` is the departure day at the airport, "yyyy-MM-dd".
+    /// Looks a flight up.
+    ///
+    /// - Parameters:
+    ///   - flight: The flight number.
+    ///   - from: The code of the airport it leaves from.
+    ///   - to: The code of the airport it goes to.
+    ///   - date: The departure day at the airport, "yyyy-MM-dd".
+    /// - Returns: The status, or nil when no such flight is known.
     func status(flight: String, from: String, to: String, date: String) async throws -> FlightStatus?
 }
 
 struct NoFlightStatusSource: FlightStatusSource {
+    /// Always fails, as there is nowhere to ask.
+    ///
+    /// - Parameters:
+    ///   - flight: Not used.
+    ///   - from: Not used.
+    ///   - to: Not used.
+    ///   - date: Not used.
+    /// - Returns: Never returns.
     func status(flight: String, from: String, to: String, date: String) async throws -> FlightStatus? {
         throw FlightStatusError.notSetUp
     }
@@ -85,7 +100,12 @@ final class FlightTracker {
         self.now = now
     }
 
-    /// `fresh` asks again sooner, though never twice within a minute.
+    /// Finds out about a pass's flight. A recent answer is used again, as each lookup is billed.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - fresh: Whether to ask again sooner, though never twice within a minute.
+    /// - Returns: What is known about the flight.
     func tracking(of pass: Pass, fresh: Bool = false) async -> FlightTracking {
         // The pass's clock is the airport's, so these limits are only good to a day or so.
         let ahead = pass.departure.timeIntervalSince(now())
@@ -109,12 +129,22 @@ final class FlightTracker {
         return result
     }
 
+    /// Decides how long an answer can be used again.
+    ///
+    /// - Parameters:
+    ///   - result: The answer.
+    ///   - fresh: Whether the person asked for the latest.
+    /// - Returns: The time in seconds: shorter while the plane is in the air.
     private func lifetime(of result: FlightTracking, fresh: Bool) -> TimeInterval {
         if fresh { return 60 }
         if case .live(let status) = result, status.state == .enroute { return 180 }
         return 900
     }
 
+    /// Writes a date the way the flight lookup expects.
+    ///
+    /// - Parameter date: The date.
+    /// - Returns: The day, as "yyyy-MM-dd".
     private static func day(_ date: Date) -> String {
         date.formatted(.iso8601.year().month().day())
     }
@@ -146,6 +176,9 @@ final class FlightViewModel {
         return printed
     }
 
+    /// Finds out about the flight and shows it.
+    ///
+    /// - Parameter fresh: Whether to ask again sooner, as when the person pulls to refresh.
     func load(fresh: Bool = false) async {
         tracking = await tracker.tracking(of: pass, fresh: fresh)
     }
@@ -180,6 +213,14 @@ final class FlightViewModel {
 #if DEBUG
 /// A made-up flight, partway across, for previews and UI tests.
 struct SampleFlightStatusSource: FlightStatusSource {
+    /// Gives a made-up flight that is in the air.
+    ///
+    /// - Parameters:
+    ///   - flight: Not used.
+    ///   - from: Not used.
+    ///   - to: Not used.
+    ///   - date: Not used.
+    /// - Returns: The made-up status.
     func status(flight: String, from: String, to: String, date: String) async throws -> FlightStatus? {
         Self.enroute
     }

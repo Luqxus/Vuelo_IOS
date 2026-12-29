@@ -39,6 +39,10 @@ struct TearLine: View {
     }
 
     private struct Line: Shape {
+        /// Draws a level line across the middle.
+        ///
+        /// - Parameter rect: The space to draw in.
+        /// - Returns: The line.
         func path(in rect: CGRect) -> Path {
             Path { $0.move(to: CGPoint(x: rect.minX, y: rect.midY)); $0.addLine(to: CGPoint(x: rect.maxX, y: rect.midY)) }
         }
@@ -60,6 +64,13 @@ struct TicketRoute: View {
         .padding(20)
     }
 
+    /// One end of the route: an airport's code over its city.
+    ///
+    /// - Parameters:
+    ///   - code: The airport's code.
+    ///   - city: Its city.
+    ///   - alignment: The side of the ticket it is on.
+    /// - Returns: The code and city.
     private func end(_ code: String, _ city: String, _ alignment: HorizontalAlignment) -> some View {
         VStack(alignment: alignment, spacing: 0) {
             Text(code).font(.mono(40)).foregroundStyle(.midnightBlack)
@@ -93,7 +104,10 @@ struct TicketValue: View {
 }
 
 extension SeatClass {
-    /// Short enough for a ticket's column.
+    /// Shortens a seat class to fit a ticket's column.
+    ///
+    /// - Parameter name: One of the names in `SeatClass`.
+    /// - Returns: The short name.
     static func short(_ name: String) -> LocalizedStringResource {
         switch name {
         case business: "BUS"
@@ -108,6 +122,10 @@ extension SeatClass {
 struct FlightButtonStyle: ButtonStyle {
     var outlined = false
 
+    /// Draws a wide button, filled or only outlined, which fades while it is pressed.
+    ///
+    /// - Parameter configuration: The button's label and whether it is pressed.
+    /// - Returns: The button.
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.mono(14))

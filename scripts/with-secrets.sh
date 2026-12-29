@@ -17,6 +17,7 @@ ids=vuelo/Appwrite.local.json
 names=(APPWRITE_ENDPOINT APPWRITE_PROJECT_ID APPWRITE_DATABASE_ID APPWRITE_TICKETS_TABLE_ID
     APPWRITE_AIRPORTS_TABLE_ID E2E_PASSWORD APPWRITE_API_KEY)
 
+# Prints an error and stops the script. Arguments: the message.
 fail() { echo "error: $*" >&2; exit 1; }
 
 # Prints a variable from the environment, or else from .env. The file is read as text, never run, so a value can
@@ -30,6 +31,7 @@ value_of() {
     printf '%s' "$value"
 }
 
+# Writes the Appwrite IDs to the file the app is built with, which only the owner can read.
 write_ids() {
     local endpoint project database tickets airports
     endpoint=$(value_of APPWRITE_ENDPOINT)

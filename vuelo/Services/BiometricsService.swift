@@ -23,6 +23,11 @@ enum BiometryKind {
 protocol BiometricsService {
     /// The biometry this device has set up, or nil when there is none to offer.
     var available: BiometryKind? { get }
+
+    /// Asks for Face ID or Touch ID.
+    ///
+    /// - Parameter reason: Why, as shown to the person.
+    /// - Returns: Whether it succeeded.
     func authenticate(reason: String) async -> Bool
 }
 
@@ -38,6 +43,10 @@ struct DeviceBiometricsService: BiometricsService {
         }
     }
 
+    /// Asks for Face ID or Touch ID, without offering the phone's passcode instead.
+    ///
+    /// - Parameter reason: Why, as shown to the person.
+    /// - Returns: Whether it succeeded.
     func authenticate(reason: String) async -> Bool {
         let context = LAContext()
         context.localizedFallbackTitle = ""

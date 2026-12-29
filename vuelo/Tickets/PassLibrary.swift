@@ -3,11 +3,26 @@ import Observation
 
 /// The account's copy of the passes.
 protocol PassRemote {
+    /// Finds out who is signed in.
+    ///
+    /// - Returns: The account's ID.
     func accountID() async throws -> String
-    /// Creates the pass, or replaces the one with the same id.
+
+    /// Creates the pass, or replaces the one with the same ID.
+    ///
+    /// - Parameters:
+    ///   - pass: The pass.
+    ///   - ownerID: The account it belongs to.
     func save(_ pass: Pass, ownerID: String) async throws
+
+    /// Fetches every pass in the account.
+    ///
+    /// - Returns: The passes.
     func passes() async throws -> [Pass]
+
     /// Succeeds when the account no longer has it, whether or not it ever did.
+    ///
+    /// - Parameter id: The pass's ID.
     func delete(_ id: Pass.ID) async throws
 }
 
@@ -45,7 +60,10 @@ final class PassLibrary {
     var isBackedUp: Bool { remote != nil && archive.isConfirmed && archive.pending.isEmpty && !syncFailed }
     var hasPending: Bool { !archive.pending.isEmpty }
 
-    /// The same passenger on the same flight replaces what was there. Returns the saved pass's id.
+    /// Saves a pass. The same passenger on the same flight replaces what was there.
+    ///
+    /// - Parameter pass: The new pass.
+    /// - Returns: The saved pass's ID.
     @discardableResult
     func add(_ pass: Pass) throws -> Pass.ID {
         // Never overwrite a file that couldn't be read.
@@ -72,6 +90,8 @@ final class PassLibrary {
     }
 
     /// Takes the pass off the phone now, and out of the account when it can be reached.
+    ///
+    /// - Parameter id: The pass's ID.
     func remove(_ id: Pass.ID) throws {
         guard !loadFailed else { throw CocoaError(.fileReadCorruptFile) }
         var updated = archive
@@ -110,6 +130,9 @@ final class PassLibrary {
         } while needsAnotherSync
     }
 
+    /// Uploads what is waiting and fetches the rest. Passes of another account are cleared first.
+    ///
+    /// - Parameter remote: The account to sync with.
     private func sync(with remote: any PassRemote) async throws {
         let owner = try await remote.accountID()
         if let previous = archive.ownerID, previous != owner {

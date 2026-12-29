@@ -2,10 +2,18 @@ import Foundation
 
 /// Names for the codes on a pass. Only common ones; anything else is shown as its code or typed in.
 nonisolated enum FlightDirectory {
+    /// Finds an airport among those built into the app.
+    ///
+    /// - Parameter code: The airport's IATA code.
+    /// - Returns: Its city and name, or nil if it isn't there.
     static func airport(_ code: String) -> (city: String, name: String)? {
         airports[code]
     }
 
+    /// Finds an airline's name.
+    ///
+    /// - Parameter code: The airline's two-letter code.
+    /// - Returns: The name, or the code itself if it isn't known.
     static func airline(_ code: String) -> String {
         airlines[code] ?? code
     }

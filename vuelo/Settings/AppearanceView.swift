@@ -13,6 +13,10 @@ struct AppearanceView: View {
         }
     }
 
+    /// One appearance to choose, with a tick if it is the current one.
+    ///
+    /// - Parameter appearance: The appearance.
+    /// - Returns: The row.
     private func row(_ appearance: AppAppearance) -> some View {
         let selected = settings.chosen == appearance
         return Button { settings.choose(appearance) } label: {

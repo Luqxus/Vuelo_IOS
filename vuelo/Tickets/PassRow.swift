@@ -12,8 +12,22 @@ nonisolated struct PassRow: Codable {
     private static let dates = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
 
     /// The row's columns. Text is cut to the column's size, or the server would refuse it for ever.
+    ///
+    /// - Parameter pass: The pass.
+    /// - Returns: The values, by column.
     static func data(for pass: Pass) -> [String: Any] {
+        /// Cuts text to a column's size.
+        ///
+        /// - Parameters:
+        ///   - value: The text.
+        ///   - size: The most characters the column holds.
+        /// - Returns: The text, cut if it is too long.
         func text(_ value: String, _ size: Int) -> String { String(value.prefix(size)) }
+
+        /// Prepares a value that may be missing for the server.
+        ///
+        /// - Parameter value: The value, or nil.
+        /// - Returns: The value, or a null that clears the column.
         func optional(_ value: String?) -> Any { value.map { $0 as Any } ?? NSNull() }
         return [
             "airline": text(pass.airline, 100), "flightNumber": text(pass.flightNumber, 16),
@@ -30,7 +44,10 @@ nonisolated struct PassRow: Codable {
         ]
     }
 
-    /// Nil if the row's id or dates can't be read.
+    /// Turns the row back into a pass.
+    ///
+    /// - Parameter id: The row's ID.
+    /// - Returns: The pass, or nil if the row's ID or dates can't be read.
     func pass(id: String) -> Pass? {
         guard let id = UUID(uuidString: id), let departure = try? Self.dates.parse(departure),
               let arrival = try? Self.dates.parse(arrival) else { return nil }

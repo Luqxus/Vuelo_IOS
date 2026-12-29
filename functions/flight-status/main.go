@@ -40,6 +40,9 @@ var (
 // upstreamError is an answer from AeroAPI that is no use. The status is 0 if there was none.
 type upstreamError struct{ status int }
 
+// Error describes the failure, with the status AeroAPI answered.
+//
+// Returns: the message.
 func (e upstreamError) Error() string { return fmt.Sprintf("AeroAPI answered %d", e.status) }
 
 // What AeroAPI sends, as far as it is used. Anything may be null.
@@ -81,11 +84,29 @@ type flight struct {
 
 // The best known time for each step: what happened, or else what is expected.
 
+// out is when the plane leaves the gate: the real time if known, or else the estimated or scheduled one.
+//
+// Returns: the time as AeroAPI sent it, or an empty string.
 func (f flight) out() string { return cmp.Or(f.ActualOut, f.EstimatedOut, f.ScheduledOut) }
-func (f flight) off() string { return cmp.Or(f.ActualOff, f.EstimatedOff, f.ScheduledOff) }
-func (f flight) on() string  { return cmp.Or(f.ActualOn, f.EstimatedOn, f.ScheduledOn) }
-func (f flight) in() string  { return cmp.Or(f.ActualIn, f.EstimatedIn, f.ScheduledIn) }
 
+// off is when the plane takes off: the real time if known, or else the estimated or scheduled one.
+//
+// Returns: the time as AeroAPI sent it, or an empty string.
+func (f flight) off() string { return cmp.Or(f.ActualOff, f.EstimatedOff, f.ScheduledOff) }
+
+// on is when the plane lands: the real time if known, or else the estimated or scheduled one.
+//
+// Returns: the time as AeroAPI sent it, or an empty string.
+func (f flight) on() string { return cmp.Or(f.ActualOn, f.EstimatedOn, f.ScheduledOn) }
+
+// in is when the plane reaches the gate: the real time if known, or else the estimated or scheduled one.
+//
+// Returns: the time as AeroAPI sent it, or an empty string.
+func (f flight) in() string { return cmp.Or(f.ActualIn, f.EstimatedIn, f.ScheduledIn) }
+
+// state says how far along the flight is.
+//
+// Returns: one of "cancelled", "landed", "enroute" and "scheduled".
 func (f flight) state() string {
 	switch {
 	case f.Cancelled:
@@ -157,7 +178,12 @@ type query struct {
 	Date   string `json:"date"`
 }
 
-// parseQuery is false if the request is malformed.
+// parseQuery reads what the app asks for.
+//
+// Parameters:
+//   - body: the request's body, as JSON.
+//
+// Returns: the query, and false if the request is malformed.
 func parseQuery(body string) (query, bool) {
 	var q query
 	if json.Unmarshal([]byte(body), &q) != nil {
@@ -175,6 +201,12 @@ func parseQuery(body string) (query, bool) {
 
 // clock is a time as shown in a zone, marked Z: the way the app keeps the times printed on a pass.
 // Nil if the time isn't known.
+//
+// Parameters:
+//   - text: the time as AeroAPI sent it.
+//   - zone: the name of the airport's time zone.
+//
+// Returns: the time on that zone's clock, or nil.
 func clock(text, zone string) *string {
 	at, err := time.Parse(time.RFC3339, text)
 	if err != nil {
@@ -189,6 +221,12 @@ func clock(text, zone string) *string {
 }
 
 // pick finds the flight that leaves on the day asked for, by the clock of its airport.
+//
+// Parameters:
+//   - flights: the flights with that number.
+//   - q: what the app asked for.
+//
+// Returns: the flight, and false if none leaves that day.
 func pick(flights []flight, q query) (flight, bool) {
 	for _, f := range flights {
 		leaves := clock(cmp.Or(f.ScheduledOut, f.ScheduledOff), f.Origin.Timezone)
@@ -201,6 +239,11 @@ func pick(flights []flight, q query) (flight, bool) {
 }
 
 // thin keeps at most maxPositions, evenly spread, with the first and the last.
+//
+// Parameters:
+//   - all: the values to choose from, in order.
+//
+// Returns: the values kept, in the same order.
 func thin[T any](all []T) []T {
 	if len(all) <= maxPositions {
 		return all
@@ -213,6 +256,13 @@ func thin[T any](all []T) []T {
 	return kept
 }
 
+// summary puts together what the app shows about a flight.
+//
+// Parameters:
+//   - f: the flight.
+//   - t: where it has been.
+//
+// Returns: the answer for the app, with altitudes in feet and the flown distance in nautical miles.
 func summary(f flight, t track) status {
 	positions := []position{}
 	for _, p := range thin(t.Positions) {
@@ -247,6 +297,12 @@ func summary(f flight, t track) status {
 // getter fetches a path of AeroAPI into a value.
 type getter func(path string, into any) error
 
+// aeroAPI makes the function that asks AeroAPI, which gives up after 12 seconds.
+//
+// Parameters:
+//   - key: the AeroAPI key.
+//
+// Returns: a getter whose error is an upstreamError.
 func aeroAPI(key string) getter {
 	client := http.Client{Timeout: 12 * time.Second}
 	return func(path string, into any) error {
@@ -272,6 +328,12 @@ func aeroAPI(key string) getter {
 }
 
 // lookUp answers with a status, or notFound.
+//
+// Parameters:
+//   - q: what the app asked for.
+//   - get: asks AeroAPI.
+//
+// Returns: the answer for the app, or an error if AeroAPI could not be asked.
 func lookUp(q query, get getter) (any, error) {
 	var found struct {
 		Flights []flight `json:"flights"`
@@ -295,10 +357,22 @@ func lookUp(q query, get getter) (any, error) {
 }
 
 // Main is what Appwrite runs.
+//
+// Parameters:
+//   - context: the request, and what is needed to answer it.
+//
+// Returns: the answer for the app.
 func Main(context openruntimes.Context) openruntimes.Response {
 	return handle(context, aeroAPI)
 }
 
+// handle answers one request from the app. The person must be signed in.
+//
+// Parameters:
+//   - context: the request, and what is needed to answer it.
+//   - source: makes the getter for an AeroAPI key; tests give their own.
+//
+// Returns: the flight's status, or the reason there is none.
 func handle(context openruntimes.Context, source func(key string) getter) openruntimes.Response {
 	fail := func(code int, reason string) openruntimes.Response {
 		return context.Res.Json(failure{reason}, context.Res.WithStatusCode(code))

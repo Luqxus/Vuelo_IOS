@@ -107,6 +107,13 @@ struct SettingsView: View {
         }
     }
 
+    /// A row that opens another screen.
+    ///
+    /// - Parameters:
+    ///   - route: The screen to open.
+    ///   - title: The row's title.
+    ///   - subtitle: The smaller line under it.
+    /// - Returns: The row.
     private func link(_ route: Route, _ title: LocalizedStringKey, _ subtitle: LocalizedStringKey) -> some View {
         Button { shown = route } label: {
             SettingsRow(title: title, subtitle: subtitle) { Chevron() }
@@ -114,6 +121,10 @@ struct SettingsView: View {
         .buttonStyle(.plain)
     }
 
+    /// Picks the screen a row opens.
+    ///
+    /// - Parameter route: Which screen.
+    /// - Returns: The screen.
     @ViewBuilder private func destination(_ route: Route) -> some View {
         switch route {
         case .language: LanguageView(settings: viewModel.language)

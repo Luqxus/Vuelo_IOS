@@ -20,6 +20,9 @@ final class PINSetupViewModel {
 
     var confirming: Bool { firstPIN != nil }
 
+    /// Adds a digit. The last one moves on to confirming the PIN, or checks that both entries match.
+    ///
+    /// - Parameter digit: The key pressed, from 0 to 9.
     func append(_ digit: Int) {
         // After a mismatch the full row stays on screen until the next key press.
         if entry.count == length { entry = "" }
@@ -44,11 +47,13 @@ final class PINSetupViewModel {
         }
     }
 
+    /// Removes the last digit.
     func deleteLast() {
         errorMessage = nil
         if !entry.isEmpty { entry.removeLast() }
     }
 
+    /// Forgets both entries and goes back to choosing a PIN.
     func startOver() {
         firstPIN = nil
         entry = ""

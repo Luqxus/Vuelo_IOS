@@ -11,6 +11,14 @@ struct AppwriteFlightStatusSource: FlightStatusSource {
         functions = Functions(client)
     }
 
+    /// Asks the `flight-status` function about a flight.
+    ///
+    /// - Parameters:
+    ///   - flight: The flight number.
+    ///   - from: The code of the airport it leaves from.
+    ///   - to: The code of the airport it goes to.
+    ///   - date: The departure day at the airport, "yyyy-MM-dd".
+    /// - Returns: The status, or nil when no such flight is known.
     func status(flight: String, from: String, to: String, date: String) async throws -> FlightStatus? {
         let body = try JSONEncoder().encode(["flight": flight, "from": from, "to": to, "date": date])
         let execution: AppwriteModels.Execution
@@ -25,6 +33,12 @@ struct AppwriteFlightStatusSource: FlightStatusSource {
         return try Self.decode(execution.responseBody, code: execution.responseStatusCode)
     }
 
+    /// Reads the function's answer.
+    ///
+    /// - Parameters:
+    ///   - body: The answer, as JSON.
+    ///   - code: Its HTTP status.
+    /// - Returns: The status, or nil when no such flight is known.
     nonisolated static func decode(_ body: String, code: Int) throws -> FlightStatus? {
         guard code == 200 else {
             throw code == 403 || code == 501 ? FlightStatusError.notSetUp : .unavailable

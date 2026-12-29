@@ -15,7 +15,14 @@ nonisolated struct PassArchive: Codable, Equatable {
 
 /// Where the archive is kept.
 protocol PassStore {
+    /// Reads the passes kept on the phone.
+    ///
+    /// - Returns: The passes, or an empty archive if none were saved.
     func load() throws -> PassArchive
+
+    /// Keeps the passes on the phone, in place of what was there.
+    ///
+    /// - Parameter archive: The passes.
     func save(_ archive: PassArchive) throws
 }
 
@@ -23,11 +30,17 @@ protocol PassStore {
 struct FilePassStore: PassStore {
     var url = URL.applicationSupportDirectory.appending(path: "passes.json")
 
+    /// Reads the passes from the file.
+    ///
+    /// - Returns: The passes, or an empty archive if there is no file yet.
     func load() throws -> PassArchive {
         guard FileManager.default.fileExists(atPath: url.path) else { return PassArchive() }
         return try JSONDecoder().decode(PassArchive.self, from: Data(contentsOf: url))
     }
 
+    /// Writes the passes to the file, encrypted while the phone is locked.
+    ///
+    /// - Parameter archive: The passes.
     func save(_ archive: PassArchive) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         var options: Data.WritingOptions = [.atomic]
@@ -46,6 +59,13 @@ final class InMemoryPassStore: PassStore {
         archive = PassArchive(passes: passes)
     }
 
+    /// Gives back what was last saved.
+    ///
+    /// - Returns: The passes.
     func load() throws -> PassArchive { archive }
+
+    /// Keeps the passes until the app closes.
+    ///
+    /// - Parameter archive: The passes.
     func save(_ archive: PassArchive) throws { self.archive = archive }
 }

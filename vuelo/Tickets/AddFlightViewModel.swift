@@ -45,9 +45,15 @@ final class AddFlightViewModel {
         self.onSave = onSave
     }
 
+    /// Opens the camera.
     func scan() { isScanning = true }
+
+    /// Goes back to choosing how to add a pass.
     func back() { step = .start }
 
+    /// Reads the barcodes in a picture or PDF, and uses the first that is a boarding pass.
+    ///
+    /// - Parameter file: The file's contents, or nil if it couldn't be opened.
     func read(file: Data?) async {
         // The progress spinner is under the camera sheet.
         isScanning = false
@@ -58,6 +64,8 @@ final class AddFlightViewModel {
     }
 
     /// Uses the first code that is a boarding pass.
+    ///
+    /// - Parameter codes: What the barcodes say.
     func read(codes: [String]) {
         isScanning = false
         guard let (code, pass) = codes.lazy.compactMap({ code in Bcbp(code).map { (code, $0) } }).first else {
@@ -74,6 +82,13 @@ final class AddFlightViewModel {
             : []
         let date = pass.date(near: now())
         // The list's full name, or else the short built-in one. The list has no cities.
+
+        /// Picks an airport's name: the one in the list, or else the one built into the app.
+        ///
+        /// - Parameters:
+        ///   - listed: The airport in the list, if it is there.
+        ///   - builtIn: The name built into the app, if there is one.
+        /// - Returns: The name, or an empty string if neither is known.
         func name(_ listed: Airport?, _ builtIn: String?) -> String {
             listed.map(\.name).flatMap { $0.isEmpty ? nil : $0 } ?? builtIn ?? ""
         }
@@ -94,7 +109,9 @@ final class AddFlightViewModel {
     var departureMinutes: Int? { Self.minutes(departs) }
     var arrivalMinutes: Int? { Self.minutes(arrives) }
 
-    /// Returns true when the pass was saved.
+    /// Saves the pass, if its times are filled in.
+    ///
+    /// - Returns: True when the pass was saved.
     func save() -> Bool {
         guard var pass = draft, let departure = departureMinutes, let arrival = arrivalMinutes else {
             showsMissing = true
@@ -114,13 +131,20 @@ final class AddFlightViewModel {
         }
     }
 
-    /// Digits typed on a number pad, shown as HH:MM.
+    /// Adds the colon to digits typed on a number pad.
+    ///
+    /// - Parameter text: What is in the field.
+    /// - Returns: The time as HH:MM, as far as it has been typed.
     static func formatTime(_ text: String) -> String {
         let digits = String(text.filter(\.isNumber).prefix(4))
         guard digits.count > 2 else { return digits }
         return "\(digits.dropLast(2)):\(digits.suffix(2))"
     }
 
+    /// Reads a time such as "14:05".
+    ///
+    /// - Parameter text: What is in the field.
+    /// - Returns: The minutes since midnight, or nil if it isn't a time.
     static func minutes(_ text: String) -> Int? {
         let parts = text.split(separator: ":")
         guard parts.count == 2, parts[1].count == 2, let hour = Int(parts[0]), let minute = Int(parts[1]),

@@ -2,7 +2,9 @@ import AuthenticationServices
 import SwiftUI
 
 extension View {
-    /// Keyboard and autofill hints, which only exist on platforms with UIKit.
+    /// Sets a field up for an email address. Keyboard and autofill hints only exist on platforms with UIKit.
+    ///
+    /// - Returns: The field with its hints.
     func emailInput() -> some View {
         #if os(iOS) || os(visionOS)
         self.keyboardType(.emailAddress)
@@ -14,6 +16,9 @@ extension View {
         #endif
     }
 
+    /// Sets a field up for a person's name. Keyboard and autofill hints only exist on platforms with UIKit.
+    ///
+    /// - Returns: The field with its hints.
     func nameInput() -> some View {
         #if os(iOS) || os(visionOS)
         self.textContentType(.name).textInputAutocapitalization(.words)
@@ -24,6 +29,8 @@ extension View {
 
     /// Used for new passwords too. `.newPassword` makes iOS put up its "Use Strong
     /// Password?" sheet after the first character, which takes over the keyboard.
+    ///
+    /// - Returns: The field with its hints.
     func passwordInput() -> some View {
         #if os(iOS) || os(visionOS)
         self.textContentType(.password)
@@ -56,6 +63,7 @@ struct AppleButton: View {
         .buttonStyle(.plain)
     }
 
+    /// Asks Apple to sign the person in, and passes on what it answers.
     private func signIn() async {
         let request = ASAuthorizationAppleIDProvider().createRequest()
         onRequest(request)

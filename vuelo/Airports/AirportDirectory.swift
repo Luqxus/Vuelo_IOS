@@ -28,6 +28,9 @@ final class AirportDirectory {
     }
 
     /// The database on this phone, or one in memory if it can't be opened.
+    ///
+    /// - Parameter remote: Where changes to the list come from.
+    /// - Returns: The directory.
     static func onDisk(remote: any AirportRemote) -> AirportDirectory {
         let schema = Schema([AirportRecord.self])
         do {
@@ -41,6 +44,12 @@ final class AirportDirectory {
     }
 
     /// For previews and tests, and for running without a server.
+    ///
+    /// - Parameters:
+    ///   - remote: Where changes to the list come from, if anywhere.
+    ///   - defaults: Where the time of the last check is kept.
+    ///   - now: Gives the current time.
+    /// - Returns: The directory.
     static func inMemory(remote: (any AirportRemote)? = nil, defaults: UserDefaults = .standard,
                          now: @escaping () -> Date = Date.init) -> AirportDirectory {
         let schema = Schema([AirportRecord.self])
@@ -61,6 +70,10 @@ final class AirportDirectory {
         (try? container.mainContext.fetchCount(FetchDescriptor<AirportRecord>())) ?? 0
     }
 
+    /// Finds an airport in the list kept on the phone.
+    ///
+    /// - Parameter code: The airport's IATA code, such as "LHR".
+    /// - Returns: The airport, or nil if it isn't in the list.
     func airport(_ code: String) -> Airport? {
         var descriptor = FetchDescriptor<AirportRecord>(predicate: #Predicate { $0.code == code })
         descriptor.fetchLimit = 1
@@ -98,6 +111,9 @@ final class AirportDirectory {
     }
 
     /// A model actor works on the thread that made it, so it is made off the main one.
+    ///
+    /// - Parameter container: The database to write to.
+    /// - Returns: The writer.
     private nonisolated static func writer(for container: ModelContainer) async -> AirportWriter {
         await Task.detached { AirportWriter(modelContainer: container) }.value
     }

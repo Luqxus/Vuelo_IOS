@@ -22,6 +22,7 @@ final class SignUpViewModel: AppleSignInHandling {
     var emailError: LocalizedStringResource? { submitted ? Validation.emailError(email) : nil }
     var passwordError: LocalizedStringResource? { submitted ? Validation.newPasswordError(password) : nil }
 
+    /// Creates the account and signs in, if every field is valid.
     func submit() async {
         submitted = true
         errorMessage = nil

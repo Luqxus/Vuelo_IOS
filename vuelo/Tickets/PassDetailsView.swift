@@ -127,10 +127,17 @@ struct PassDetailsView: View {
         }
     }
 
+    /// An icon for one of the screen's buttons.
+    ///
+    /// - Parameter image: The image.
+    /// - Returns: The icon.
     private func icon(_ image: ImageResource) -> some View {
         Image(image).renderingMode(.template).resizable().scaledToFit().frame(width: 22, height: 22)
     }
 
+    /// Draws the ticket as a picture, for sharing.
+    ///
+    /// - Returns: The picture, or nil if it can't be drawn.
     private func render() -> PassPicture? {
         let renderer = ImageRenderer(content: PassTicket(pass: pass, isExpired: viewModel.isExpired)
             .frame(width: 342)
@@ -155,6 +162,10 @@ private struct CalendarEventEditor: UIViewControllerRepresentable {
     let event: FlightEvent
     @Environment(\.dismiss) private var dismiss
 
+    /// Makes Apple's screen for a new calendar event, filled in with the flight.
+    ///
+    /// - Parameter context: Holds the coordinator that hears when it is done.
+    /// - Returns: The screen.
     func makeUIViewController(context: Context) -> EKEventEditViewController {
         let store = EKEventStore()
         let draft = EKEvent(eventStore: store)
@@ -169,8 +180,16 @@ private struct CalendarEventEditor: UIViewControllerRepresentable {
         return editor
     }
 
+    /// Does nothing: the event is only filled in once.
+    ///
+    /// - Parameters:
+    ///   - editor: Not used.
+    ///   - context: Not used.
     func updateUIViewController(_ editor: EKEventEditViewController, context: Context) {}
 
+    /// Makes the object that closes the screen when it is done.
+    ///
+    /// - Returns: The coordinator.
     func makeCoordinator() -> Coordinator { Coordinator(done: { dismiss() }) }
 
     final class Coordinator: NSObject, EKEventEditViewDelegate {
@@ -180,6 +199,11 @@ private struct CalendarEventEditor: UIViewControllerRepresentable {
             self.done = done
         }
 
+        /// Closes the screen, whether or not the event was saved.
+        ///
+        /// - Parameters:
+        ///   - controller: Not used.
+        ///   - action: Not used.
         func eventEditViewController(_ controller: EKEventEditViewController,
                                      didCompleteWith action: EKEventEditViewAction) {
             done()

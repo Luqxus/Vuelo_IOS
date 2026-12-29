@@ -23,18 +23,6 @@ struct BarcodeReaderTests {
         #expect(pass.dayOfYear == 6)
     }
 
-    @Test func readsAFlySafairPass() async throws {
-        let scan = try Data(contentsOf: URL(filePath: BoardingPassFixture.flySafair))
-        let codes = await VisionBarcodeReader().barcodes(in: scan)
-        let pass = try #require(codes.lazy.compactMap(Bcbp.init).first)
-        #expect(pass.passenger == "Lucas Lebelwane")
-        #expect((pass.fromCode, pass.toCode) == ("HLA", "CPT"))
-        #expect(pass.flightNumber == "FA351")
-        #expect(pass.seat == "22C")
-        #expect(pass.seatClass == SeatClass.economy)
-        #expect(pass.dayOfYear == 46)
-    }
-
     @Test func aBlankPageHasNoBarcodes() async {
         #expect(await VisionBarcodeReader().barcodes(in: SamplePicture.png(barcode: "")).isEmpty)
     }

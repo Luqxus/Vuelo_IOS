@@ -1,10 +1,10 @@
 import XCTest
 
 class VueloUITestCase: XCTestCase {
-    /// An old FlySafair boarding pass, Johannesburg (Lanseria) to Cape Town.
+    /// A scanned Delta boarding pass, Atlanta to Memphis.
     static let boardingPass = URL(filePath: #filePath)
         .deletingLastPathComponent().deletingLastPathComponent()
-        .appending(path: "Fixtures/flysafair-boarding-pass.png").path
+        .appending(path: "Fixtures/delta-boarding-pass.png").path
 
     var app: XCUIApplication!
 

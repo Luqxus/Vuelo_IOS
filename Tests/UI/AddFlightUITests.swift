@@ -11,11 +11,11 @@ final class AddFlightUITests: VueloUITestCase {
 
         expectText("DEPARTURES")
         expectText("1 pass")
-        XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 10))
+        XCTAssertTrue(app.buttons["pass-DL254"].waitForExistence(timeout: 10))
 
         launch(keepState: true)
         typePIN("123456")
-        XCTAssertTrue(app.buttons["pass-FA351"].waitForExistence(timeout: 10), "The pass was not kept")
+        XCTAssertTrue(app.buttons["pass-DL254"].waitForExistence(timeout: 10), "The pass was not kept")
     }
 
     func testSavingWithoutTheTimesAsksForThem() {

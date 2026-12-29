@@ -61,31 +61,28 @@ In Xcode, choose the **vuelo** scheme and a Simulator, then press **Command-R**.
 
 From the terminal:
 
-```sh
-xcodebuild build -project vuelo.xcodeproj -scheme vuelo \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
-```
+| Command | What it does |
+| --- | --- |
+| `make run` | Builds the app and opens it in the Simulator |
+| `make run:build` | Only makes a Debug build for the Simulator |
+| `make run:build-release` | Only makes an unsigned Release build for the Simulator, not for an iPhone or the App Store |
 
-Use any Simulator you have; `xcrun simctl list devices available` lists them.
+They use the iPhone 18 Pro Simulator. For another one, add `DEVICE='iPhone 17'`;
+`xcrun simctl list devices available` lists yours.
 
 ## 5. Run the tests
 
 In Xcode, press **Command-U** to run everything. The UI tests take the longest.
 
-From the terminal, everything:
+From the terminal:
 
-```sh
-xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro'
-```
+| Command | What it runs |
+| --- | --- |
+| `make run:tests` | Unit, integration and UI tests |
+| `make run:tests-ci` | Only the quick ones, unit and integration, for CI |
+| `make run:e2e` | End-to-end tests on the real Appwrite project |
 
-Or only the quick ones:
-
-```sh
-xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
-  -destination 'platform=iOS Simulator,name=iPhone 18 Pro' \
-  -only-testing:vueloTests -only-testing:vueloIntegrationTests
-```
+`DEVICE` works here too.
 
 | Target | Folder | What it covers |
 | --- | --- | --- |
@@ -93,8 +90,8 @@ xcodebuild test -project vuelo.xcodeproj -scheme vuelo \
 | `vueloIntegrationTests` | `Tests/Integration` | The PIN, saved passes, barcodes and the account flow |
 | `vueloUITests` | `Tests/UI` | The app on screen, with made-up data and its own storage |
 
-The end-to-end tests in `Tests/UI` use the real Appwrite project and leave accounts behind, so they are skipped
-unless you ask for them. See [docs/appwrite.md](docs/appwrite.md#end-to-end-tests).
+The end-to-end tests in `Tests/UI` use the real Appwrite project and leave accounts behind, so only
+`make run:e2e` runs them. See [docs/appwrite.md](docs/appwrite.md#end-to-end-tests).
 
 The flight tracking function has its own tests:
 

@@ -101,7 +101,7 @@ From the terminal:
 | Command | What it runs |
 | --- | --- |
 | `make run:tests` | Unit, integration and UI tests. Needs no secrets |
-| `make run:tests-ci` | Only the unit tests, as GitHub does on every push |
+| `make run:tests-ci` | Only the unit tests, as Codemagic does on every push |
 | `make run:e2e` | End-to-end tests on the real Appwrite project |
 
 `DEVICE` works here too.
@@ -124,7 +124,7 @@ go test ./...
 
 ## 7. Release
 
-GitHub runs the unit tests on every push. Run the others on your Mac with `make run:tests` before a release. Then
+Codemagic runs the unit tests on every push, and GitHub only allows a merge once they pass. Run the others on your Mac with `make run:tests` before a release. Then
 push a version tag:
 
 ```sh

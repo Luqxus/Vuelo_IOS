@@ -1,39 +1,21 @@
-# Every push to a branch runs the unit tests. A version tag, such as v1.2.0, builds the app in Debug and Release.
-name: CI
+# A version tag, such as v1.2.0, builds the app in Debug and Release. Codemagic runs the unit tests (codemagic.yaml),
+# as GitHub is often short of Macs with Xcode 27.
+name: Builds
 
 on:
   push:
-    branches: ['**']
     tags: ['v*']
 
 permissions:
   contents: read
-
-# A newer push to the same branch replaces the run before it. Tags are always built to the end.
-concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref_type == 'branch' }}
 
 env:
   # The project needs iOS 27.2, and this image selects an older Xcode by itself.
   DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
 
 jobs:
-  tests:
-    name: Unit tests
-    if: github.ref_type == 'branch'
-    runs-on: xcode-27
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          persist-credentials: false
-      # The image's older iOS 27 Simulators can hang: github.com/actions/runner-images/issues/15609
-      - run: make run:tests-ci DEVICE='iPhone 18 Pro,OS=27.2'
-
   build:
     name: Build (${{ matrix.configuration }})
-    if: github.ref_type == 'tag'
     runs-on: xcode-27
     timeout-minutes: 45
     strategy:

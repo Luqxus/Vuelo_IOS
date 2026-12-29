@@ -1,6 +1,26 @@
-# Runs only when a version tag, such as v1.2.0, is pushed. The tests run on GitHub (.github/workflows/ci.yml) and on
-# developers' Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
+# Every push runs the unit tests, and a version tag such as v1.2.0 builds a release. The other tests run on developers'
+# Macs. The Appwrite IDs are secret environment variables in Codemagic: see docs/secrets.md.
 workflows:
+  unit-tests:
+    # GitHub's merge rule asks for a check with this name, so change both together.
+    name: Unit tests
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: 27.2
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: '*'
+          include: true
+          source: true
+      # Only the newest push to a branch matters, and build minutes are limited.
+      cancel_previous_builds: true
+    scripts:
+      - name: Unit tests
+        script: make run:tests-ci DEVICE='iPhone 18 Pro,OS=27.2'
+
   release:
     name: Build a release
     instance_type: mac_mini_m2

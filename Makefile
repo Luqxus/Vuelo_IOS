@@ -27,7 +27,7 @@ help:
 	@echo "make run:build          Debug build for the Simulator"
 	@echo "make run:build-release  Release build for the Simulator, unsigned"
 	@echo "make run:tests          Unit, integration and UI tests"
-	@echo "make run:tests-ci       Unit tests only, as on GitHub. Needs no secrets"
+	@echo "make run:tests-ci       Unit tests only, as on Codemagic. Needs no secrets"
 	@echo "make run:e2e            End-to-end tests on the real Appwrite project. Leaves test accounts behind"
 	@echo "make env                Fill in .env from Appwrite, using your Appwrite login"
 	@echo "make config             Give Xcode the Appwrite IDs from .env, to build there"

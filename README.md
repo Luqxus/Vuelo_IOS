@@ -12,6 +12,8 @@ Not built yet: flight alerts.
 
 - A Mac with **Xcode 27.2 or later**. The app targets iOS 27.2.
 - An iOS 27.2 or later Simulator, or an iPhone.
+- The [Appwrite CLI](https://appwrite.io/docs/tooling/command-line/installation), which looks up the settings the app
+  is built with, and [Homebrew](https://brew.sh) to install it.
 - Only for the flight tracking function: [Go](https://go.dev/dl/) 1.27 or later.
 
 ## 1. Set up Xcode
@@ -29,7 +31,18 @@ Not built yet: flight alerts.
 
    If this is skipped, `xcodebuild` may stop with "tool 'xcodebuild' requires Xcode".
 
-## 2. Clone the repo
+## 2. Install the Appwrite CLI
+
+```sh
+brew install appwrite
+appwrite login
+appwrite list-projects
+```
+
+Log in with an account that has access to the Vuelo project. The last command should list **Vuelo**; if it doesn't, ask
+for access.
+
+## 3. Clone the repo
 
 ```sh
 git clone git@github.com:Luqxus/Vuelo_IOS.git
@@ -39,7 +52,7 @@ cd Vuelo_IOS
 This needs an [SSH key on your GitHub account](https://docs.github.com/en/authentication/connecting-to-github-with-ssh).
 The main branch is `develop`.
 
-## 3. Set up the project
+## 4. Set up the project
 
 ```sh
 open vuelo.xcodeproj
@@ -48,16 +61,14 @@ open vuelo.xcodeproj
 Xcode downloads the packages (Appwrite and what it needs) the first time. This can take a few minutes; if it
 fails, choose **File > Packages > Resolve Package Versions**.
 
-The Appwrite IDs are not in this repo. With access to the Appwrite project, let its CLI fill
-in `.env`, which git ignores:
+The Appwrite IDs are not in this repo. This looks them up with the Appwrite CLI and saves them in `.env`, which git
+ignores:
 
 ```sh
-brew install appwrite
-appwrite login
 make env
 ```
 
-Without access, copy `.env.example` to `.env` and ask for the values. See [docs/secrets.md](docs/secrets.md).
+Without access to the project, copy `.env.example` to `.env` and ask for the values. See [docs/secrets.md](docs/secrets.md).
 
 `make run` builds the app with them. To build in Xcode instead, run `make config` first; it writes them to
 `vuelo/Appwrite.local.json`, which git ignores. With them, signing up creates a real account. Without them, Xcode
@@ -66,7 +77,7 @@ builds an app that accepts any sign in and stays on the phone.
 To run on an iPhone, select the `vuelo` target, open **Signing & Capabilities** and choose your team. If Xcode
 says the bundle ID is taken, use one of your own.
 
-## 4. Build and run
+## 5. Build and run
 
 In Xcode, choose the **vuelo** scheme and a Simulator, then press **Command-R**.
 
@@ -81,7 +92,7 @@ From the terminal:
 They use the iPhone 18 Pro Simulator. For another one, add `DEVICE='iPhone 17'`;
 `xcrun simctl list devices available` lists yours.
 
-## 5. Run the tests
+## 6. Run the tests
 
 In Xcode, press **Command-U** to run everything. The UI tests take the longest.
 
@@ -111,7 +122,7 @@ cd functions/flight-status
 go test ./...
 ```
 
-## 6. Release
+## 7. Release
 
 GitHub runs the unit tests on every push. Run the others on your Mac with `make run:tests` before a release. Then
 push a version tag:

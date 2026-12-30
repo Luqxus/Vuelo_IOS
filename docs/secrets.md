@@ -40,8 +40,9 @@ Appwrite console.
 
 ## On Codemagic
 
-Open the app's **Environment variables** and add the five `APPWRITE_` IDs above to the group `appwrite`. Tick **Secret** for each, so
-they are hidden in the logs and can't be read back. Only the builds of a version tag use them; the unit tests need none.
+Open the app's **Environment variables** and add the five `APPWRITE_` IDs above to the group `appwrite`. Tick **Secret**
+for each, so they are hidden in the logs and can't be read back. Only the builds of a version tag use them; the unit
+tests need none.
 
 Anyone who can push to this repo could change a workflow to use the secrets, so limit who can.
 

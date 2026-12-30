@@ -6,6 +6,12 @@ airports and unlocks with a PIN or Face ID.
 
 Website: <https://vuelo.space>
 
+<p align="center">
+  <img src="docs/images/tickets.webp" width="30%" alt="Home, with today's boarding pass open and its barcode ready to scan">
+  <img src="docs/images/detail.webp" width="30%" alt="A boarding pass from Johannesburg to Cape Town, with its times, gate and seat">
+  <img src="docs/images/map.webp" width="30%" alt="Nerd stats: the flight on a map, with its altitude, speed and distance flown">
+</p>
+
 ## Quick start
 
 You need a Mac with [Xcode 27.2 or later](https://apps.apple.com/app/xcode/id497799835), [Homebrew](https://brew.sh)
@@ -95,6 +101,7 @@ Codemagic then makes a Release build. For now it is unsigned and only runs in th
 | `scripts` | What the `make` commands use, and setting up Appwrite |
 | `data` | The airport list |
 
+- [docs/index.md](docs/index.md): how the app and its backend are built, with diagrams
 - [docs/appwrite.md](docs/appwrite.md): setting up Appwrite, flight tracking and the end-to-end tests
 - [docs/secrets.md](docs/secrets.md): where IDs, keys and passwords are kept
 - [docs/code-docs.md](docs/code-docs.md): how to document functions
